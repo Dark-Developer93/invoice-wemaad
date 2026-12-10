@@ -7,6 +7,17 @@ export const AUTH_ERROR_CODES = [
 
 export type AuthErrorCode = (typeof AUTH_ERROR_CODES)[number];
 
+export function readAuthErrorParam(
+  searchParams: Record<string, string | string[] | undefined>
+): string | undefined {
+  const raw = searchParams.error;
+  if (typeof raw === "string" && raw.length > 0) return raw;
+  if (Array.isArray(raw) && typeof raw[0] === "string" && raw[0].length > 0) {
+    return raw[0];
+  }
+  return undefined;
+}
+
 export function normalizeAuthErrorCode(
   value: string | undefined | null
 ): AuthErrorCode {

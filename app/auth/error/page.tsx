@@ -6,6 +6,7 @@ import { StatusPage } from "@/components/status-page/StatusPage";
 import {
   authErrorPrimaryHref,
   normalizeAuthErrorCode,
+  readAuthErrorParam,
   type AuthErrorCode,
 } from "@/lib/authErrors";
 
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
   description: "An error occurred during authentication. Please try again.",
   robots: { index: false, follow: false },
 };
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 function errorTone(code: AuthErrorCode): "default" | "warning" | "destructive" {
   switch (code) {
@@ -34,11 +37,13 @@ function errorTone(code: AuthErrorCode): "default" | "warning" | "destructive" {
 export default async function AuthErrorPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: SearchParams;
 }) {
-  const params = await searchParams;
-  const code = normalizeAuthErrorCode(params.error);
-  const t = await getTranslations("Auth");
+  const [t, params] = await Promise.all([
+    getTranslations("Auth"),
+    searchParams,
+  ]);
+  const code = normalizeAuthErrorCode(readAuthErrorParam(params));
 
   return (
     <AuthShell>

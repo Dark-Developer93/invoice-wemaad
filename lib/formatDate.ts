@@ -12,9 +12,19 @@ export function formatDateLocale(
   return new Intl.DateTimeFormat(localeTag(locale), options).format(toDate(d));
 }
 
+/** Explicit parts — matches invoice PDF / email Arabic dates (e.g. ١٥ يناير ٢٠٢٧). */
+const EMAIL_DATE_OPTIONS: Intl.DateTimeFormatOptions = {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+};
+
 export const formatDate = {
   long: (d: Date | string, locale: Locale = "en") =>
-    formatDateLocale(d, locale, { dateStyle: "long" }),
+    formatDateLocale(d, locale, EMAIL_DATE_OPTIONS),
+  /** Alias for invoice / transactional emails (same options as `long`). */
+  email: (d: Date | string, locale: Locale = "en") =>
+    formatDateLocale(d, locale, EMAIL_DATE_OPTIONS),
   short: (d: Date | string, locale: Locale = "en") =>
     formatDateLocale(d, locale, { dateStyle: "medium" }),
   monthYear: (d: Date | string, locale: Locale = "en") =>
@@ -25,5 +35,5 @@ export const formatDate = {
       timeStyle: "short",
     }),
   picker: (d: Date | string, locale: Locale = "en") =>
-    formatDateLocale(d, locale, { dateStyle: "long" }),
+    formatDateLocale(d, locale, EMAIL_DATE_OPTIONS),
 };

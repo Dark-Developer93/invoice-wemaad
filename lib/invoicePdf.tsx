@@ -2,6 +2,8 @@ import { Prisma } from "@prisma/client";
 import { pdf } from "@react-pdf/renderer";
 import { InvoicePDF } from "@/components/pdf/InvoicePDF";
 import prisma from "@/lib/db";
+import { getPlanConfig } from "@/lib/planConfig";
+import type { PlanType } from "@/lib/plans";
 
 // Deliberately NOT a "use server" module. Everything exported from a server
 // action file is callable by any client with arbitrary arguments — PDF
@@ -19,6 +21,7 @@ const invoicePdfInclude = {
   },
   User: {
     select: {
+      plan: true,
       companyName: true,
       companyEmail: true,
       companyAddress: true,
@@ -66,7 +69,14 @@ export function loadInvoiceForSignedLink(
 export async function renderInvoicePDF(
   invoice: InvoiceWithRelations
 ): Promise<ArrayBuffer> {
-  const pdfDoc = await pdf(<InvoicePDF invoice={invoice} />);
+  const plan = (invoice.User?.plan ?? "FREE") as PlanType;
+  const planConfig = await getPlanConfig(plan);
+  const pdfDoc = await pdf(
+    <InvoicePDF
+      invoice={invoice}
+      showCustomBranding={planConfig.customBranding}
+    />
+  );
   const blob = await pdfDoc.toBlob();
   return blob.arrayBuffer();
 }

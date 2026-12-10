@@ -49,6 +49,13 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
-    env: { PORT, AUTH_TRUST_HOST: "true" },
+    // Override inherited AUTH_URL / NEXT_PUBLIC_APP_URL so magic-link
+    // callbacks redirect to the E2E server port, not a stale .env origin.
+    env: {
+      PORT,
+      AUTH_TRUST_HOST: "true",
+      AUTH_URL: baseURL,
+      NEXT_PUBLIC_APP_URL: baseURL,
+    },
   },
 });

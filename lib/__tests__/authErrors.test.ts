@@ -3,7 +3,16 @@ import { describe, expect, it } from "vitest";
 import {
   authErrorPrimaryHref,
   normalizeAuthErrorCode,
+  readAuthErrorParam,
 } from "@/lib/authErrors";
+
+describe("readAuthErrorParam", () => {
+  it("reads string and array search param shapes", () => {
+    expect(readAuthErrorParam({ error: "Verification" })).toBe("Verification");
+    expect(readAuthErrorParam({ error: ["AccessDenied"] })).toBe("AccessDenied");
+    expect(readAuthErrorParam({})).toBeUndefined();
+  });
+});
 
 describe("normalizeAuthErrorCode", () => {
   it("maps known NextAuth error codes", () => {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { CheckCircle2, XCircle, Clock } from "lucide-react";
@@ -224,11 +225,9 @@ if (!currentFeatures.recurringInvoices) lockedFeatures.push(tp("rowRecurring"));
                       {t("requestPending")}
                     </Button>
                   ) : isExclusive ? (
-                    <a href="mailto:sales@invoicewemaad.com" className="w-full">
-                      <Button variant="outline" className="w-full">
-                        {tp("contactSales")}
-                      </Button>
-                    </a>
+                    <Button variant="outline" className="w-full" asChild>
+                      <Link href="/#contact">{tp("contactSales")}</Link>
+                    </Button>
                   ) : (
                     <form
                       action={async () => {
