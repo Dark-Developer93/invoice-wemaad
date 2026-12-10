@@ -8,7 +8,16 @@ import { DEFAULT_PLAN_CONFIG, PLAN_ORDER, PlanConfigData, PlanType } from "@/lib
 // invoice/email limit check (lib/usage.ts) and every billing page load, so
 // it's worth caching even though PlanConfig rows change rarely.
 async function fetchPlanConfigs(): Promise<Record<PlanType, PlanConfigData>> {
-  const rows = await prisma.planConfig.findMany();
+  let rows: Awaited<ReturnType<typeof prisma.planConfig.findMany>> = [];
+  try {
+    rows = await prisma.planConfig.findMany();
+  } catch (error) {
+    // Fall back to code defaults if the DB is unreachable (local/dev without
+    // migrate, cold Neon wake failures). Callers still get a valid config.
+    console.error("PlanConfig fetch failed; using DEFAULT_PLAN_CONFIG", error);
+    return { ...DEFAULT_PLAN_CONFIG };
+  }
+
   const byPlan = new Map(rows.map((row) => [row.plan, row]));
 
   const result = {} as Record<PlanType, PlanConfigData>;

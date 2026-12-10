@@ -74,17 +74,17 @@ export default async function InvoicesRoute() {
   const clients = await getClientsForPicker(session.user.id);
 
   return (
-    <Card>
+    <Card className="rounded-none shadow-none">
       <CardHeader>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <CardTitle className="text-2xl font-bold">Invoices</CardTitle>
-            <CardDescription>Manage your invoices right here</CardDescription>
+            <CardTitle className="font-display text-2xl tracking-tight">Invoices</CardTitle>
+            <CardDescription>Create, send, and track payments</CardDescription>
           </div>
           <InvoiceDialog
             trigger={
-              <Button>
-                <PlusIcon className="mr-2 h-4 w-4" /> Create Invoice
+              <Button className="rounded-none uppercase tracking-wider text-xs">
+                <PlusIcon className="me-2 h-4 w-4" /> New invoice
               </Button>
             }
             clients={clients}
@@ -97,8 +97,8 @@ export default async function InvoicesRoute() {
             emptyButton={
               <InvoiceDialog
                 trigger={
-                  <Button>
-                    <PlusIcon className="mr-2 h-4 w-4" /> Create Invoice
+                  <Button className="rounded-none uppercase tracking-wider text-xs">
+                    <PlusIcon className="me-2 h-4 w-4" /> New invoice
                   </Button>
                 }
                 clients={clients}

@@ -1,25 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { Check } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import ColoredButton from "../ui/ColoredButton";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { PLAN_PRICE_EGP, type PlanType } from "@/lib/plans";
 
 export interface MarketingPlanData {
   plan: string;
   title: string;
-  price: number | null; // monthly; null = custom pricing
+  price: number | null;
   description: string;
   extraFeatures: string[];
   popular: boolean;
@@ -30,27 +24,18 @@ export interface MarketingPlanData {
   customBranding: boolean;
 }
 
-// Rows that don't vary by plan — included with every tier, so they don't
-// need a PlanConfig field of their own.
-const BASELINE_FEATURES = [
-  "Client management",
-  "PDF generation & secure sharing",
-  "Automated invoice emails",
-];
-
 interface CompareRow {
-  label: string;
+  labelKey:
+    | "rowInvoices"
+    | "rowEmails"
+    | "rowClients"
+    | "rowPdf"
+    | "rowEmailDelivery"
+    | "rowRecurring"
+    | "rowAnalytics"
+    | "rowBranding";
   value: (plan: MarketingPlanData) => string | boolean;
 }
-
-const COMPARE_ROWS: CompareRow[] = [
-  { label: "Monthly invoices", value: (p) => p.invoiceLimit?.toString() ?? "Unlimited" },
-  { label: "Monthly emails", value: (p) => p.emailLimit?.toString() ?? "Unlimited" },
-  ...BASELINE_FEATURES.map((label): CompareRow => ({ label, value: () => true })),
-  { label: "Recurring invoices", value: (p) => p.recurringInvoices },
-  { label: "Analytics & reports", value: (p) => p.analytics },
-  { label: "Custom branding", value: (p) => p.customBranding },
-];
 
 const PricingSection = ({
   plans,
@@ -59,182 +44,200 @@ const PricingSection = ({
   plans: MarketingPlanData[];
   isAuthenticated: boolean;
 }) => {
+  const t = useTranslations("Pricing");
   const [isYearly, setIsYearly] = useState(false);
+
+  const compareRows: CompareRow[] = [
+    {
+      labelKey: "rowInvoices",
+      value: (p) =>
+        p.invoiceLimit?.toString() ?? t("unlimited"),
+    },
+    {
+      labelKey: "rowEmails",
+      value: (p) => p.emailLimit?.toString() ?? t("unlimited"),
+    },
+    { labelKey: "rowClients", value: () => true },
+    { labelKey: "rowPdf", value: () => true },
+    { labelKey: "rowEmailDelivery", value: () => true },
+    { labelKey: "rowRecurring", value: (p) => p.recurringInvoices },
+    { labelKey: "rowAnalytics", value: (p) => p.analytics },
+    { labelKey: "rowBranding", value: (p) => p.customBranding },
+  ];
 
   const getButtonConfig = (plan: MarketingPlanData) => {
     if (plan.price === null) {
       return {
-        text: "Contact Sales",
+        text: t("contactSales"),
         href: "mailto:sales@invoicewemaad.com",
       };
     }
     return {
-      text: isAuthenticated ? "Upgrade Plan" : "Get Started",
+      text: isAuthenticated ? t("upgrade") : t("getStarted"),
       href: isAuthenticated ? "/dashboard/billing" : "/login",
     };
   };
 
   return (
-    <section
-      id="pricing"
-      className="relative flex flex-col items-center justify-center py-12 md:py-24 px-4 md:px-6"
-    >
-      <div className="text-center mb-8 md:mb-12">
-        <span className="inline-block text-sm text-primary font-medium tracking-tight bg-primary/10 px-4 py-2 rounded-full">
-          Simple Pricing
-        </span>
-        <h2 className="mt-6 md:mt-8 text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight">
-          Choose your plan
-        </h2>
-        <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-[90vw] md:max-w-2xl mx-auto">
-          Start with our free tier and upgrade as you grow. Paid plans are
-          activated manually after an upgrade request.
+    <section id="pricing" className="relative py-16 md:py-24 border-t border-border">
+      <div className="max-w-2xl mb-10 md:mb-14">
+        <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground mb-3">
+          {t("eyebrow")}
         </p>
+        <h2 className="font-display text-3xl sm:text-4xl md:text-5xl tracking-tight">
+          {t("title")}
+        </h2>
+        <p className="mt-4 text-muted-foreground leading-relaxed">{t("subtitle")}</p>
       </div>
 
       <Tabs
         defaultValue="0"
-        className="w-40 mx-auto"
+        className="w-fit mb-10"
         onValueChange={(value) => setIsYearly(value === "1")}
       >
-        <TabsList className="grid w-full grid-cols-2 h-11">
-          <TabsTrigger value="0" className="text-sm md:text-base">
-            Monthly
+        <TabsList className="grid w-48 grid-cols-2 h-10 rounded-none border border-border bg-transparent p-0">
+          <TabsTrigger
+            value="0"
+            className="rounded-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+          >
+            {t("monthly")}
           </TabsTrigger>
-          <TabsTrigger value="1" className="text-sm md:text-base">
-            Yearly
+          <TabsTrigger
+            value="1"
+            className="rounded-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+          >
+            {t("yearly")}
           </TabsTrigger>
         </TabsList>
       </Tabs>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8 mt-8 w-full max-w-7xl mx-auto">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-border border border-border">
         {plans.map((plan) => {
-          const isExclusive = plan.price === null;
-          // 2 months free on the annual plan (10x monthly instead of 12x).
           const yearlyPrice = plan.price !== null ? plan.price * 10 : null;
           const savings =
-            plan.price !== null && plan.price > 0 ? plan.price * 12 - (yearlyPrice ?? 0) : 0;
-          const cardFeatures = [
-            `${plan.invoiceLimit ?? "Unlimited"} invoices per month`,
-            `${plan.emailLimit ?? "Unlimited"} emails per month`,
+            plan.price !== null && plan.price > 0
+              ? plan.price * 12 - (yearlyPrice ?? 0)
+              : 0;
+          const egp = PLAN_PRICE_EGP[plan.plan as PlanType];
+          const features = [
+            plan.invoiceLimit !== null
+              ? t("invoices", { count: plan.invoiceLimit })
+              : t("invoicesUnlimited"),
+            plan.emailLimit !== null
+              ? t("emails", { count: plan.emailLimit })
+              : t("emailsUnlimited"),
             ...plan.extraFeatures,
           ];
+          const btn = getButtonConfig(plan);
 
           return (
-            <Card
+            <div
               key={plan.plan}
               className={cn(
-                "relative flex flex-col justify-between transition-all hover:scale-105 w-full max-w-sm mx-auto",
-                {
-                  "border-primary/50 shadow-xl shadow-primary/10": plan.popular,
-                  "rounded-lg border text-card-foreground shadow-sm py-1 border-primary/20 dark:border-zinc-700 animate-background-shine bg-white dark:bg-[linear-gradient(110deg,#000103,45%,#1e2631,55%,#000103)] bg-[length:200%_100%]":
-                    isExclusive,
-                }
+                "flex flex-col bg-background p-6 md:p-7",
+                plan.popular && "bg-accent/40"
               )}
             >
-              <div>
-                <CardHeader className="pb-8 pt-4">
-                  {isYearly && savings > 0 ? (
-                    <div className="flex justify-between">
-                      <CardTitle className="text-lg">{plan.title}</CardTitle>
-                      <div
-                        className={cn("px-2.5 rounded-xl h-fit text-sm py-1 bg-muted", {
-                          "bg-gradient-to-r from-orange-400 to-rose-400 text-primary-foreground":
-                            plan.popular,
-                        })}
-                      >
-                        Save ${savings}
-                      </div>
-                    </div>
-                  ) : (
-                    <CardTitle className="text-lg">{plan.title}</CardTitle>
-                  )}
-                  <div className="flex gap-0.5 mt-4">
-                    <h3 className="text-4xl font-bold">
-                      {plan.price !== null ? `$${isYearly ? yearlyPrice : plan.price}` : "Custom"}
-                    </h3>
-                    <span className="flex flex-col justify-end text-sm mb-1">
-                      {plan.price !== null && `/${isYearly ? "year" : "month"}`}
-                    </span>
-                  </div>
-                  <CardDescription className="pt-1.5 h-12">{plan.description}</CardDescription>
-                </CardHeader>
-
-                <CardContent className="flex flex-col gap-3">
-                  {cardFeatures.map((feature) => (
-                    <div key={feature} className="flex gap-2">
-                      <CheckCircle2 size={18} className="shrink-0 text-emerald-500" />
-                      <p className="text-sm text-muted-foreground">{feature}</p>
-                    </div>
-                  ))}
-                </CardContent>
+              <div className="flex items-baseline justify-between gap-2 mb-1">
+                <h3 className="text-sm uppercase tracking-[0.18em] font-medium">
+                  {plan.title}
+                </h3>
+                {plan.popular ? (
+                  <span className="text-[10px] uppercase tracking-wider text-foreground/70">
+                    {t("popular")}
+                  </span>
+                ) : null}
               </div>
-
-              <CardFooter className="mt-2">
-                <Link href={getButtonConfig(plan).href} className="w-full">
-                  <ColoredButton className="relative inline-flex w-full items-center justify-center rounded-md bg-primary text-primary-foreground px-6 font-medium transition-colors">
-                    {getButtonConfig(plan).text}
-                  </ColoredButton>
-                </Link>
-              </CardFooter>
-            </Card>
+              {isYearly && savings > 0 ? (
+                <p className="text-xs text-muted-foreground mb-2">
+                  {t("save", { amount: savings })}
+                </p>
+              ) : (
+                <div className="h-5 mb-2" />
+              )}
+              <div className="flex items-end gap-1 mb-1">
+                <span className="font-display text-4xl tabular-nums tracking-tight">
+                  {plan.price !== null
+                    ? `$${isYearly ? yearlyPrice : plan.price}`
+                    : t("custom")}
+                </span>
+                {plan.price !== null ? (
+                  <span className="text-sm text-muted-foreground mb-1">
+                    {isYearly ? t("perYear") : t("perMonth")}
+                  </span>
+                ) : null}
+              </div>
+              {egp !== null && plan.price !== null && plan.price > 0 ? (
+                <p className="text-xs text-muted-foreground tabular-nums mb-3">
+                  {t("egpHint", {
+                    amount: isYearly ? egp * 10 : egp,
+                  })}
+                </p>
+              ) : (
+                <div className="h-4 mb-3" />
+              )}
+              <p className="text-sm text-muted-foreground mb-6 min-h-[2.5rem]">
+                {plan.description}
+              </p>
+              <ul className="space-y-2.5 mb-8 flex-1">
+                {features.map((feature) => (
+                  <li key={feature} className="flex gap-2 text-sm">
+                    <Check className="size-4 shrink-0 mt-0.5" strokeWidth={1.5} />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+              <Button asChild className="w-full rounded-none uppercase tracking-wider text-xs h-11">
+                <Link href={btn.href}>{btn.text}</Link>
+              </Button>
+            </div>
           );
         })}
       </div>
 
-      <div className="mt-16 md:mt-24 w-full max-w-6xl mx-auto">
-        <Card className="overflow-x-auto">
-          <CardHeader>
-            <CardTitle>Compare Plans</CardTitle>
-            <CardDescription>See which plan is right for you</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p className="text-xs text-center text-muted-foreground mb-3 sm:hidden">
-              ← Scroll to compare all plans →
-            </p>
-            <table className="w-full min-w-[600px] table-fixed">
-              <colgroup>
-                <col className="w-[220px]" />
-                {plans.map((plan) => (
-                  <col key={plan.plan} />
-                ))}
-              </colgroup>
-              <thead>
-                <tr className="border-b">
-                  <th className="pb-3 text-left" />
-                  {plans.map((plan) => (
-                    <th key={plan.plan} className="pb-3 text-center text-sm font-semibold">
-                      {plan.title}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {COMPARE_ROWS.map((row) => (
-                  <tr key={row.label}>
-                    <td className="py-4 text-sm font-medium">{row.label}</td>
-                    {plans.map((plan) => {
-                      const value = row.value(plan);
-                      return (
-                        <td key={`${plan.plan}-${row.label}`} className="py-4 text-center">
-                          {typeof value === "boolean" ? (
-                            value ? (
-                              <CheckCircle2 size={18} className="text-emerald-500 mx-auto" />
-                            ) : (
-                              <span className="text-sm text-muted-foreground">—</span>
-                            )
-                          ) : (
-                            <span className="text-sm">{value}</span>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </CardContent>
-        </Card>
+      <div className="mt-16 md:mt-20 overflow-x-auto border border-border">
+        <div className="p-5 border-b border-border">
+          <h3 className="font-display text-2xl">{t("compareTitle")}</h3>
+          <p className="text-sm text-muted-foreground mt-1">{t("compareSubtitle")}</p>
+        </div>
+        <table className="w-full min-w-[640px] table-fixed">
+          <thead>
+            <tr className="border-b border-border">
+              <th className="p-4 text-start text-xs uppercase tracking-wider font-medium" />
+              {plans.map((plan) => (
+                <th
+                  key={plan.plan}
+                  className="p-4 text-center text-xs uppercase tracking-wider font-medium"
+                >
+                  {plan.title}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {compareRows.map((row) => (
+              <tr key={row.labelKey} className="border-b border-border last:border-0">
+                <td className="p-4 text-sm">{t(row.labelKey)}</td>
+                {plans.map((plan) => {
+                  const value = row.value(plan);
+                  return (
+                    <td key={`${plan.plan}-${row.labelKey}`} className="p-4 text-center">
+                      {typeof value === "boolean" ? (
+                        value ? (
+                          <Check className="size-4 mx-auto" strokeWidth={1.5} />
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )
+                      ) : (
+                        <span className="text-sm tabular-nums">{value}</span>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </section>
   );

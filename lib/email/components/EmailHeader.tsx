@@ -12,22 +12,38 @@ const header = {
   justifyContent: "space-between",
 };
 
-const brand = {
-  fontSize: "24px",
-  fontWeight: 600,
-  color: "#18181b",
+const brandBox = {
+  border: "1px solid #0C0F16",
+  padding: "6px 10px",
+  display: "inline-block",
 };
 
-const brandSpan = {
-  color: "#3b82f6",
+const brand = {
+  fontSize: "12px",
+  fontWeight: 600,
+  letterSpacing: "0.16em",
+  textTransform: "uppercase" as const,
+  color: "#0C0F16",
+  margin: 0,
+};
+
+const brandSub = {
+  fontSize: "9px",
+  letterSpacing: "0.2em",
+  textTransform: "uppercase" as const,
+  color: "#0C0F16",
+  opacity: 0.7,
+  margin: "2px 0 0 0",
 };
 
 const badgeBase = {
   display: "inline-block",
   padding: "6px 12px",
-  borderRadius: "9999px",
-  fontSize: "14px",
-  fontWeight: 500,
+  borderRadius: "0",
+  fontSize: "12px",
+  fontWeight: 600,
+  letterSpacing: "0.08em",
+  textTransform: "uppercase" as const,
 };
 
 export function EmailHeader({
@@ -37,8 +53,9 @@ export function EmailHeader({
 }: EmailHeaderProps) {
   return (
     <div style={header}>
-      <div style={brand}>
-        Invoice<span style={brandSpan}>WeMaAd</span>
+      <div style={brandBox}>
+        <p style={brand}>WeMaAd</p>
+        <p style={brandSub}>Invoice</p>
       </div>
       <div style={{ ...badgeBase, backgroundColor: badgeBackground, color: badgeColor }}>
         {badgeLabel}

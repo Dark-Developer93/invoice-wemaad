@@ -45,9 +45,11 @@ export async function createInvoice(
         throw new InvoiceLimitReachedError(usage);
       }
 
+      const { note, ...invoiceFields } = submission.value;
       return tx.invoice.create({
         data: {
-          ...submission.value,
+          ...invoiceFields,
+          invoiceNote: note,
           total: calculateInvoiceTotal(submission.value.items),
           userId,
         },
@@ -116,10 +118,12 @@ export async function editInvoice(
   }
 
   try {
+    const { note, ...invoiceFields } = submission.value;
     const data = await prisma.invoice.update({
       where: { id: invoiceId, userId },
       data: {
-        ...submission.value,
+        ...invoiceFields,
+        invoiceNote: note,
         total: calculateInvoiceTotal(submission.value.items),
         userId,
       },

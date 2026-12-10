@@ -10,6 +10,22 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: [
+          "var(--font-sans)",
+          "var(--font-arabic)",
+          "Barlow",
+          "IBM Plex Sans Arabic",
+          "sans-serif",
+        ],
+        display: [
+          "var(--font-display)",
+          "var(--font-arabic)",
+          "Playfair Display",
+          "serif",
+        ],
+        arabic: ["var(--font-arabic)", "IBM Plex Sans Arabic", "sans-serif"],
+      },
       colors: {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
@@ -44,6 +60,21 @@ export default {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
+        brand: {
+          cyan: "hsl(var(--brand-cyan))",
+          ink: "hsl(var(--brand-ink))",
+          panel: "hsl(var(--brand-panel))",
+          tint: "hsl(var(--brand-tint))",
+          paper: "hsl(var(--brand-paper))",
+        },
+        status: {
+          paid: "hsl(var(--status-paid))",
+          "paid-fg": "hsl(var(--status-paid-fg))",
+          pending: "hsl(var(--status-pending))",
+          "pending-fg": "hsl(var(--status-pending-fg))",
+          overdue: "hsl(var(--status-overdue))",
+          "overdue-fg": "hsl(var(--status-overdue-fg))",
+        },
         chart: {
           "1": "hsl(var(--chart-1))",
           "2": "hsl(var(--chart-2))",
@@ -54,33 +85,28 @@ export default {
       },
       borderRadius: {
         lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        md: "calc(var(--radius))",
+        sm: "calc(var(--radius))",
       },
-    },
-    keyframes: {
-      "background-shine": {
-        from: {
-          backgroundPosition: "0 0",
+      keyframes: {
+        "fade-up": {
+          from: { opacity: "0", transform: "translateY(12px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
         },
-        to: {
-          backgroundPosition: "-200% 0",
+        "fade-in": {
+          from: { opacity: "0" },
+          to: { opacity: "1" },
         },
-      },
-      "color-transition": {
-        "0%": {
-          "background-position": "100% 50%",
-        },
-        "100%": {
-          "background-position": "0% 50%",
+        "slide-in": {
+          from: { opacity: "0", transform: "translateX(16px)" },
+          to: { opacity: "1", transform: "translateX(0)" },
         },
       },
-    },
-    animation: {
-      "accordion-down": "accordion-down 0.2s ease-out",
-      "accordion-up": "accordion-up 0.2s ease-out",
-      "background-shine": "background-shine 2s linear infinite",
-      "color-transition": "color-transition 3s linear infinite",
+      animation: {
+        "fade-up": "fade-up 0.7s ease-out both",
+        "fade-in": "fade-in 0.6s ease-out both",
+        "slide-in": "slide-in 0.8s ease-out both",
+      },
     },
   },
   plugins: [animate],

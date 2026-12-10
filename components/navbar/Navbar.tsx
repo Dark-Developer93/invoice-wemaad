@@ -1,31 +1,62 @@
-import Image from "next/image";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
-import Logo from "@/public/logo.png";
-import ColoredButton from "@/components/ui/ColoredButton";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { LocaleSwitcher } from "@/components/locale-switcher/LocaleSwitcher";
+import { Button } from "@/components/ui/button";
+import { auth } from "@/lib/auth";
 
-const Navbar = () => {
+export default async function Navbar() {
+  const t = await getTranslations("Nav");
+  const session = await auth();
+  const isAuthenticated = !!session?.user;
+
   return (
-    <div className="flex items-center justify-between py-4 px-4 md:py-5 md:px-0">
-      <Link href="/" className="flex items-center gap-2">
-        <Image src={Logo} alt="Logo" className="size-8 md:size-10" />
-        <h3 className="hidden md:block text-2xl md:text-3xl font-semibold text-foreground">
-          Invoice
-          <span className="text-blue-500 dark:text-blue-400">WeMaAd</span>
-        </h3>
+    <header className="flex items-center justify-between gap-4 py-5 animate-fade-in">
+      <Link href="/" className="flex items-center gap-3 shrink-0">
+        <span className="border border-foreground px-2 py-1.5">
+          <span className="font-display text-[11px] sm:text-xs tracking-[0.16em] uppercase leading-none block">
+            WeMaAd
+          </span>
+          <span className="font-display text-[9px] sm:text-[10px] tracking-[0.2em] uppercase leading-none block mt-0.5 opacity-70">
+            Invoice
+          </span>
+        </span>
       </Link>
-      <div className="flex items-center gap-2 md:gap-4">
-        <ThemeToggle />
-        <Link href="/login">
-          <ColoredButton className="px-5 sm:px-8">
-            <span className="hidden sm:inline">Try for Free</span>
-            <span className="sm:hidden">Start</span>
-          </ColoredButton>
-        </Link>
-      </div>
-    </div>
-  );
-};
 
-export default Navbar;
+      <nav className="hidden md:flex items-center gap-6 text-xs uppercase tracking-[0.18em] text-foreground/80">
+        <Link href="/#features" className="hover:text-foreground transition-colors">
+          {t("features")}
+        </Link>
+        <Link href="/#pricing" className="hover:text-foreground transition-colors">
+          {t("pricing")}
+        </Link>
+        <Link href="/#contact" className="hover:text-foreground transition-colors">
+          {t("contact")}
+        </Link>
+      </nav>
+
+      <div className="flex items-center gap-2 sm:gap-3">
+        <LocaleSwitcher />
+        <ThemeToggle />
+        {isAuthenticated ? (
+          <Button asChild className="rounded-none uppercase tracking-wider text-xs h-9 px-4">
+            <Link href="/dashboard">{t("dashboard")}</Link>
+          </Button>
+        ) : (
+          <>
+            <Link
+              href="/login"
+              className="hidden sm:inline text-xs uppercase tracking-[0.18em] hover:underline underline-offset-4"
+            >
+              {t("login")}
+            </Link>
+            <Button asChild className="rounded-none uppercase tracking-wider text-xs h-9 px-4">
+              <Link href="/login">{t("createInvoice")}</Link>
+            </Button>
+          </>
+        )}
+      </div>
+    </header>
+  );
+}

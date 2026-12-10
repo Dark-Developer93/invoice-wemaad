@@ -1,99 +1,43 @@
-import {
-  Mail,
-  Clock,
-  PieChart,
-  Shield,
-  Users,
-  Zap,
-  RefreshCw,
-  BarChart3,
-  FileDown,
-} from "lucide-react";
+import { Lock, MapPin } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 
-const features = [
-  {
-    icon: Zap,
-    title: "Quick Creation",
-    description:
-      "Create and send professional invoices in minutes with an intuitive editor.",
-  },
-  {
-    icon: RefreshCw,
-    title: "Recurring Invoices",
-    description:
-      "Automate repeat billing by scheduling invoice templates that generate and send on your defined cadence.",
-  },
-  {
-    icon: Mail,
-    title: "Automated Email Reminders",
-    description:
-      "Never chase payments again — automated reminder emails go out on your schedule.",
-  },
-  {
-    icon: Users,
-    title: "Client Management",
-    description:
-      "Organise clients with full contact details, multiple addresses, and complete invoice history.",
-  },
-  {
-    icon: BarChart3,
-    title: "Financial Reports",
-    description:
-      "Track revenue trends, outstanding balances, and payment patterns with exportable reports.",
-  },
-  {
-    icon: PieChart,
-    title: "Invoice Analytics",
-    description:
-      "Get insights into your cash flow and invoice performance with clear visual charts.",
-  },
-  {
-    icon: FileDown,
-    title: "PDF Generation",
-    description:
-      "Download polished PDF invoices instantly — perfect for sharing or your own records.",
-  },
-  {
-    icon: Shield,
-    title: "Secure Sharing",
-    description:
-      "Client-facing invoice links are signed so only the intended recipient can access them.",
-  },
-  {
-    icon: Clock,
-    title: "Real-time Updates",
-    description:
-      "Track payment status and invoice activity in real-time with instant notifications.",
-  },
-];
+export default async function Features() {
+  const t = await getTranslations("Features");
 
-const Features = () => {
+  const columns = [
+    {
+      title: t("clarityTitle"),
+      body: t("clarityBody"),
+      icon: null,
+    },
+    {
+      title: t("cairoTitle"),
+      body: t("cairoBody"),
+      icon: MapPin,
+    },
+    {
+      title: t("secureTitle"),
+      body: t("secureBody"),
+      icon: Lock,
+    },
+  ];
+
   return (
-    <section className="py-20">
-      <div className="text-center mb-12">
-        <h2 className="text-3xl font-bold tracking-tight">
-          Everything you need to manage invoices
-        </h2>
-        <p className="mt-4 text-lg text-muted-foreground">
-          Powerful features to help you create, automate, and track invoices
-          efficiently
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {features.map((feature) => (
-          <div
-            key={feature.title}
-            className="p-6 rounded-lg border bg-card text-card-foreground shadow-sm"
-          >
-            <feature.icon className="h-10 w-10 text-primary mb-4" />
-            <h3 className="text-lg font-semibold mb-2">{feature.title}</h3>
-            <p className="text-muted-foreground">{feature.description}</p>
+    <section className="py-16 md:py-24 border-t border-border">
+      <h2 className="font-display text-3xl md:text-4xl tracking-tight mb-10 md:mb-14 max-w-xl">
+        {t("title")}
+      </h2>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-0 md:divide-x md:divide-border border-y border-border">
+        {columns.map((col) => (
+          <div key={col.title} className="px-0 md:px-8 py-8 md:py-10 border-b md:border-b-0 border-border last:border-b-0">
+            <h3 className="text-xs uppercase tracking-[0.2em] mb-4">{col.title}</h3>
+            <p className="text-muted-foreground leading-relaxed max-w-sm">{col.body}</p>
+            {col.icon ? (
+              <col.icon className="mt-8 size-5 text-foreground/60" strokeWidth={1.5} />
+            ) : null}
           </div>
         ))}
       </div>
     </section>
   );
-};
-
-export default Features;
+}

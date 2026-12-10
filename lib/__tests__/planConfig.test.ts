@@ -25,7 +25,7 @@ beforeEach(() => {
 const ROW_FREE = {
   plan: "FREE",
   price: 0,
-  invoiceLimit: 5,
+  invoiceLimit: 10,
   emailLimit: 20,
   recurringInvoices: false,
   analytics: false,
@@ -61,7 +61,7 @@ describe("getPlanConfigs", () => {
     const configs = await getPlanConfigs();
 
     expect(configs.STARTER.price).toBe(15);
-    expect(configs.FREE.invoiceLimit).toBe(5);
+    expect(configs.FREE.invoiceLimit).toBe(10);
   });
 
   it("falls back to DEFAULT_PLAN_CONFIG for a plan with no row", async () => {

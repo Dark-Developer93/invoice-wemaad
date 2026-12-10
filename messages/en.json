@@ -1,0 +1,153 @@
+{
+  "LocaleSwitcher": {
+    "label": "Language",
+    "en": "English",
+    "ar": "العربية"
+  },
+  "Nav": {
+    "product": "Product",
+    "features": "Features",
+    "pricing": "Pricing",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Log in",
+    "createInvoice": "Create invoice",
+    "dashboard": "Dashboard",
+    "brand": "WeMaAd"
+  },
+  "Hero": {
+    "headline": "Get paid in any language.",
+    "headlineAccent": "paid",
+    "subheadline": "Professional invoices. Paid anywhere.",
+    "description": "WeMaAd Invoice helps freelancers and small businesses create bilingual invoices, track payments, and get paid faster — in English or Arabic.",
+    "cta": "Create invoice",
+    "secondaryCta": "View pricing"
+  },
+  "HeroInvoice": {
+    "invoice": "Invoice",
+    "billTo": "Bill to",
+    "invoiceNo": "Invoice no.",
+    "date": "Date",
+    "due": "Due",
+    "description": "Description",
+    "qty": "Qty",
+    "rate": "Rate",
+    "amount": "Amount",
+    "total": "Total",
+    "paid": "Paid",
+    "itemDesign": "Brand identity package",
+    "itemWeb": "Website landing page",
+    "sampleClient": "Nile Studio",
+    "sampleAddress": "12 Kasr El Nil St, Cairo"
+  },
+  "Features": {
+    "title": "Built for clear, trustworthy invoices",
+    "clarityTitle": "Built for clarity",
+    "clarityBody": "Invoices that read cleanly, look professional, and get paid — in English or Arabic.",
+    "cairoTitle": "Made for Cairo & beyond",
+    "cairoBody": "Designed for independent work and cross-border trust, with EGP, USD, and EUR.",
+    "secureTitle": "Secure & reliable",
+    "secureBody": "Signed share links, magic-link sign-in, and ownership checks on every invoice."
+  },
+  "Pricing": {
+    "eyebrow": "Pricing",
+    "title": "Simple plans. Manual upgrades.",
+    "subtitle": "Start free. Request an upgrade when you need more — an admin activates paid plans. No payment provider, no surprise charges.",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "perMonth": "/month",
+    "perYear": "/year",
+    "custom": "Custom",
+    "egpHint": "≈ EGP {amount}/mo",
+    "invoices": "{count} invoices / month",
+    "invoicesUnlimited": "Unlimited invoices",
+    "emails": "{count} emails / month",
+    "emailsUnlimited": "Unlimited emails",
+    "getStarted": "Get started",
+    "upgrade": "Upgrade plan",
+    "contactSales": "Contact sales",
+    "compareTitle": "Compare plans",
+    "compareSubtitle": "What each plan includes",
+    "rowInvoices": "Monthly invoices",
+    "rowEmails": "Monthly emails",
+    "rowClients": "Client management",
+    "rowPdf": "PDF & secure sharing",
+    "rowEmailDelivery": "Invoice email delivery",
+    "rowRecurring": "Recurring invoices",
+    "rowAnalytics": "Reports & analytics",
+    "rowBranding": "Company logo on PDF",
+    "unlimited": "Unlimited",
+    "popular": "Popular",
+    "save": "Save ${amount}"
+  },
+  "Contact": {
+    "title": "Talk to us",
+    "subtitle": "Questions about plans, Arabic invoices, or onboarding? Send a note."
+  },
+  "Footer": {
+    "tagline": "Professional invoicing for freelancers and small businesses — English and Arabic.",
+    "product": "Product",
+    "account": "Account",
+    "manage": "Manage",
+    "signIn": "Sign in",
+    "getStarted": "Get started free",
+    "home": "Home",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "rights": "© {year} WeMaAd Invoice. All rights reserved."
+  },
+  "Auth": {
+    "loginTitle": "Log in",
+    "loginDescription": "Enter your email for a magic link. No password.",
+    "email": "Email",
+    "sendLink": "Send magic link",
+    "checkEmail": "Check your email",
+    "sentDescription": "If an account can be created for that address, we sent a sign-in link."
+  },
+  "Dashboard": {
+    "nav": {
+      "overview": "Dashboard",
+      "invoices": "Invoices",
+      "clients": "Clients",
+      "recurring": "Recurring",
+      "reports": "Reports",
+      "billing": "Billing",
+      "profile": "Profile",
+      "admin": "Admin"
+    },
+    "account": "My account",
+    "profile": "Profile",
+    "logout": "Log out",
+    "language": "Language"
+  },
+  "Invoices": {
+    "title": "Invoices",
+    "description": "Create, send, and track payments.",
+    "create": "New invoice",
+    "emptyTitle": "No invoices yet",
+    "emptyDescription": "Create your first invoice — English or Arabic PDF in one click.",
+    "invoiceNo": "Invoice #",
+    "customer": "Customer",
+    "amount": "Amount",
+    "status": "Status",
+    "date": "Date",
+    "actions": "Actions",
+    "paid": "Paid",
+    "pending": "Pending",
+    "overdue": "Overdue",
+    "language": "Invoice language",
+    "languageEn": "English",
+    "languageAr": "Arabic"
+  },
+  "Empty": {
+    "clientsTitle": "No clients yet",
+    "clientsDescription": "Add a client to start invoicing.",
+    "recurringTitle": "No recurring invoices",
+    "recurringDescription": "Automate monthly, quarterly, or yearly billing on Starter and above."
+  },
+  "Status": {
+    "paid": "Paid",
+    "pending": "Pending",
+    "overdue": "Overdue"
+  }
+}

@@ -78,9 +78,9 @@ const UNLIMITED_USAGE = {
 
 const AT_LIMIT_USAGE = {
   plan: "FREE" as const,
-  invoicesThisMonth: 5,
+  invoicesThisMonth: 10,
   emailsThisMonth: 0,
-  invoiceLimit: 5,
+  invoiceLimit: 10,
   emailLimit: 20,
 };
 

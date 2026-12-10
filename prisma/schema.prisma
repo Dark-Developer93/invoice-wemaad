@@ -47,6 +47,9 @@ model User {
   plan          PlanType  @default(FREE)
   planUpdatedAt DateTime  @default(now())
 
+  // UI locale preference: "en" | "ar" (cookie is source for guests)
+  locale   String  @default("en")
+
   isAdmin  Boolean @default(false)
   isActive Boolean @default(true)
 
@@ -213,6 +216,9 @@ model Invoice {
   currency      String
   invoiceNumber Int
   invoiceNote   String?
+
+  // PDF / email language for this invoice: "en" | "ar"
+  language String @default("en")
 
   items Json
 

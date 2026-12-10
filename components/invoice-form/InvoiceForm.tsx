@@ -80,6 +80,10 @@ export function InvoiceForm({
       items: defaultItems,
       total: mode === "edit" ? Number(data?.total) || 0 : 0,
       note: mode === "edit" ? data?.invoiceNote || "" : "",
+      language:
+        mode === "edit"
+          ? ((data?.language as "en" | "ar") || "en")
+          : "en",
       status:
         mode === "edit"
           ? (data?.status as "PAID" | "PENDING") || "PENDING"
