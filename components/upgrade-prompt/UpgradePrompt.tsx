@@ -8,6 +8,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
 
 interface UpgradePromptProps {
   title: string;
@@ -26,7 +27,7 @@ export function UpgradePrompt({ title, description, message }: UpgradePromptProp
       <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
         <p className="text-muted-foreground max-w-sm">{message}</p>
         <Button asChild>
-          <a href="/dashboard/billing">{t("upgradePlan")}</a>
+          <Link href="/dashboard/billing">{t("upgradePlan")}</Link>
         </Button>
       </CardContent>
     </Card>

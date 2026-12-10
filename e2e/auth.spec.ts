@@ -6,13 +6,13 @@ test.describe("auth guard", () => {
     { tag: "@smoke" },
     async ({ page }) => {
       await page.goto("/dashboard");
-      await expect(page).toHaveURL(/\/login/);
+      await expect(page).toHaveURL(/\/(en|ar)\/login/);
     }
   );
 
   test("unauthenticated visit to /admin redirects to /login", async ({ page }) => {
     await page.goto("/admin");
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\/(en|ar)\/login/);
   });
 });
 
@@ -21,12 +21,12 @@ test.describe("authenticated user", () => {
 
   test("can reach the dashboard", async ({ page }) => {
     await page.goto("/dashboard");
-    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page).toHaveURL(/\/(en|ar)\/dashboard/);
   });
 
   test("a non-admin visiting /admin is redirected away", async ({ page }) => {
     await page.goto("/admin");
-    await expect(page).not.toHaveURL(/\/admin\/users/);
+    await expect(page).not.toHaveURL(/\/(en|ar)\/admin\/users/);
   });
 });
 

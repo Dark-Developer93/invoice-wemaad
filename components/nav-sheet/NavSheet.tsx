@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Menu } from "lucide-react";
 
@@ -9,6 +8,7 @@ import { BrandMark } from "@/components/brand/BrandMark";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { DashboardLinks } from "@/components/dashboard-links/DashboardLinks";
+import { usePathname } from "@/i18n/navigation";
 
 export function NavSheet({
   isAdmin,

@@ -1,10 +1,10 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import {
   FooterAccountLinks,
   FooterManageLinks,
 } from "@/components/auth-session/FooterAccountLinks";
+import { Link } from "@/i18n/navigation";
 
 const Footer = async () => {
   const t = await getTranslations("Footer");

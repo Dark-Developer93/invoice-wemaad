@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LocaleSwitcher } from "@/components/locale-switcher/LocaleSwitcher";
 import { NavbarAuthCta } from "@/components/auth-session/NavbarAuthCta";
+import { Link } from "@/i18n/navigation";
 
 export default async function Navbar() {
   const t = await getTranslations("Nav");

@@ -1,10 +1,10 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { parseWithZod } from "@conform-to/zod/v4";
 import { SubmissionResult } from "@conform-to/react";
 
 import { requireUser } from "@/lib/session";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 import { onboardingSchema } from "@/lib/zodSchemas";
 import prisma from "@/lib/db";
 
@@ -48,5 +48,5 @@ export async function onboardUser(
     };
   }
 
-  return redirect("/dashboard");
+  return redirectLocalized("/dashboard");
 }

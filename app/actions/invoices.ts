@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { parseWithZod } from "@conform-to/zod/v4";
 import { SubmissionResult } from "@conform-to/react";
@@ -179,7 +179,7 @@ export async function deleteInvoice(invoiceId: string) {
 
   revalidatePath("/dashboard");
   revalidateTag(cacheTags.invoices(userId));
-  return redirect("/dashboard/invoices");
+  return redirectLocalized("/dashboard/invoices");
 }
 
 export async function sendReminderEmail(invoiceId: string) {
@@ -242,5 +242,5 @@ export async function markAsPaid(invoiceId: string) {
   revalidatePath("/dashboard");
   revalidateTag(cacheTags.invoices(userId));
 
-  return redirect("/dashboard/invoices");
+  return redirectLocalized("/dashboard/invoices");
 }

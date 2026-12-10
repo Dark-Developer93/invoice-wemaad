@@ -1,16 +1,19 @@
-import { redirect } from "next/navigation";
 import { auth } from "./auth";
 import prisma from "./db";
+import { redirectLocalized } from "./i18nRedirect";
 
 export async function requireUser() {
   const session = await auth();
 
   if (!session?.user) {
-    redirect("/login");
+    return redirectLocalized("/login");
   }
 
   if (!session.user.isActive) {
-    redirect("/login?error=AccountDeactivated");
+    return redirectLocalized({
+      pathname: "/login",
+      query: { error: "AccountDeactivated" },
+    });
   }
 
   return session;
@@ -20,7 +23,7 @@ export async function requireAdmin() {
   const session = await requireUser();
 
   if (!session.user.isAdmin) {
-    redirect("/dashboard");
+    return redirectLocalized("/dashboard");
   }
 
   return session;
@@ -36,5 +39,7 @@ export async function requireInvoiceOwnership(invoiceId: string, userId: string)
     where: { id: invoiceId, userId },
     select: { id: true },
   });
-  if (!invoice) redirect("/dashboard/invoices");
+  if (!invoice) {
+    return redirectLocalized("/dashboard/invoices");
+  }
 }

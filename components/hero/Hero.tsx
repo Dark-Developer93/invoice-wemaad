@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { getTranslations, getLocale } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
 import { HeroInvoiceCard } from "@/components/hero/HeroInvoiceCard";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 
 export default async function Hero() {

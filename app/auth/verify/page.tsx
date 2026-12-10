@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 import { parseMagicLinkParams } from "@/lib/magicLink";
 import { cn } from "@/lib/utils";
 
@@ -39,12 +40,13 @@ export default async function MagicLinkVerifyPage({
   ]);
 
   if (session?.user) {
-    redirect("/dashboard");
+    return redirectLocalized("/dashboard");
   }
 
   const params = parseMagicLinkParams(rawParams);
 
   if (!params) {
+    // Stay on the unprefixed Auth.js error URL (middleware skips /auth).
     redirect("/auth/error?error=Verification");
   }
 

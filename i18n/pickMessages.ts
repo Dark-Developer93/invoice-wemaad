@@ -30,7 +30,7 @@ export const MARKETING_CLIENT_NAMESPACES = [
   "Contact",
 ] as const;
 
-/** Login / verify client forms. */
+/** Login / verify / Auth.js error client trees. */
 export const AUTH_CLIENT_NAMESPACES = [
   "LocaleSwitcher",
   "Common",
@@ -44,7 +44,7 @@ export const ONBOARDING_CLIENT_NAMESPACES = [
   "Onboarding",
 ] as const;
 
-/** Dashboard client components (nav, tables, actions, errors). */
+/** Dashboard client components (nav, tables, actions, errors, reminders). */
 export const DASHBOARD_CLIENT_NAMESPACES = [
   "LocaleSwitcher",
   "Common",
@@ -52,8 +52,24 @@ export const DASHBOARD_CLIENT_NAMESPACES = [
   "Dashboard",
   "Invoices",
   "Clients",
+  "Reminders",
+  "Status",
   "Profile",
   "Admin",
+] as const;
+
+/** Public signed invoice share page (`/invoice/[id]`). */
+export const SHARE_CLIENT_NAMESPACES = [
+  "Common",
+  "ShareInvoice",
+  "Status",
+] as const;
+
+/** Unprefixed `/share/error` status page shell. */
+export const SHARE_ERROR_CLIENT_NAMESPACES = [
+  "LocaleSwitcher",
+  "Common",
+  "ShareError",
 ] as const;
 
 /** Admin shell (nav sheet, locale switcher, confirm dialogs). */

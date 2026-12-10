@@ -49,6 +49,6 @@ test("create, edit, and delete a client", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Delete Client" }).click();
   await expect(page).toHaveURL(/\/delete$/);
   await page.getByRole("button", { name: "Delete Client" }).click();
-  await expect(page).toHaveURL(/\/dashboard\/clients$/);
+  await expect(page).toHaveURL(/\/(en|ar)\/dashboard\/clients$/);
   await expect(page.getByRole("table").getByText(updatedName, { exact: true })).toHaveCount(0);
 });
