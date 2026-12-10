@@ -247,8 +247,6 @@ async function main() {
   await shot(page, "invoices-claim-badge-en");
 
   // Open view dialog for claimed invoice
-  const menuButtons = page.locator('button:has(svg)');
-  // Click first row actions then View
   await page.locator("table tbody tr").filter({ hasText: "101" }).getByRole("button").click();
   await page.getByRole("menuitem", { name: /view invoice/i }).click();
   await page.waitForTimeout(800);
