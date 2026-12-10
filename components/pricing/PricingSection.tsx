@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
+import { useClientSession } from "@/components/auth-session/useClientSession";
 import { cn } from "@/lib/utils";
 import { planPriceEgp } from "@/lib/plans";
 
@@ -40,16 +41,12 @@ interface CompareRow {
 /** Flip to true when yearly billing ships. Keeps toggle code ready to re-enable. */
 const SHOW_YEARLY_BILLING = false;
 
-const PricingSection = ({
-  plans,
-  isAuthenticated,
-}: {
-  plans: MarketingPlanData[];
-  isAuthenticated: boolean;
-}) => {
+const PricingSection = ({ plans }: { plans: MarketingPlanData[] }) => {
   const t = useTranslations("Pricing");
   const [isYearly, setIsYearly] = useState(false);
   const showYearly = SHOW_YEARLY_BILLING && isYearly;
+  const sessionStatus = useClientSession();
+  const isAuthenticated = sessionStatus === "authenticated";
 
   const compareRows: CompareRow[] = [
     {

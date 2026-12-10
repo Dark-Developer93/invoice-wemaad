@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
+import { redirect } from "next/navigation";
 
 import { DashboardBlocks } from "@/components/dashboard-blocks/DashboardBlocks";
 import { EmptyState } from "@/components/empty-state/EmptyState";
@@ -13,6 +14,8 @@ import { requireUser } from "@/lib/session";
 import { PlanType } from "@/lib/plans";
 import { getPlanConfig } from "@/lib/planConfig";
 import { cacheTags } from "@/lib/cache";
+import { getDashboardChartData } from "@/lib/dashboardChartData";
+import { getCachedUserProfile } from "@/lib/user";
 
 // Cached until invalidated by revalidateTag(cacheTags.invoices(userId)) in
 // every invoice-mutating action — no time-based staleness.
@@ -25,7 +28,7 @@ function getHasInvoices(userId: string): Promise<boolean> {
       return count > 0;
     },
     ["has-invoices", userId],
-    { tags: [cacheTags.invoices(userId)] }
+    { tags: [cacheTags.invoices(userId)] },
   )();
 }
 
@@ -42,11 +45,18 @@ export default async function DashboardRoute() {
     return null;
   }
 
-  const [hasInvoices, recentInvoices, user] = await Promise.all([
-    getHasInvoices(session.user.id),
-    getRecentInvoices(session.user.id),
-    prisma.user.findUniqueOrThrow({ where: { id: session.user.id }, select: { plan: true } }),
+  const userId = session.user.id;
+
+  const [hasInvoices, recentInvoices, user, chartData] = await Promise.all([
+    getHasInvoices(userId),
+    getRecentInvoices(userId),
+    getCachedUserProfile(userId),
+    getDashboardChartData(userId, 30, "PAID"),
   ]);
+
+  if (!user) {
+    redirect("/login");
+  }
 
   const planFeatures = await getPlanConfig(user.plan as PlanType);
 
@@ -64,7 +74,7 @@ export default async function DashboardRoute() {
           <DashboardBlocks />
           {planFeatures.analytics ? (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 md:gap-8">
-              <InvoiceGraph />
+              <InvoiceGraph initialData={chartData} />
               <RecentInvoices data={recentInvoices} />
             </div>
           ) : (

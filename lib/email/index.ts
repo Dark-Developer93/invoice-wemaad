@@ -1,13 +1,6 @@
-import nodemailer, { Transporter } from "nodemailer";
-import { render } from "@react-email/render";
+import type { Transporter } from "nodemailer";
 import { z } from "zod";
 
-import NewInvoiceEmail from "./templates/newInvoice";
-import UpdatedInvoiceEmail from "./templates/updatedInvoice";
-import ReminderInvoiceEmail from "./templates/reminderInvoice";
-import ContactFormEmail from "./templates/contactForm";
-import SystemAlertEmail from "./templates/systemAlert";
-import ClientPaymentClaimEmail from "./templates/clientPaymentClaim";
 import {
   InvoiceEmailProps,
   ContactFormEmailProps,
@@ -20,11 +13,13 @@ import { getEmailMessages, type EmailMessageKey } from "./getEmailMessages";
 
 // Lazy singleton — created on first send, not at module load, so Next.js
 // build-time page-data collection doesn't require email env vars or make
-// live SMTP network calls.
+// live SMTP network calls. Nodemailer itself is dynamically imported so
+// cold starts for non-email routes don't pay for it.
 let _transporter: Transporter | null = null;
-export function getEmailTransporter(): Transporter {
+export async function getEmailTransporter(): Promise<Transporter> {
   if (!_transporter) {
-    _transporter = nodemailer.createTransport({
+    const nodemailer = await import("nodemailer");
+    _transporter = nodemailer.default.createTransport({
       host: env.EMAIL_SERVER_HOST,
       port: env.EMAIL_SERVER_PORT,
       secure: true,
@@ -42,12 +37,6 @@ export function __resetEmailTransporterForTests(): void {
   _transporter = null;
 }
 
-const INVOICE_TEMPLATES = {
-  newInvoice: NewInvoiceEmail,
-  updatedInvoice: UpdatedInvoiceEmail,
-  reminderInvoice: ReminderInvoiceEmail,
-} as const;
-
 const EMAIL_SUBJECT_KEYS = {
   newInvoice: "newInvoiceSubject",
   updatedInvoice: "updatedInvoiceSubject",
@@ -56,7 +45,9 @@ const EMAIL_SUBJECT_KEYS = {
   systemAlert: "systemAlertSubject",
   clientPaymentClaim: "clientClaimSubject",
 } as const satisfies Record<
-  | keyof typeof INVOICE_TEMPLATES
+  | "newInvoice"
+  | "updatedInvoice"
+  | "reminderInvoice"
   | "contactForm"
   | "systemAlert"
   | "clientPaymentClaim",
@@ -65,7 +56,7 @@ const EMAIL_SUBJECT_KEYS = {
 
 type InvoiceSendEmailProps = {
   to: string;
-  templateName: keyof typeof INVOICE_TEMPLATES;
+  templateName: "newInvoice" | "updatedInvoice" | "reminderInvoice";
   variables: InvoiceEmailProps;
   locale?: Locale;
 };
@@ -102,26 +93,63 @@ export async function sendEmail(props: SendEmailProps) {
   const locale = props.locale ?? defaultLocale;
   z.string().email().parse(to);
 
+  const { render } = await import("@react-email/render");
+
   let emailHtml: string;
-  if (props.templateName === "contactForm") {
-    emailHtml = await render(ContactFormEmail({ ...props.variables, locale }));
-  } else if (props.templateName === "systemAlert") {
-    emailHtml = await render(SystemAlertEmail({ ...props.variables, locale }));
-  } else if (props.templateName === "clientPaymentClaim") {
-    emailHtml = await render(
-      ClientPaymentClaimEmail({ ...props.variables, locale })
-    );
-  } else {
-    emailHtml = await render(
-      INVOICE_TEMPLATES[props.templateName]({ ...props.variables, locale })
-    );
+  switch (templateName) {
+    case "contactForm": {
+      const { default: ContactFormEmail } = await import("./templates/contactForm");
+      emailHtml = await render(ContactFormEmail({ ...props.variables, locale }));
+      break;
+    }
+    case "systemAlert": {
+      const { default: SystemAlertEmail } = await import("./templates/systemAlert");
+      emailHtml = await render(SystemAlertEmail({ ...props.variables, locale }));
+      break;
+    }
+    case "newInvoice": {
+      const { default: NewInvoiceEmail } = await import("./templates/newInvoice");
+      emailHtml = await render(NewInvoiceEmail({ ...props.variables, locale }));
+      break;
+    }
+    case "updatedInvoice": {
+      const { default: UpdatedInvoiceEmail } = await import(
+        "./templates/updatedInvoice"
+      );
+      emailHtml = await render(
+        UpdatedInvoiceEmail({ ...props.variables, locale })
+      );
+      break;
+    }
+    case "reminderInvoice": {
+      const { default: ReminderInvoiceEmail } = await import(
+        "./templates/reminderInvoice"
+      );
+      emailHtml = await render(
+        ReminderInvoiceEmail({ ...props.variables, locale })
+      );
+      break;
+    }
+    case "clientPaymentClaim": {
+      const { default: ClientPaymentClaimEmail } = await import(
+        "./templates/clientPaymentClaim"
+      );
+      emailHtml = await render(
+        ClientPaymentClaimEmail({ ...props.variables, locale })
+      );
+      break;
+    }
+    default: {
+      const _exhaustive: never = templateName;
+      throw new Error(`Unknown email template: ${_exhaustive}`);
+    }
   }
 
-  const subjectKey = EMAIL_SUBJECT_KEYS[templateName];
-  await getEmailTransporter().sendMail({
+  const transporter = await getEmailTransporter();
+  await transporter.sendMail({
     from: { name: "InvoiceWeMaAd", address: env.EMAIL_FROM },
     to,
-    subject: getEmailMessages(locale)[subjectKey],
+    subject: getEmailMessages(locale)[EMAIL_SUBJECT_KEYS[templateName]],
     html: emailHtml,
   });
 }

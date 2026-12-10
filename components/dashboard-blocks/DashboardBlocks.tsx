@@ -10,50 +10,65 @@ import { getDisplayInvoiceStatus } from "@/lib/invoiceStatus";
 
 // Cached until invalidated by revalidateTag(cacheTags.invoices(userId)) in
 // every invoice-mutating action — no time-based staleness.
+// Totals/paid use aggregate+groupBy (#48); pending vs overdue still need a
+// narrow PENDING scan because OVERDUE is derived from due date.
 function getDashboardMetrics(userId: string) {
   return unstable_cache(
     async () => {
-      const data = await prisma.invoice.findMany({
-        where: { userId },
-        select: {
-          id: true,
-          total: true,
-          status: true,
-          date: true,
-          dueDate: true,
-        },
-      });
+      const [totals, statusGroups, pendingInvoices] = await Promise.all([
+        prisma.invoice.aggregate({
+          where: { userId },
+          _sum: { total: true },
+          _count: true,
+        }),
+        prisma.invoice.groupBy({
+          by: ["status"],
+          where: {
+            userId,
+            status: { in: ["PENDING", "PAID"] },
+          },
+          _count: { _all: true },
+        }),
+        prisma.invoice.findMany({
+          where: { userId, status: "PENDING" },
+          select: {
+            status: true,
+            date: true,
+            dueDate: true,
+          },
+        }),
+      ]);
 
-      const normalized = data.map((inv) => ({
+      const countByStatus = Object.fromEntries(
+        statusGroups.map((row) => [row.status, row._count._all]),
+      ) as Partial<Record<"PENDING" | "PAID", number>>;
+
+      const normalizedPending = pendingInvoices.map((inv) => ({
         ...inv,
         date: new Date(inv.date),
       }));
-
-      const paid = normalized.filter((i) => i.status === "PAID");
-      const pending = normalized.filter(
-        (i) => getDisplayInvoiceStatus(i) === "PENDING"
-      );
-      const overdue = normalized.filter(
-        (i) => getDisplayInvoiceStatus(i) === "OVERDUE"
-      );
+      const overdueCount = normalizedPending.filter(
+        (i) => getDisplayInvoiceStatus(i) === "OVERDUE",
+      ).length;
+      const pendingCount = normalizedPending.length - overdueCount;
 
       return {
-        data: normalized,
-        paid,
-        pending,
-        overdue,
+        totalRevenue: Number(totals._sum.total ?? 0),
+        invoiceCount: totals._count,
+        paidCount: countByStatus.PAID ?? 0,
+        pendingCount,
+        overdueCount,
       };
     },
     ["dashboard-metrics", userId],
-    { tags: [cacheTags.invoices(userId)] }
+    { tags: [cacheTags.invoices(userId)] },
   )();
 }
 
 export async function DashboardBlocks() {
   const session = await requireUser();
-  const { data, paid, pending, overdue } = await getDashboardMetrics(
-    session.user?.id as string
-  );
+  const { totalRevenue, invoiceCount, paidCount, pendingCount, overdueCount } =
+    await getDashboardMetrics(session.user?.id as string);
   const t = await getTranslations("Status");
 
   return (
@@ -66,7 +81,7 @@ export async function DashboardBlocks() {
         <CardContent>
           <h2 className="text-2xl font-bold">
             {formatCurrency({
-              amount: data.reduce((acc, invoice) => acc + Number(invoice.total), 0),
+              amount: totalRevenue,
               currency: "USD",
             })}
           </h2>
@@ -81,7 +96,7 @@ export async function DashboardBlocks() {
           <Users className="size-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <h2 className="text-2xl font-bold">+{data.length}</h2>
+          <h2 className="text-2xl font-bold">+{invoiceCount}</h2>
           <p className="text-xs text-muted-foreground">Total Invoices Isued!</p>
         </CardContent>
       </Card>
@@ -91,7 +106,7 @@ export async function DashboardBlocks() {
           <CreditCard className="size-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <h2 className="text-2xl font-bold">+{paid.length}</h2>
+          <h2 className="text-2xl font-bold">+{paidCount}</h2>
           <p className="text-xs text-muted-foreground">
             Total Invoices which have been paid!
           </p>
@@ -105,7 +120,7 @@ export async function DashboardBlocks() {
           <Activity className="size-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <h2 className="text-2xl font-bold">+{pending.length}</h2>
+          <h2 className="text-2xl font-bold">+{pendingCount}</h2>
           <p className="text-xs text-muted-foreground">
             Invoices which are currently pending!
           </p>
@@ -117,7 +132,7 @@ export async function DashboardBlocks() {
           <AlertTriangle className="size-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <h2 className="text-2xl font-bold">+{overdue.length}</h2>
+          <h2 className="text-2xl font-bold">+{overdueCount}</h2>
           <p className="text-xs text-muted-foreground">
             Unpaid invoices past their due date
           </p>

@@ -1,14 +1,21 @@
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
+
 import Features from "@/components/features/Features";
 import Hero from "@/components/hero/Hero";
 import Navbar from "@/components/navbar/Navbar";
 import PricingSection from "@/components/pricing/PricingSection";
 import ContactSection from "@/components/contact/ContactSection";
 import Footer from "@/components/footer/Footer";
-import { auth } from "@/lib/auth";
 import { getBaseUrl } from "@/lib/urls";
 import { getPlanConfigs } from "@/lib/planConfig";
 import { PLAN_ORDER, PLAN_NAMES } from "@/lib/plans";
+import {
+  MARKETING_CLIENT_NAMESPACES,
+  pickMessages,
+} from "@/i18n/pickMessages";
+import type { Locale } from "@/i18n/config";
 
 const SITE_URL = getBaseUrl();
 
@@ -77,8 +84,9 @@ const jsonLd = {
 };
 
 const Home = async () => {
-  const session = await auth();
-  const isAuthenticated = !!session;
+  const locale = (await getLocale()) as Locale;
+  const allMessages = await getMessages();
+  const messages = pickMessages(allMessages, [...MARKETING_CLIENT_NAMESPACES]);
 
   const planConfigs = await getPlanConfigs();
   const plans = PLAN_ORDER.map((plan) => ({
@@ -88,32 +96,34 @@ const Home = async () => {
   }));
 
   return (
-    <div className="min-h-screen bg-background">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+    <NextIntlClientProvider locale={locale} messages={messages}>
+      <div className="min-h-screen bg-background">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
 
-      <main className="relative w-full max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
-        <Navbar />
-        <div className="max-w-full overflow-x-hidden">
-          <section id="hero">
-            <Hero />
-          </section>
-          <section id="features">
-            <Features />
-          </section>
-          <section id="pricing">
-            <PricingSection plans={plans} isAuthenticated={isAuthenticated} />
-          </section>
-          <section id="contact">
-            <ContactSection />
-          </section>
-        </div>
-      </main>
+        <main className="relative w-full max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
+          <Navbar />
+          <div className="max-w-full overflow-x-hidden">
+            <section id="hero">
+              <Hero />
+            </section>
+            <section id="features">
+              <Features />
+            </section>
+            <section id="pricing">
+              <PricingSection plans={plans} />
+            </section>
+            <section id="contact">
+              <ContactSection />
+            </section>
+          </div>
+        </main>
 
-      <Footer isAuthenticated={isAuthenticated} />
-    </div>
+        <Footer />
+      </div>
+    </NextIntlClientProvider>
   );
 };
 
