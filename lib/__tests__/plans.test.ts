@@ -66,7 +66,7 @@ describe("DEFAULT_PLAN_CONFIG features", () => {
     expect(DEFAULT_PLAN_CONFIG.BUSINESS.analytics).toBe(true);
   });
 
-  it("unimplemented team/API/multi-user flags stay off (not marketed)", () => {
+  it("unimplemented team/API/multi-user flags stay off until built", () => {
     for (const plan of ALL_PLANS) {
       expect(DEFAULT_PLAN_CONFIG[plan].teamCollaboration).toBe(false);
       expect(DEFAULT_PLAN_CONFIG[plan].apiAccess).toBe(false);
@@ -81,28 +81,26 @@ describe("DEFAULT_PLAN_CONFIG features", () => {
     expect(f.customBranding).toBe(true);
   });
 
-  it("marketing extras only claim built features (no vaporware)", () => {
-    const banned = [
-      "Basic invoice templates",
-      "Advanced analytics",
-      "Basic API access",
-      "Advanced API access",
-      "Custom integrations",
-      "Multi-user access",
-      "SLA guarantee",
-      "Full custom branding",
-      "Priority email support",
-      "Priority support",
+  it("marks unbuilt marketing extras as coming soon and keeps support/branding copy", () => {
+    const comingSoon = [
+      "Basic invoice templates (coming soon)",
+      "Advanced analytics (coming soon)",
+      "Team collaboration (coming soon)",
+      "Basic API access (coming soon)",
+      "Multi-user access (coming soon)",
+      "Advanced API access (coming soon)",
+      "Custom integrations (coming soon)",
+      "SLA guarantee (coming soon)",
     ];
     const allExtras = ALL_PLANS.flatMap((p) => DEFAULT_PLAN_CONFIG[p].extraFeatures);
-    for (const phrase of banned) {
-      expect(allExtras).not.toContain(phrase);
+    for (const phrase of comingSoon) {
+      expect(allExtras).toContain(phrase);
     }
+    expect(DEFAULT_PLAN_CONFIG.STARTER.extraFeatures).toContain("Priority email support");
+    expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Priority support");
     expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Company logo on PDF");
-    expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Email support");
-    expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain(
-      "Team collaboration (coming soon)"
-    );
+    expect(DEFAULT_PLAN_CONFIG.BUSINESS.extraFeatures).toContain("Full custom branding");
+    expect(DEFAULT_PLAN_CONFIG.BUSINESS.extraFeatures).toContain("Dedicated support");
   });
 });
 
