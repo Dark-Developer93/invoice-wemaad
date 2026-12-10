@@ -20,7 +20,7 @@ export async function generateMetadata({
     title: "Privacy Policy",
     description: "How WeMaAd Invoice collects, uses, and protects your information.",
     alternates: {
-      canonical: `/{locale}/privacy`,
+      canonical: `/${locale}/privacy`,
       languages: {
         en: "/en/privacy",
         ar: "/ar/privacy",

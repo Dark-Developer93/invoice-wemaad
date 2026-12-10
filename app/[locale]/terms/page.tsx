@@ -20,7 +20,7 @@ export async function generateMetadata({
     title: "Terms of Service",
     description: "The terms that govern your use of WeMaAd Invoice.",
     alternates: {
-      canonical: `/{locale}/terms`,
+      canonical: `/${locale}/terms`,
       languages: {
         en: "/en/terms",
         ar: "/ar/terms",
