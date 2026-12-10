@@ -90,6 +90,15 @@ pnpm dev
 
 6. Visit `http://localhost:3000` in your browser.
 
+### Deploying to production
+
+Git pushes and merges do **not** trigger Vercel deployments (`vercel.json` sets `git.deploymentEnabled` to `false`) so Hobby daily deploy quota is preserved. After merging a batch of PRs into `main`, deploy production manually:
+
+1. **Vercel dashboard** — open the project → Deployments → select the latest `main` commit → **Redeploy**, or use **Create Deployment** and choose the `main` branch.
+2. **CLI** — from a machine linked to the project: `vercel deploy --prod`.
+
+Preview deployments are also disabled by this setting. CI (typecheck, unit tests, Playwright smoke) still runs on every push against localhost and does not depend on Vercel preview URLs.
+
 ### Environment Variables
 
 | Variable | Description |
