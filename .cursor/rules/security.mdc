@@ -14,8 +14,9 @@ alwaysApply: true
 ## Auth in API routes
 - `auth()` from `@/lib/auth` only — never `requireUser()` (redirect breaks JSON)
 
-## PDF exception
-- `generateInvoicePDF(id, true)` only after HMAC/token verification in `app/api/invoice/[invoiceId]/route.ts`
+## PDF / cron internals
+- Public PDF route uses `loadInvoiceForPdf` / `renderInvoicePDF` from `lib/invoicePdf` after HMAC verification — never a skip-auth server action
+- Recurring job lives in `lib/processRecurringInvoices` — cron (`CRON_SECRET`) or `adminProcessRecurringInvoices` only
 
 ## Secrets
 - No `process.env` outside `lib/env.ts`

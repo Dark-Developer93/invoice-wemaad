@@ -5,8 +5,12 @@
 
 ### Exception — `generate-invoice.tsx`
 - Not a form action; uses `auth()` from `@/lib/auth` (not session redirect helpers).
-- Default (`skipAuthCheck: false`): scope invoice with `session.user.id`.
-- Public PDF API: `skipAuthCheck: true` only after route-level token/HMAC verification — never call with `true` from dashboard code.
+- Always scopes the invoice lookup to `session.user.id` — no skip-auth parameter (client-controlled).
+- Public PDF API: `lib/invoicePdf` (`loadInvoiceForPdf` / `renderInvoicePDF`) after HMAC verification — not this action.
+
+### Exception — recurring cron job
+- `processRecurringInvoices` lives in `lib/processRecurringInvoices.ts` (not a server action).
+- Callers: cron route (`CRON_SECRET`) or `adminProcessRecurringInvoices` (`requireAdmin`).
 - Form actions: signature is `(prev: SubmissionResult<string[]> | null | undefined, formData: FormData)`. Parse with `parseWithZod(formData, { schema })` from `@conform-to/zod`.
 - All DB queries include `userId` in `where`. Multi-step mutations use `prisma.$transaction`.
 - Invoice/email creation: check `getUserUsage()` limits before acting.

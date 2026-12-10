@@ -5,7 +5,7 @@
 - **No CRUD mutations** — create/update/delete via Server Actions in `app/actions/`.
 - `params` is a `Promise` in Next.js 15 — always `await params` in dynamic routes.
 - Routes:
-  - `GET /api/invoice/[invoiceId]` — public PDF; verify token/HMAC before `generateInvoicePDF(id, true)`.
+  - `GET /api/invoice/[invoiceId]` — public PDF; verify token/HMAC (incl. expiry) then `lib/invoicePdf`.
   - `GET /api/dashboard/chart-data` · `GET /api/reports/export` — session via `auth()`.
-  - `POST /api/cron/recurring-invoices` — `Authorization: Bearer ${CRON_SECRET}` only.
+  - `GET /api/cron/recurring-invoices` — `Authorization: Bearer ${CRON_SECRET}` only; calls `lib/processRecurringInvoices`.
   - `app/api/auth/[...nextauth]/` — NextAuth handlers; do not add business logic here.

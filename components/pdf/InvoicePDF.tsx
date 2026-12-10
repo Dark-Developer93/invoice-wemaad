@@ -8,7 +8,7 @@ import {
 } from "@react-pdf/renderer";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { Currency } from "@/types";
-import { InvoiceWithRelations } from "@/app/actions/generate-invoice";
+import type { InvoiceWithRelations } from "@/lib/invoicePdf";
 import { calculateInvoiceTotal, parseInvoiceItems } from "@/lib/invoiceItems";
 
 // Create styles
