@@ -10,6 +10,7 @@ import {
   Trash,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslations } from "next-intl";
 import { Prisma } from "@prisma/client";
 import { useState } from "react";
 
@@ -44,15 +45,16 @@ interface iAppProps {
 }
 
 export function InvoiceActions({ invoice }: iAppProps) {
+  const t = useTranslations("Invoices");
   const [isLoading, setIsLoading] = useState(false);
   const [viewOpen, setViewOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
 
   const handleSendReminder = () => {
     toast.promise(sendReminderEmail(invoice.id), {
-      loading: "Sending reminder email...",
-      success: "Reminder email sent successfully",
-      error: (err: Error) => err.message || "Failed to send reminder email",
+      loading: t("reminderSending"),
+      success: t("reminderSent"),
+      error: (err: Error) => err.message || t("reminderFailed"),
     });
   };
 
@@ -74,9 +76,9 @@ export function InvoiceActions({ invoice }: iAppProps) {
         setIsLoading(false);
       }),
       {
-        loading: "Preparing your invoice...",
-        success: "Invoice downloaded successfully",
-        error: "Failed to download invoice",
+        loading: t("preparingPdf"),
+        success: t("downloaded"),
+        error: t("downloadFailed"),
       }
     );
   };
@@ -91,26 +93,26 @@ export function InvoiceActions({ invoice }: iAppProps) {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => openAfterMenuCloses(setViewOpen)}>
-            <Eye className="size-4 mr-2" /> View Invoice
+            <Eye className="size-4 me-2" /> {t("view")}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => openAfterMenuCloses(setEditOpen)}>
-            <Pencil className="size-4 mr-2" /> Edit Invoice
+            <Pencil className="size-4 me-2" /> {t("edit")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleDownload} disabled={isLoading}>
-            <DownloadCloudIcon className="size-4 mr-2" /> Download Invoice
+            <DownloadCloudIcon className="size-4 me-2" /> {t("download")}
           </DropdownMenuItem>
           <DropdownMenuItem asChild className="text-destructive focus:text-destructive focus:bg-destructive/10">
             <Link href={`/dashboard/invoices/${invoice.id}/delete`}>
-              <Trash className="size-4 mr-2" /> Delete Invoice
+              <Trash className="size-4 me-2" /> {t("delete")}
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleSendReminder}>
-            <Mail className="size-4 mr-2" /> Reminder Email
+            <Mail className="size-4 me-2" /> {t("sendReminder")}
           </DropdownMenuItem>
           {invoice.status !== "PAID" && (
             <DropdownMenuItem asChild>
               <Link href={`/dashboard/invoices/${invoice.id}/paid`}>
-                <CheckCircle className="size-4 mr-2" /> Mark as Paid
+                <CheckCircle className="size-4 me-2" /> {t("markPaid")}
               </Link>
             </DropdownMenuItem>
           )}

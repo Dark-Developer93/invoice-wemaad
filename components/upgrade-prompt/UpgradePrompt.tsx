@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import {
   Card,
   CardContent,
@@ -15,6 +16,7 @@ interface UpgradePromptProps {
 }
 
 export function UpgradePrompt({ title, description, message }: UpgradePromptProps) {
+  const t = useTranslations("Common");
   return (
     <Card>
       <CardHeader>
@@ -24,7 +26,7 @@ export function UpgradePrompt({ title, description, message }: UpgradePromptProp
       <CardContent className="flex flex-col items-center gap-4 py-12 text-center">
         <p className="text-muted-foreground max-w-sm">{message}</p>
         <Button asChild>
-          <a href="/dashboard/billing">Upgrade Plan</a>
+          <a href="/dashboard/billing">{t("upgradePlan")}</a>
         </Button>
       </CardContent>
     </Card>

@@ -171,7 +171,8 @@
     "downloadFailed": "تعذّر تنزيل الفاتورة",
     "reminderSending": "جارٍ إرسال التذكير...",
     "reminderSent": "تم إرسال التذكير بنجاح",
-    "reminderFailed": "تعذّر إرسال التذكير"
+    "reminderFailed": "تعذّر إرسال التذكير",
+    "back": "العودة إلى الفواتير"
   },
   "Clients": {
     "title": "العملاء",
@@ -202,7 +203,18 @@
     "pendingUpgrade": "طلب الترقية قيد المراجعة",
     "requestUpgrade": "طلب ترقية",
     "features": "المزايا المشمولة",
-    "unlimited": "غير محدود"
+    "unlimited": "غير محدود",
+    "availablePlans": "الخطط المتاحة",
+    "badgeCurrent": "الحالية",
+    "badgePending": "قيد الانتظار",
+    "free": "مجانية",
+    "freeForever": "مجانية دائماً",
+    "customPricing": "تسعير مخصص",
+    "activeSince": "مفعّلة منذ {date}",
+    "pendingBody": "طلبت خطة {plan} بتاريخ {date}. سيراجع المشرف طلبك ويفعّل الترقية قريباً.",
+    "requestDowngrade": "طلب تخفيض الخطة",
+    "requestPending": "الطلب قيد المراجعة",
+    "notIncluded": "غير مشمول في خطتك: {features}. اطلب ترقية لفتح هذه المزايا."
   },
   "Recurring": {
     "title": "الفواتير المتكررة",
@@ -252,7 +264,8 @@
     "somethingWrong": "حدث خطأ ما",
     "tryAgain": "حاول مرة أخرى",
     "backToDashboard": "العودة للوحة التحكم",
-    "backToAdmin": "العودة للإدارة"
+    "backToAdmin": "العودة للإدارة",
+    "unexpected": "حدث خطأ غير متوقع. حاول مرة أخرى أو تواصل مع الدعم إن استمرت المشكلة."
   },
   "Notifications": {
     "title": "الإشعارات",

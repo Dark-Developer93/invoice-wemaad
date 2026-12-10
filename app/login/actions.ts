@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { signIn } from "@/lib/auth";
 import { isRedirectError } from "next/dist/client/components/redirect-error";
 
@@ -11,6 +12,7 @@ export async function loginAction(
     await signIn("nodemailer", formData);
   } catch (error) {
     if (isRedirectError(error)) throw error;
-    return "Failed to send the magic link. Please try again.";
+    const t = await getTranslations("Auth");
+    return t("magicLinkFailed");
   }
 }

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { Metadata } from "next";
 import { unstable_cache } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import prisma from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { DataTable } from "./data-table";
@@ -84,13 +85,16 @@ async function getClients(userId: string) {
 }
 
 async function ClientsTable({ userId }: { userId: string }) {
-  const clients = await getClients(userId);
+  const [clients, t] = await Promise.all([
+    getClients(userId),
+    getTranslations("Clients"),
+  ]);
 
   if (clients.length === 0) {
     return (
       <EmptyState
-        title="No clients found"
-        description="Add your first client to start creating invoices."
+        title={t("emptyTitle")}
+        description={t("emptyDescription")}
         button={<ClientDialog />}
       />
     );
@@ -137,14 +141,15 @@ function ClientsTableSkeleton() {
 
 export default async function ClientsPage() {
   const session = await requireUser();
+  const t = await getTranslations("Clients");
 
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Clients</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">{t("title")}</h1>
           <p className="text-sm text-muted-foreground">
-            Manage your client directory and their information.
+            {t("description")}
           </p>
         </div>
         <ClientDialog />

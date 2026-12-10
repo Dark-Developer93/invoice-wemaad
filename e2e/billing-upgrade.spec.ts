@@ -29,7 +29,7 @@ test.beforeEach(async () => {
 async function requestUpgrade(userPage: Page) {
   await userPage.goto("/dashboard/billing");
   await userPage.getByRole("button", { name: "Request Upgrade" }).first().click();
-  await expect(userPage.getByText("pending admin review")).toBeVisible();
+  await expect(userPage.getByText("pending review")).toBeVisible();
 }
 
 test.describe("billing upgrade request", () => {
@@ -62,7 +62,7 @@ test.describe("admin review of upgrade requests", () => {
     const verifyCtx = await browser.newContext({ storageState: "e2e/.auth/user.json" });
     const verifyPage = await verifyCtx.newPage();
     await verifyPage.goto("/dashboard/billing");
-    await expect(verifyPage.getByText("pending admin review")).toHaveCount(0);
+    await expect(verifyPage.getByText("pending review")).toHaveCount(0);
     await verifyCtx.close();
   });
 

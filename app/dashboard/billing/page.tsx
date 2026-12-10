@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "Manage your subscription plan, usage limits, and billing details.",
   robots: { index: false, follow: false },
 };
-import { format } from "date-fns";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { requireUser } from "@/lib/session";
 import { getUserUsage } from "@/lib/usage";
@@ -26,6 +26,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/formatDate";
+import type { Locale } from "@/i18n/config";
 import prisma from "@/lib/db";
 
 function UsageBar({
@@ -65,7 +67,7 @@ function UsageBar({
 }
 
 async function BillingContent({ userId }: { userId: string }) {
-  const [usage, userData, pendingRequest, planConfigs] = await Promise.all([
+  const [usage, userData, pendingRequest, planConfigs, t, tp, locale] = await Promise.all([
     getUserUsage(userId),
     prisma.user.findUnique({
       where: { id: userId },
@@ -73,7 +75,11 @@ async function BillingContent({ userId }: { userId: string }) {
     }),
     getUserPendingUpgradeRequest(),
     getPlanConfigs(),
+    getTranslations("Billing"),
+    getTranslations("Pricing"),
+    getLocale(),
   ]);
+  const loc = locale as Locale;
 
   if (!userData) notFound();
 
@@ -81,9 +87,9 @@ async function BillingContent({ userId }: { userId: string }) {
   const currentFeatures = planConfigs[currentPlan];
 
   const lockedFeatures: string[] = [];
-  if (!currentFeatures.recurringInvoices) lockedFeatures.push("Recurring invoices");
-  if (!currentFeatures.analytics) lockedFeatures.push("Analytics & reports");
-  if (!currentFeatures.customBranding) lockedFeatures.push("Custom branding");
+  if (!currentFeatures.recurringInvoices) lockedFeatures.push(tp("rowRecurring"));
+  if (!currentFeatures.analytics) lockedFeatures.push(tp("rowAnalytics"));
+  if (!currentFeatures.customBranding) lockedFeatures.push(tp("rowBranding"));
 
   return (
     <>
@@ -93,13 +99,13 @@ async function BillingContent({ userId }: { userId: string }) {
             <Clock className="size-5 text-yellow-600 mt-0.5 shrink-0" />
             <div>
               <p className="text-sm font-medium">
-                Upgrade request pending admin review
+                {t("pendingUpgrade")}
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                You requested the{" "}
-                <span className="font-semibold">{PLAN_NAMES[pendingRequest.requestedPlan as PlanType]}</span>{" "}
-                plan on {format(new Date(pendingRequest.createdAt), "MMM d, yyyy")}.
-                The admin will review and activate your upgrade shortly.
+                {t("pendingBody", {
+                  plan: PLAN_NAMES[pendingRequest.requestedPlan as PlanType],
+                  date: formatDate.short(pendingRequest.createdAt, loc),
+                })}
               </p>
             </div>
           </CardContent>
@@ -109,26 +115,26 @@ async function BillingContent({ userId }: { userId: string }) {
       <Card>
         <CardHeader className="pb-4">
           <div className="flex items-center gap-3">
-            <CardTitle>Current Plan</CardTitle>
+            <CardTitle>{t("currentPlan")}</CardTitle>
             <Badge variant="secondary">{PLAN_NAMES[currentPlan]}</Badge>
           </div>
           <p className="text-sm text-muted-foreground">
             {currentFeatures.price !== null
               ? currentFeatures.price === 0
-                ? "Free forever"
-                : `$${currentFeatures.price}/month`
-              : "Custom pricing"}{" "}
-            · Active since {format(new Date(userData.planUpdatedAt), "MMM d, yyyy")}
+                ? t("freeForever")
+                : `$${currentFeatures.price}${tp("perMonth")}`
+              : t("customPricing")}{" "}
+            · {t("activeSince", { date: formatDate.short(userData.planUpdatedAt, loc) })}
           </p>
         </CardHeader>
         <CardContent className="grid gap-4 sm:grid-cols-2">
           <UsageBar
-            label="Invoices this month"
+            label={t("invoicesThisMonth")}
             used={usage.invoicesThisMonth}
             limit={usage.invoiceLimit}
           />
           <UsageBar
-            label="Emails this month"
+            label={t("emailsThisMonth")}
             used={usage.emailsThisMonth}
             limit={usage.emailLimit}
           />
@@ -136,7 +142,7 @@ async function BillingContent({ userId }: { userId: string }) {
       </Card>
 
       <div>
-        <h2 className="text-lg font-semibold mb-4">Available Plans</h2>
+        <h2 className="text-lg font-semibold mb-4">{t("availablePlans")}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PLAN_ORDER.map((plan) => {
             const isCurrentPlan = plan === currentPlan;
@@ -157,30 +163,38 @@ async function BillingContent({ userId }: { userId: string }) {
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between flex-wrap gap-1">
                     <CardTitle className="text-base">{PLAN_NAMES[plan]}</CardTitle>
-                    {isCurrentPlan && <Badge className="text-xs">Current</Badge>}
+                    {isCurrentPlan && <Badge className="text-xs">{t("badgeCurrent")}</Badge>}
                     {isPendingPlan && !isCurrentPlan && (
                       <Badge variant="outline" className="text-xs text-yellow-600 border-yellow-600">
-                        Pending
+                        {t("badgePending")}
                       </Badge>
                     )}
                   </div>
                   <p className="text-2xl font-bold mt-2">
-                    {price !== null ? (price === 0 ? "Free" : `$${price}`) : "Custom"}
+                    {price !== null ? (price === 0 ? t("free") : `$${price}`) : tp("custom")}
                     {price !== null && price > 0 && (
-                      <span className="text-sm font-normal text-muted-foreground">/mo</span>
+                      <span className="text-sm font-normal text-muted-foreground">{tp("perMonth")}</span>
                     )}
                   </p>
                 </CardHeader>
                 <CardContent className="flex-1 text-sm text-muted-foreground space-y-1.5">
-                  <p>{planConfig.invoiceLimit ?? "Unlimited"} invoices/mo</p>
-                  <p>{planConfig.emailLimit ?? "Unlimited"} emails/mo</p>
+                  <p>
+                    {planConfig.invoiceLimit === null
+                      ? tp("invoicesUnlimited")
+                      : tp("invoices", { count: planConfig.invoiceLimit })}
+                  </p>
+                  <p>
+                    {planConfig.emailLimit === null
+                      ? tp("emailsUnlimited")
+                      : tp("emails", { count: planConfig.emailLimit })}
+                  </p>
                   <p className="flex items-center gap-1">
                     {planConfig.recurringInvoices ? (
                       <CheckCircle2 className="size-3.5 text-emerald-500" />
                     ) : (
                       <XCircle className="size-3.5 text-muted-foreground/50" />
                     )}
-                    Recurring invoices
+                    {tp("rowRecurring")}
                   </p>
                   <p className="flex items-center gap-1">
                     {planConfig.analytics ? (
@@ -188,7 +202,7 @@ async function BillingContent({ userId }: { userId: string }) {
                     ) : (
                       <XCircle className="size-3.5 text-muted-foreground/50" />
                     )}
-                    Analytics & reports
+                    {tp("rowAnalytics")}
                   </p>
                   <p className="flex items-center gap-1">
                     {planConfig.customBranding ? (
@@ -196,23 +210,23 @@ async function BillingContent({ userId }: { userId: string }) {
                     ) : (
                       <XCircle className="size-3.5 text-muted-foreground/50" />
                     )}
-                    Custom branding
+                    {tp("rowBranding")}
                   </p>
                 </CardContent>
                 <CardFooter>
                   {isCurrentPlan ? (
                     <Button variant="outline" className="w-full" disabled>
-                      Current Plan
+                      {t("currentPlan")}
                     </Button>
                   ) : isPendingPlan ? (
                     <Button variant="outline" className="w-full" disabled>
-                      <Clock className="size-3.5 mr-1.5" />
-                      Request Pending
+                      <Clock className="size-3.5 me-1.5" />
+                      {t("requestPending")}
                     </Button>
                   ) : isExclusive ? (
                     <a href="mailto:sales@invoicewemaad.com" className="w-full">
                       <Button variant="outline" className="w-full">
-                        Contact Sales
+                        {tp("contactSales")}
                       </Button>
                     </a>
                   ) : (
@@ -228,7 +242,7 @@ async function BillingContent({ userId }: { userId: string }) {
                         className="w-full"
                         variant={isUpgrade ? "default" : "outline"}
                       >
-                        {isUpgrade ? "Request Upgrade" : "Request Downgrade"}
+                        {isUpgrade ? t("requestUpgrade") : t("requestDowngrade")}
                       </Button>
                     </form>
                   )}
@@ -243,8 +257,7 @@ async function BillingContent({ userId }: { userId: string }) {
         <Card className="border-dashed">
           <CardContent className="pt-4">
             <p className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">Not included in your plan:</span>{" "}
-              {lockedFeatures.join(", ")}. Request an upgrade to unlock these features.
+              {t("notIncluded", { features: lockedFeatures.join(", ") })}
             </p>
           </CardContent>
         </Card>
@@ -302,14 +315,14 @@ function BillingContentSkeleton() {
 }
 
 export default async function BillingPage() {
-  const session = await requireUser();
+  const [session, t] = await Promise.all([requireUser(), getTranslations("Billing")]);
 
   return (
     <div className="flex flex-col gap-6 p-4">
       <div>
-        <h1 className="text-2xl font-bold">Billing & Plan</h1>
+        <h1 className="text-2xl font-bold">{t("title")}</h1>
         <p className="text-muted-foreground text-sm mt-1">
-          Manage your subscription and monitor monthly usage.
+          {t("description")}
         </p>
       </div>
       <Suspense fallback={<BillingContentSkeleton />}>

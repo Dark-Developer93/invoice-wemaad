@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { AlertCircle, ArrowLeft, Mail } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ import {
 import { auth } from "@/lib/auth";
 
 const Verify = async () => {
-  const session = await auth();
+  const [session, t] = await Promise.all([auth(), getTranslations("Auth")]);
 
   if (session?.user) {
     redirect("/dashboard");
@@ -37,9 +38,9 @@ const Verify = async () => {
             <Mail className="size-12 text-blue-500" />
           </div>
 
-          <CardTitle className="text-2xl font-bold">Check your Email</CardTitle>
+          <CardTitle className="text-2xl font-bold">{t("checkEmail")}</CardTitle>
           <CardDescription>
-            We have sent a verifcation link to your email address.
+            {t("sentDescription")}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -47,8 +48,8 @@ const Verify = async () => {
             <div className="flex items-center">
               <AlertCircle className="size-5 text-yellow-400" />
 
-              <p className="text-sm font-medium text-yellow-700 ml-3">
-                Be sure to check your spam folder!
+              <p className="text-sm font-medium text-yellow-700 ms-3">
+                {t("checkSpam")}
               </p>
             </div>
           </div>
@@ -61,7 +62,7 @@ const Verify = async () => {
               variant: "outline",
             })}
           >
-            <ArrowLeft className="size-4 mr-2" /> Back to Homepage
+            <ArrowLeft className="size-4 me-2 rtl:rotate-180" /> {t("backHome")}
           </Link>
         </CardFooter>
       </Card>

@@ -171,7 +171,8 @@
     "downloadFailed": "Failed to download invoice",
     "reminderSending": "Sending reminder email...",
     "reminderSent": "Reminder email sent successfully",
-    "reminderFailed": "Failed to send reminder email"
+    "reminderFailed": "Failed to send reminder email",
+    "back": "Back to invoices"
   },
   "Clients": {
     "title": "Clients",
@@ -202,7 +203,18 @@
     "pendingUpgrade": "Upgrade request pending review",
     "requestUpgrade": "Request upgrade",
     "features": "Included features",
-    "unlimited": "Unlimited"
+    "unlimited": "Unlimited",
+    "availablePlans": "Available plans",
+    "badgeCurrent": "Current",
+    "badgePending": "Pending",
+    "free": "Free",
+    "freeForever": "Free forever",
+    "customPricing": "Custom pricing",
+    "activeSince": "Active since {date}",
+    "pendingBody": "You requested the {plan} plan on {date}. An admin will review and activate your upgrade shortly.",
+    "requestDowngrade": "Request downgrade",
+    "requestPending": "Request pending",
+    "notIncluded": "Not included in your plan: {features}. Request an upgrade to unlock these features."
   },
   "Recurring": {
     "title": "Recurring invoices",
@@ -252,7 +264,8 @@
     "somethingWrong": "Something went wrong",
     "tryAgain": "Try again",
     "backToDashboard": "Back to dashboard",
-    "backToAdmin": "Back to admin"
+    "backToAdmin": "Back to admin",
+    "unexpected": "An unexpected error occurred. Please try again or contact support if the problem persists."
   },
   "Notifications": {
     "title": "Notifications",

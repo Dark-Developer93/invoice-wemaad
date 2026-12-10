@@ -4,6 +4,7 @@ import { unstable_cache } from "next/cache";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 
 import {
   InvoiceList,
@@ -71,20 +72,23 @@ export default async function InvoicesRoute() {
     redirect("/login");
   }
 
-  const clients = await getClientsForPicker(session.user.id);
+  const [clients, t] = await Promise.all([
+    getClientsForPicker(session.user.id),
+    getTranslations("Invoices"),
+  ]);
 
   return (
     <Card className="rounded-none shadow-none">
       <CardHeader>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <CardTitle className="font-display text-2xl tracking-tight">Invoices</CardTitle>
-            <CardDescription>Create, send, and track payments</CardDescription>
+            <CardTitle className="font-display text-2xl tracking-tight">{t("title")}</CardTitle>
+            <CardDescription>{t("description")}</CardDescription>
           </div>
           <InvoiceDialog
             trigger={
               <Button className="rounded-none uppercase tracking-wider text-xs">
-                <PlusIcon className="me-2 h-4 w-4" /> New invoice
+                <PlusIcon className="me-2 h-4 w-4" /> {t("create")}
               </Button>
             }
             clients={clients}
@@ -98,7 +102,7 @@ export default async function InvoicesRoute() {
               <InvoiceDialog
                 trigger={
                   <Button className="rounded-none uppercase tracking-wider text-xs">
-                    <PlusIcon className="me-2 h-4 w-4" /> New invoice
+                    <PlusIcon className="me-2 h-4 w-4" /> {t("create")}
                   </Button>
                 }
                 clients={clients}

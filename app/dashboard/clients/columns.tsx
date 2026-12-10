@@ -4,6 +4,7 @@ import { ColumnDef } from "@tanstack/react-table";
 import { Eye, FilePlus, Maximize2, MoreHorizontal, Pencil, Trash } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -145,24 +146,29 @@ export function ActionCell({ client, allClients }: ActionCellProps) {
   );
 }
 
+function ColumnHeader({ id }: { id: "name" | "email" | "phone" | "actions" }) {
+  const t = useTranslations("Clients");
+  return <>{t(id)}</>;
+}
+
 export const columns: ColumnDef<Client>[] = [
   {
     accessorKey: "name",
-    header: "Name",
+    header: () => <ColumnHeader id="name" />,
     cell: ({ row }) => {
       return <div className="whitespace-normal">{row.getValue("name")}</div>;
     },
   },
   {
     accessorKey: "email",
-    header: "Email",
+    header: () => <ColumnHeader id="email" />,
     cell: ({ row }) => {
       return <div className="whitespace-normal">{row.getValue("email")}</div>;
     },
   },
   {
     accessorKey: "phone",
-    header: "Phone",
+    header: () => <ColumnHeader id="phone" />,
     cell: ({ row }) => {
       return <div className="whitespace-normal">{row.getValue("phone")}</div>;
     },
@@ -215,7 +221,7 @@ export const columns: ColumnDef<Client>[] = [
   },
   {
     id: "actions",
-    header: "Actions",
+    header: () => <ColumnHeader id="actions" />,
     cell: ({ row, table }) => {
       const client = row.original;
       const meta = table.options.meta as TableMeta;
