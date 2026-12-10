@@ -61,7 +61,7 @@ const {
         url,
         provider: { server, from },
       }) {
-        if (!checkRateLimit(`magic-link:${email.toLowerCase()}`, 3, 5 * 60 * 1000)) {
+        if (!(await checkRateLimit(`magic-link:${email.toLowerCase()}`, 3, 5 * 60 * 1000))) {
           throw new Error("RATE_LIMITED");
         }
 

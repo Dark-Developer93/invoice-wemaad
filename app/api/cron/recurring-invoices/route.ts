@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
-import { processRecurringInvoices } from "@/app/actions/recurringInvoices";
+import { processRecurringInvoices } from "@/lib/processRecurringInvoices";
 import { recordCronRun, alertAdmins } from "@/lib/monitoring";
 
 const JOB_NAME = "recurring-invoices";

@@ -29,6 +29,11 @@ export function getEmailTransporter(): Transporter {
   return _transporter;
 }
 
+/** Test-only: clear the lazy SMTP singleton between cases. */
+export function __resetEmailTransporterForTests(): void {
+  _transporter = null;
+}
+
 const INVOICE_TEMPLATES = {
   newInvoice: NewInvoiceEmail,
   updatedInvoice: UpdatedInvoiceEmail,

@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import prisma from "@/lib/db";
-
-import { generateInvoicePDF } from "@/app/actions/generate-invoice";
+import { loadInvoiceForSignedLink, renderInvoicePDF } from "@/lib/invoicePdf";
 import { verifyInvoiceToken } from "@/lib/urls";
 
 export async function GET(
@@ -16,58 +14,27 @@ export async function GET(
     const { invoiceId } = await params;
 
     const token = request.nextUrl.searchParams.get("token");
-    if (!token || !verifyInvoiceToken(invoiceId, token)) {
+    const verification = verifyInvoiceToken(invoiceId, token ?? "");
+    if (!verification.valid) {
+      if (verification.reason === "expired") {
+        return NextResponse.json(
+          { error: "This invoice link has expired. Ask the sender for a new link." },
+          { status: 410 }
+        );
+      }
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const invoice = await prisma.invoice.findUnique({
-      where: {
-        id: invoiceId,
-      },
-      include: {
-        client: {
-          include: {
-            addresses: {
-              where: {
-                isDefault: true,
-              },
-              take: 1,
-            },
-            contactPersons: {
-              where: {
-                isPrimary: true,
-              },
-              take: 1,
-            },
-          },
-        },
-        User: {
-          select: {
-            companyName: true,
-            companyEmail: true,
-            companyAddress: true,
-            companyTaxId: true,
-            companyLogoUrl: true,
-            stampsUrl: true,
-            bankName: true,
-            bankAccountName: true,
-            bankAccountNumber: true,
-            bankSwiftCode: true,
-            bankIBAN: true,
-            bankAddress: true,
-          },
-        },
-      },
-    });
+    // Token-authorized (not session): signed link for customers opening an
+    // emailed invoice. One query — the render reuses this row.
+    const invoice = await loadInvoiceForSignedLink(invoiceId);
 
     if (!invoice) {
       return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
     }
 
-    // Generate PDF
-    const pdfBuffer = await generateInvoicePDF(invoiceId, true);
+    const pdfBuffer = await renderInvoicePDF(invoice);
 
-    // Return the PDF with appropriate headers
     return new NextResponse(pdfBuffer, {
       headers: {
         "Content-Type": "application/pdf",

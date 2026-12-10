@@ -7,14 +7,14 @@ Manage clients, automate recurring billing, and get paid faster — all from one
 
 ## Key Pages
 
-- [Home](https://invoice-wemaad.vercel.app/): Landing page with features overview, pricing plans, and contact form
-- [Login](https://invoice-wemaad.vercel.app/login): Sign in to your WeMaAd Invoice account (magic link / email)
-- [Dashboard](https://invoice-wemaad.vercel.app/dashboard): Overview of invoices, revenue, and recent activity
-- [Invoices](https://invoice-wemaad.vercel.app/dashboard/invoices): Create, view, and manage all invoices
-- [Clients](https://invoice-wemaad.vercel.app/dashboard/clients): Manage client contact details and invoice history
-- [Recurring Invoices](https://invoice-wemaad.vercel.app/dashboard/recurring-invoices): Set up automated recurring billing
-- [Reports](https://invoice-wemaad.vercel.app/dashboard/reports): Financial reports and revenue analytics
-- [Billing](https://invoice-wemaad.vercel.app/dashboard/billing): Manage your subscription plan and usage limits
+- [Home](https://invoice.wemaad.net/): Landing page with features overview, pricing plans, and contact form
+- [Login](https://invoice.wemaad.net/login): Sign in to your WeMaAd Invoice account (magic link / email)
+- [Dashboard](https://invoice.wemaad.net/dashboard): Overview of invoices, revenue, and recent activity
+- [Invoices](https://invoice.wemaad.net/dashboard/invoices): Create, view, and manage all invoices
+- [Clients](https://invoice.wemaad.net/dashboard/clients): Manage client contact details and invoice history
+- [Recurring Invoices](https://invoice.wemaad.net/dashboard/recurring-invoices): Set up automated recurring billing
+- [Reports](https://invoice.wemaad.net/dashboard/reports): Financial reports and revenue analytics
+- [Billing](https://invoice.wemaad.net/dashboard/billing): Manage your subscription plan and usage limits
 
 ## Features
 
@@ -28,11 +28,11 @@ Manage clients, automate recurring billing, and get paid faster — all from one
 ## Pricing
 
 Free plan available. Premium plans unlock higher limits and advanced features.
-See https://invoice-wemaad.vercel.app/#pricing for current plan details.
+See https://invoice.wemaad.net/#pricing for current plan details.
 
 ## Contact
 
-Reach the team via the contact form at https://invoice-wemaad.vercel.app/#contact
+Reach the team via the contact form at https://invoice.wemaad.net/#contact
 
 ## Technical
 
@@ -43,4 +43,4 @@ Reach the team via the contact form at https://invoice-wemaad.vercel.app/#contac
 ## Full Content
 
 For the complete text content of our public pages in a single file, see
-[llms-full.txt](https://invoice-wemaad.vercel.app/llms-full.txt).
+[llms-full.txt](https://invoice.wemaad.net/llms-full.txt).

@@ -99,7 +99,10 @@ pnpm dev
 | `EMAIL_SERVER_*` | SMTP credentials |
 | `EMAIL_FROM` | Sender email address |
 | `CRON_SECRET` | Secret for the recurring-invoices cron endpoint |
-| `VERCEL_URL` | Set automatically by Vercel; used for invoice email links |
+| `NEXT_PUBLIC_APP_URL` | Canonical public origin (production: `https://invoice.wemaad.net`) |
+| `AUTH_URL` | Optional Auth.js alias for the same origin |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Optional; cross-instance rate limiting |
+| `VERCEL_URL` | Auto-set by Vercel; used for **preview** deployment links only |
 
 ## Project Structure
 

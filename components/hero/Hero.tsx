@@ -25,7 +25,7 @@ const Hero = () => {
 
         <div className="mt-7 mb-8 md:mb-12 flex items-center justify-center gap-4">
           <Link href="/login">
-            <ColoredButton>Start Free Trial</ColoredButton>
+            <ColoredButton>Get Started Free</ColoredButton>
           </Link>
           <Link href="/#pricing">
             <Button variant="outline" className="h-[44px] w-[171px] rounded-xl">

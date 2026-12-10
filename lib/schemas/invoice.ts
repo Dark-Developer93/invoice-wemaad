@@ -13,7 +13,7 @@ export const invoiceSchema = z.object({
   fromAddress: z.string().min(1, "Your address is required").max(500, "Address is too long"),
   clientId: z.string().min(1, "Client is required"),
   currency: z.enum(["USD", "EUR", "EGP"], {
-    errorMap: () => ({ message: "Invalid currency" }),
+    error: "Invalid currency",
   }),
   invoiceNumber: z.number().min(1, "Minimum invoice number of 1"),
   note: z.string().max(1000, "Note is too long").optional(),
