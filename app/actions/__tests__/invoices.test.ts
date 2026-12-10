@@ -245,7 +245,7 @@ describe("markAsPaid", () => {
 
     expect(db.invoice.update).toHaveBeenCalledWith({
       where: { userId: "user-1", id: "inv-1" },
-      data: { status: "PAID" },
+      data: { status: "PAID", remindersPaused: false },
     });
     expect(redirect).toHaveBeenCalledWith("/dashboard/invoices");
   });
