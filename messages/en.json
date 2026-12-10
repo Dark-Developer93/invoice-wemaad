@@ -115,7 +115,14 @@
     "backHome": "Back to home",
     "magicLinkFailed": "Failed to send the magic link. Please try again.",
     "errorTitle": "Authentication error",
-    "errorBody": "We could not complete sign-in. Request a new magic link and try again."
+    "errorBody": "We could not complete sign-in. Request a new magic link and try again.",
+    "verificationErrorTitle": "Sign-in link expired",
+    "verificationErrorBody": "This magic link was already used, expired, or opened by an email scanner. Request a new one to continue.",
+    "requestNewLink": "Request a new link",
+    "requestNewLinkHint": "Request a fresh magic link from the login page.",
+    "confirmTitle": "Confirm sign-in",
+    "confirmDescription": "Click below to finish signing in. This step protects your link from email scanners.",
+    "confirmSignIn": "Sign in"
   },
   "Dashboard": {
     "nav": {
