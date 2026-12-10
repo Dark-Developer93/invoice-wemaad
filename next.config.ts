@@ -4,6 +4,12 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
+  // pdfkit 0.21 (via @react-pdf/renderer) loads standard fonts with a runtime
+  // require that Next's file tracer misses — include them so Vercel serverless
+  // bundles can resolve Helvetica etc. for invoice PDF generation.
+  outputFileTracingIncludes: {
+    "/*": ["./node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/**/*"],
+  },
   async headers() {
     return [
       {
