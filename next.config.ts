@@ -7,6 +7,12 @@ const STATIC_ASSET_CACHE =
   "public, max-age=31536000, immutable";
 
 const nextConfig: NextConfig = {
+  // pdfkit 0.21 (via @react-pdf/renderer) loads standard fonts with a runtime
+  // require that Next's file tracer misses — include them so Vercel serverless
+  // bundles can resolve Helvetica etc. for invoice PDF generation.
+  outputFileTracingIncludes: {
+    "/*": ["./node_modules/.pnpm/pdfkit@*/node_modules/pdfkit/js/standard-fonts/**/*"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
   },
