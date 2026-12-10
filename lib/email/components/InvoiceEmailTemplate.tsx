@@ -13,6 +13,7 @@ import {
   noticeBox,
   text,
 } from "./emailStyles";
+import { emailTokens } from "./emailTokens";
 
 type InvoiceEmailTemplateProps = {
   title: string;
@@ -28,6 +29,10 @@ type InvoiceEmailTemplateProps = {
   invoiceDueDate: string;
   invoiceAmount: string;
   invoiceLink: string;
+  /** Secondary CTA — client reports they already paid. */
+  claimPaidLink?: string;
+  claimPaidButtonText?: string;
+  alreadyPaidHint?: string;
   locale?: Locale;
 };
 
@@ -45,6 +50,9 @@ export function InvoiceEmailTemplate({
   invoiceDueDate,
   invoiceAmount,
   invoiceLink,
+  claimPaidLink,
+  claimPaidButtonText,
+  alreadyPaidHint,
   locale = "en",
 }: InvoiceEmailTemplateProps) {
   const t = getEmailMessages(locale);
@@ -52,6 +60,13 @@ export function InvoiceEmailTemplate({
     background: notice.background,
     borderColor: notice.borderColor,
   });
+
+  const secondaryButton = {
+    ...button,
+    backgroundColor: emailTokens.cream,
+    color: emailTokens.ink,
+    border: `1px solid ${emailTokens.ink}`,
+  };
 
   return (
     <CairoPressEmailLayout
@@ -93,6 +108,25 @@ export function InvoiceEmailTemplate({
           {buttonText}
         </Link>
       </div>
+
+      {claimPaidLink ? (
+        <>
+          {alreadyPaidHint ? (
+            <Text className="cp-text" style={text}>
+              {alreadyPaidHint}
+            </Text>
+          ) : null}
+          <div style={buttonContainer}>
+            <Link
+              href={claimPaidLink}
+              className="cp-btn"
+              style={secondaryButton}
+            >
+              {claimPaidButtonText ?? t.alreadyPaidButton}
+            </Link>
+          </div>
+        </>
+      ) : null}
     </CairoPressEmailLayout>
   );
 }

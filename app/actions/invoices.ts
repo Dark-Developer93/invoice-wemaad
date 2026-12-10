@@ -229,7 +229,10 @@ export async function markAsPaid(invoiceId: string) {
   try {
     await prisma.invoice.update({
       where: { userId, id: invoiceId },
-      data: { status: "PAID" },
+      data: {
+        status: "PAID",
+        remindersPaused: false,
+      },
     });
   } catch (error) {
     console.error("Failed to mark invoice as paid:", error);

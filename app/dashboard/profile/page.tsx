@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
 
 import { ProfileForm } from "@/components/profile-form/ProfileForm";
+import { ReminderSettingsForm } from "@/components/reminder-settings/ReminderSettingsForm";
 import prisma from "@/lib/db";
 import { requireUser } from "@/lib/session";
+import { DEFAULT_REMINDER_STEPS } from "@/lib/reminders";
 
 export const metadata = {
   title: "Profile",
@@ -32,6 +34,8 @@ async function getUserData(userId: string) {
       bankSwiftCode: true,
       bankIBAN: true,
       bankAddress: true,
+      autoRemindersEnabled: true,
+      autoReminderSteps: true,
     },
   });
 
@@ -47,7 +51,7 @@ export default async function Profile() {
   const data = await getUserData(session.user?.id as string);
 
   return (
-    <div className="flex flex-1 justify-center items-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-8 py-6">
       <ProfileForm
         firstName={data.firstName as string}
         lastName={data.lastName as string}
@@ -65,6 +69,14 @@ export default async function Profile() {
         bankSwiftCode={data.bankSwiftCode || ""}
         bankIBAN={data.bankIBAN || ""}
         bankAddress={data.bankAddress || ""}
+      />
+      <ReminderSettingsForm
+        autoRemindersEnabled={data.autoRemindersEnabled}
+        autoReminderSteps={
+          data.autoReminderSteps?.length
+            ? data.autoReminderSteps
+            : [...DEFAULT_REMINDER_STEPS]
+        }
       />
     </div>
   );
