@@ -3,6 +3,7 @@ import { Heading, Text } from "@react-email/components";
 import { localeDirection, type Locale } from "@/i18n/config";
 
 import { getEmailMessages } from "../getEmailMessages";
+import { BidiIsolate } from "./BidiIsolate";
 import { details, h3, text } from "./emailStyles";
 import { emailTokens } from "./emailTokens";
 
@@ -43,7 +44,14 @@ export function InvoiceSummaryBlock({
 
   return (
     <div className="cp-summary" style={{ ...details, textAlign: align }}>
-      <Heading as="h3" style={{ ...h3, textAlign: align, letterSpacing: rtl ? "0" : h3.letterSpacing }}>
+      <Heading
+        as="h3"
+        style={{
+          ...h3,
+          textAlign: align,
+          letterSpacing: rtl ? "0" : h3.letterSpacing,
+        }}
+      >
         {heading ?? t.invoiceDetails}
       </Heading>
       <table
@@ -57,7 +65,9 @@ export function InvoiceSummaryBlock({
           <tr>
             <td style={{ padding: 0 }}>
               <Text style={labelStyle}>{t.invoiceNumber}</Text>
-              <Text style={valueStyle}>#{invoiceNumber}</Text>
+              <Text style={valueStyle}>
+                <BidiIsolate>#{invoiceNumber}</BidiIsolate>
+              </Text>
             </td>
           </tr>
           <tr>
@@ -76,7 +86,7 @@ export function InvoiceSummaryBlock({
                   fontVariantNumeric: "tabular-nums",
                 }}
               >
-                {invoiceAmount}
+                <BidiIsolate>{invoiceAmount}</BidiIsolate>
               </Text>
             </td>
           </tr>
@@ -89,7 +99,9 @@ export function InvoiceSummaryBlock({
               }}
             >
               <Text style={{ ...labelStyle, marginBottom: "4px" }}>{t.dueDate}</Text>
-              <Text style={{ ...valueStyle, marginBottom: 0 }}>{invoiceDueDate}</Text>
+              <Text style={{ ...valueStyle, marginBottom: 0 }}>
+                <BidiIsolate>{invoiceDueDate}</BidiIsolate>
+              </Text>
             </td>
           </tr>
         </tbody>

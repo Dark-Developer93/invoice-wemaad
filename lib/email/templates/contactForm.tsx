@@ -3,6 +3,7 @@ import { Heading, Hr, Text } from "@react-email/components";
 import { type Locale } from "@/i18n/config";
 import { ContactFormEmailProps } from "@/types";
 
+import { BidiIsolate } from "../components/BidiIsolate";
 import { CairoPressEmailLayout } from "../components/CairoPressEmailLayout";
 import {
   details,
@@ -27,14 +28,13 @@ export default function ContactFormEmail({
     background: tone.background,
     borderColor: tone.borderColor,
   });
+  const fullName = `${firstName} ${lastName}`;
 
   return (
     <CairoPressEmailLayout
       locale={locale}
       title={t.contactSubject}
-      previewText={formatEmailMessage(t.contactPreview, {
-        name: `${firstName} ${lastName}`,
-      })}
+      previewText={formatEmailMessage(t.contactPreview, { name: fullName })}
       badgeLabel={t.contactBadge}
       badgeBackground={tone.badgeBackground}
       badgeColor={tone.badgeColor}
@@ -55,15 +55,17 @@ export default function ContactFormEmail({
         </Heading>
         <Hr style={{ margin: "16px 0", borderColor: emailTokens.border }} />
         <Text className="cp-text" style={text}>
-          <strong>{t.contactName}:</strong> {firstName} {lastName}
+          <strong>{t.contactName}:</strong>{" "}
+          <BidiIsolate>{fullName}</BidiIsolate>
         </Text>
         <Text className="cp-text" style={text}>
-          <strong>{t.contactEmail}:</strong> {email}
+          <strong>{t.contactEmail}:</strong>{" "}
+          <BidiIsolate>{email}</BidiIsolate>
         </Text>
         <Text className="cp-text" style={{ ...text, marginBottom: 0 }}>
           <strong>{t.contactMessage}:</strong>
           <br />
-          {message}
+          <BidiIsolate>{message}</BidiIsolate>
         </Text>
       </div>
     </CairoPressEmailLayout>

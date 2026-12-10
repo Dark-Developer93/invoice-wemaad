@@ -2,7 +2,8 @@ import { Heading, Link, Text } from "@react-email/components";
 
 import { type Locale } from "@/i18n/config";
 
-import { formatEmailMessage, getEmailMessages } from "../getEmailMessages";
+import { formatEmailMessageWithBidi } from "../formatEmailNodes";
+import { getEmailMessages } from "../getEmailMessages";
 import { CairoPressEmailLayout } from "./CairoPressEmailLayout";
 import { InvoiceSummaryBlock } from "./InvoiceSummaryBlock";
 import {
@@ -66,7 +67,7 @@ export function InvoiceEmailTemplate({
       </Heading>
 
       <Text className="cp-text" style={text}>
-        {formatEmailMessage(t.hello, { name: clientName })}
+        {formatEmailMessageWithBidi(t.hello, { name: clientName })}
       </Text>
 
       <div style={noticeStyle}>

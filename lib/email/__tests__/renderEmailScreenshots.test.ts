@@ -10,6 +10,8 @@ import { render } from "@react-email/render";
 import { chromium } from "@playwright/test";
 import { describe, expect, it } from "vitest";
 
+import { formatCurrency } from "@/lib/formatCurrency";
+import { formatDate } from "@/lib/formatDate";
 import ContactFormEmail from "../templates/contactForm";
 import NewInvoiceEmail from "../templates/newInvoice";
 import ReminderInvoiceEmail from "../templates/reminderInvoice";
@@ -22,13 +24,21 @@ const enabled = process.env.EMAIL_SCREENSHOTS === "1";
 const OUT = process.env.OUT_DIR || "/opt/cursor/artifacts/emails";
 const MARK = path.join(process.cwd(), "public/email-mark.png");
 
-const invoiceProps = {
-  clientName: "Sara Hassan",
-  invoiceNumber: "58",
-  invoiceDueDate: "15 January 2027",
-  invoiceAmount: "EGP 18,000.00",
-  invoiceLink: "https://invoice.wemaad.net/api/invoice/demo",
-};
+const due = new Date(2027, 0, 15);
+
+function invoicePropsFor(locale: Locale) {
+  return {
+    clientName: "Sara Hassan",
+    invoiceNumber: "58",
+    invoiceDueDate: formatDate.email(due, locale),
+    invoiceAmount: formatCurrency({
+      amount: 18000,
+      currency: "EGP" as const,
+      locale,
+    }),
+    invoiceLink: "https://invoice.wemaad.net/api/invoice/demo",
+  };
+}
 
 describe.skipIf(!enabled)("email screenshot artifacts", () => {
   it(
@@ -58,6 +68,7 @@ describe.skipIf(!enabled)("email screenshot artifacts", () => {
 
       const jobs: Array<{ name: string; node: ReactElement }> = [];
       for (const locale of ["en", "ar"] as Locale[]) {
+        const invoiceProps = invoicePropsFor(locale);
         jobs.push(
           {
             name: `new-invoice-${locale}`,

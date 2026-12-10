@@ -63,8 +63,12 @@ export async function dispatchInvoiceEmail({
       variables: {
         clientName,
         invoiceNumber: invoiceNumber.toString(),
-        invoiceDueDate: formatDate.long(invoiceDueDate, locale),
-        invoiceAmount: formatCurrency({ amount: total, currency: currency as Currency, locale }),
+        invoiceDueDate: formatDate.email(invoiceDueDate, locale),
+        invoiceAmount: formatCurrency({
+          amount: total,
+          currency: currency as Currency,
+          locale,
+        }),
         invoiceLink: getInvoiceUrl(invoiceId),
       },
     });
