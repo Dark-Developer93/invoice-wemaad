@@ -1,11 +1,14 @@
+import { localeDirection, type Locale } from "@/i18n/config";
+import { getEmailMessages } from "../getEmailMessages";
+
 interface EmailHeaderProps {
   badgeLabel: string;
   badgeBackground: string;
   badgeColor: string;
+  locale?: Locale;
 }
 
 const header = {
-  textAlign: "left" as const,
   marginBottom: "32px",
   display: "flex",
   alignItems: "center",
@@ -50,12 +53,14 @@ export function EmailHeader({
   badgeLabel,
   badgeBackground,
   badgeColor,
+  locale = "en",
 }: EmailHeaderProps) {
+  const t = getEmailMessages(locale);
   return (
-    <div style={header}>
+    <div style={{ ...header, direction: localeDirection(locale) }}>
       <div style={brandBox}>
         <p style={brand}>WeMaAd</p>
-        <p style={brandSub}>Invoice</p>
+        <p style={brandSub}>{t.brandSub}</p>
       </div>
       <div style={{ ...badgeBase, backgroundColor: badgeBackground, color: badgeColor }}>
         {badgeLabel}

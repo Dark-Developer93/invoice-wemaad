@@ -88,6 +88,7 @@ export async function createInvoice(
           total: Number(data.total),
           currency: submission.value.currency,
           invoiceId: data.id,
+          language: data.language,
         }).catch(() => { /* email is best-effort; failure creates an in-app notification */ });
       }
     }
@@ -151,6 +152,7 @@ export async function editInvoice(
           total: Number(data.total),
           currency: submission.value.currency,
           invoiceId: data.id,
+          language: data.language,
         }).catch(() => { /* email is best-effort; failure creates an in-app notification */ });
       }
     }
@@ -217,6 +219,7 @@ export async function sendReminderEmail(invoiceId: string) {
     total: Number(invoiceData.total),
     currency: invoiceData.currency,
     invoiceId: invoiceData.id,
+    language: invoiceData.language,
   });
 }
 

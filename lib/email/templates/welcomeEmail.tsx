@@ -10,71 +10,71 @@ import {
   Button,
 } from "@react-email/components";
 
+import { localeDirection, type Locale } from "@/i18n/config";
 import { EmailFooter } from "../components/EmailFooter";
 import { EmailHeader } from "../components/EmailHeader";
-import { container, content, main } from "../components/emailStyles";
+import { getEmailMessages } from "../getEmailMessages";
+import { container, content, localizedMain, noticeBox } from "../components/emailStyles";
 
 interface WelcomeEmailProps {
   url: string;
+  locale?: Locale;
 }
 
-export default function WelcomeEmail({ url }: WelcomeEmailProps) {
+export default function WelcomeEmail({ url, locale = "en" }: WelcomeEmailProps) {
+  const t = getEmailMessages(locale);
+  const notice = noticeBox(locale, { background: "#FEF3C7", borderColor: "#D97706" });
+
   return (
-    <Html>
-      <Head />
-      <Preview>Welcome to InvoiceWeMaAd - Your Magic Link is Here!</Preview>
-      <Body style={main}>
+    <Html lang={locale} dir={localeDirection(locale)}>
+      <Head>
+        <title>{t.magicLinkSubject}</title>
+      </Head>
+      <Preview>{t.magicLinkPreview}</Preview>
+      <Body style={localizedMain(locale)}>
         <Container style={container}>
           <EmailHeader
-            badgeLabel="Magic Link"
+            badgeLabel={t.magicLinkBadge}
             badgeBackground="#ECFDF5"
             badgeColor="#059669"
+            locale={locale}
           />
 
           <Section style={content}>
-            <Heading style={heroText}>Welcome to InvoiceWeMaAd!</Heading>
+            <Heading style={heroText}>{t.magicLinkHeading}</Heading>
 
-            <Text>Hello there,</Text>
+            <Text>{t.helloThere}</Text>
 
-            <Text>
-              Thank you for choosing InvoiceWeMaAd. To access your account,
-              simply click the secure login button below:
-            </Text>
+            <Text>{t.magicLinkIntro}</Text>
 
             <Section style={magicLinkBox}>
-              <Text>Your secure login link is ready</Text>
+              <Text>{t.magicLinkReady}</Text>
               <Button style={button} href={url}>
-                Sign in to InvoiceWeMaAd
+                {t.magicLinkCta}
               </Button>
               <Text style={{ fontSize: "14px", color: "#64748B" }}>
-                This link will expire in 24 hours
+                {t.magicLinkExpiry}
               </Text>
             </Section>
 
-            <div style={notice}>
+            <div style={{ ...notice, fontSize: "14px" }}>
               <Text style={{ margin: 0 }}>
-                <strong>Security Notice:</strong> If you didn&apos;t request
-                this email, please ignore it. Your account security is important
-                to us.
+                <strong>{t.securityNoticeLabel}</strong> {t.magicLinkSecurity}
               </Text>
             </div>
 
             <div style={features}>
               <div style={feature}>
-                <div style={featureTitle}>📊 Dashboard Analytics</div>
-                <Text style={{ margin: 0 }}>
-                  Track your invoices and payments in real-time
-                </Text>
+                <div style={featureTitle}>{t.featureAnalyticsTitle}</div>
+                <Text style={{ margin: 0 }}>{t.featureAnalyticsBody}</Text>
               </div>
               <div style={feature}>
-                <div style={featureTitle}>💰 Invoice Management</div>
-                <Text style={{ margin: 0 }}>
-                  Create and manage professional invoices easily
-                </Text>
+                <div style={featureTitle}>{t.featureInvoicesTitle}</div>
+                <Text style={{ margin: 0 }}>{t.featureInvoicesBody}</Text>
               </div>
             </div>
 
-            <EmailFooter />
+            <EmailFooter locale={locale} />
           </Section>
         </Container>
       </Body>
@@ -110,15 +110,6 @@ const button = {
   fontWeight: 500,
   margin: "16px 0",
   textAlign: "center" as const,
-};
-
-const notice = {
-  backgroundColor: "#FEF3C7",
-  borderLeft: "4px solid #D97706",
-  padding: "16px",
-  margin: "24px 0",
-  borderRadius: "0 8px 8px 0",
-  fontSize: "14px",
 };
 
 const features = {

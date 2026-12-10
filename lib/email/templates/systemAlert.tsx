@@ -10,29 +10,43 @@ import {
   Text,
 } from "@react-email/components";
 
+import { localeDirection, type Locale } from "@/i18n/config";
 import { SystemAlertEmailProps } from "@/types";
 import { EmailFooter } from "../components/EmailFooter";
 import { EmailHeader } from "../components/EmailHeader";
-import { container, content, details, main, text } from "../components/emailStyles";
+import { getEmailMessages } from "../getEmailMessages";
+import {
+  container,
+  content,
+  details,
+  localizedMain,
+  noticeBox,
+  text,
+} from "../components/emailStyles";
 import { getBaseUrl } from "@/lib/urls";
 
 export default function SystemAlertEmail({
   title,
   message,
   href,
-}: SystemAlertEmailProps) {
+  locale = "en",
+}: SystemAlertEmailProps & { locale?: Locale }) {
+  const t = getEmailMessages(locale);
+  const notice = noticeBox(locale, { background: "#fef2f2", borderColor: "#ef4444" });
+
   return (
-    <Html>
+    <Html lang={locale} dir={localeDirection(locale)}>
       <Head>
-        <title>{title} - InvoiceWeMaAd</title>
+        <title>{title}</title>
       </Head>
       <Preview>{title}</Preview>
-      <Body style={main}>
+      <Body style={localizedMain(locale)}>
         <Container style={container}>
           <EmailHeader
-            badgeLabel="System Alert"
+            badgeLabel={t.systemAlertBadge}
             badgeBackground="#fee2e2"
             badgeColor="#b91c1c"
+            locale={locale}
           />
 
           <div style={content}>
@@ -46,26 +60,18 @@ export default function SystemAlertEmail({
               <div style={details}>
                 <Hr style={hr} />
                 <Text style={text}>
-                  <Link href={`${getBaseUrl()}${href}`}>View in admin panel</Link>
+                  <Link href={`${getBaseUrl()}${href}`}>{t.systemAlertViewAdmin}</Link>
                 </Text>
               </div>
             )}
 
-            <EmailFooter />
+            <EmailFooter locale={locale} />
           </div>
         </Container>
       </Body>
     </Html>
   );
 }
-
-const notice = {
-  backgroundColor: "#fef2f2",
-  borderLeft: "4px solid #ef4444",
-  padding: "16px",
-  margin: "24px 0",
-  borderRadius: "0 8px 8px 0",
-};
 
 const hr = {
   margin: "20px 0",

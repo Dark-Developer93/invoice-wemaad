@@ -7,6 +7,24 @@ import { getInvoiceUrl } from "@/lib/urls";
 import { Currency } from "@/types";
 import prisma from "@/lib/db";
 import { cacheTags } from "@/lib/cache";
+import { resolveEmailLocale } from "@/lib/email/getEmailMessages";
+import { isLocale, type Locale } from "@/i18n/config";
+
+async function resolveInvoiceEmailLocale(
+  userId: string,
+  language?: string | null,
+): Promise<Locale> {
+  if (isLocale(language)) return language;
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { locale: true },
+    });
+    return resolveEmailLocale(user?.locale);
+  } catch {
+    return resolveEmailLocale();
+  }
+}
 
 export async function dispatchInvoiceEmail({
   userId,
@@ -19,6 +37,7 @@ export async function dispatchInvoiceEmail({
   total,
   currency,
   invoiceId,
+  language,
   notificationHref = "/dashboard/invoices",
 }: {
   userId: string;
@@ -31,17 +50,21 @@ export async function dispatchInvoiceEmail({
   total: number;
   currency: string;
   invoiceId: string;
+  /** Invoice.language; falls back to the owner's User.locale, then "en". */
+  language?: string | null;
   notificationHref?: string;
 }) {
   try {
+    const locale = await resolveInvoiceEmailLocale(userId, language);
     await sendEmail({
       to: contactEmail,
       templateName,
+      locale,
       variables: {
         clientName,
         invoiceNumber: invoiceNumber.toString(),
-        invoiceDueDate: formatDate.long(invoiceDueDate),
-        invoiceAmount: formatCurrency({ amount: total, currency: currency as Currency }),
+        invoiceDueDate: formatDate.long(invoiceDueDate, locale),
+        invoiceAmount: formatCurrency({ amount: total, currency: currency as Currency, locale }),
         invoiceLink: getInvoiceUrl(invoiceId),
       },
     });

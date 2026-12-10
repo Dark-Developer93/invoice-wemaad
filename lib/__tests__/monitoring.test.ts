@@ -97,7 +97,7 @@ describe("alertAdmins", () => {
 
     expect(db.user.findMany).toHaveBeenCalledWith({
       where: { isAdmin: true, isActive: true },
-      select: { id: true, email: true },
+      select: { id: true, email: true, locale: true },
     });
     expect(db.notification.create).toHaveBeenCalledTimes(2);
     expect(db.notification.create).toHaveBeenCalledWith({

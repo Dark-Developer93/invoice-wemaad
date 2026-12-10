@@ -9,8 +9,10 @@ import {
   Text,
 } from "@react-email/components";
 
+import { localeDirection, type Locale } from "@/i18n/config";
 import { EmailFooter } from "./EmailFooter";
 import { EmailHeader } from "./EmailHeader";
+import { formatEmailMessage, getEmailMessages } from "../getEmailMessages";
 import {
   button,
   buttonContainer,
@@ -18,7 +20,8 @@ import {
   content,
   details,
   h3,
-  main,
+  localizedMain,
+  noticeBox,
   text,
 } from "./emailStyles";
 
@@ -36,6 +39,7 @@ interface InvoiceEmailTemplateProps {
   invoiceDueDate: string;
   invoiceAmount: string;
   invoiceLink: string;
+  locale?: Locale;
 }
 
 export function InvoiceEmailTemplate({
@@ -52,34 +56,34 @@ export function InvoiceEmailTemplate({
   invoiceDueDate,
   invoiceAmount,
   invoiceLink,
+  locale = "en",
 }: InvoiceEmailTemplateProps) {
+  const t = getEmailMessages(locale);
 
-  const noticeStyle = {
-    backgroundColor: notice.background,
-    borderLeft: `4px solid ${notice.borderColor}`,
-    padding: "16px",
-    margin: "24px 0",
-    borderRadius: "0 8px 8px 0",
-  };
+  const noticeStyle = noticeBox(locale, {
+    background: notice.background,
+    borderColor: notice.borderColor,
+  });
 
   return (
-    <Html>
+    <Html lang={locale} dir={localeDirection(locale)}>
       <Head>
         <title>{title}</title>
       </Head>
       <Preview>{previewText}</Preview>
-      <Body style={main}>
+      <Body style={localizedMain(locale)}>
         <Container style={container}>
           <EmailHeader
             badgeLabel={badge.label}
             badgeBackground={badge.background}
             badgeColor={badge.color}
+            locale={locale}
           />
 
           <div style={content}>
             <Heading as="h2">{heading}</Heading>
 
-            <Text style={text}>Hello {clientName},</Text>
+            <Text style={text}>{formatEmailMessage(t.hello, { name: clientName })}</Text>
 
             <div style={noticeStyle}>
               <Text style={text}>{notice.text}</Text>
@@ -90,13 +94,13 @@ export function InvoiceEmailTemplate({
                 {detailsHeading}
               </Heading>
               <Text style={text}>
-                <strong>Invoice Number:</strong> #{invoiceNumber}
+                <strong>{t.invoiceNumber}:</strong> #{invoiceNumber}
               </Text>
               <Text style={text}>
-                <strong>Due Date:</strong> {invoiceDueDate}
+                <strong>{t.dueDate}:</strong> {invoiceDueDate}
               </Text>
               <Text style={text}>
-                <strong>Total Amount:</strong> {invoiceAmount}
+                <strong>{t.totalAmount}:</strong> {invoiceAmount}
               </Text>
             </div>
 
@@ -108,7 +112,7 @@ export function InvoiceEmailTemplate({
               </Link>
             </div>
 
-            <EmailFooter />
+            <EmailFooter locale={locale} />
           </div>
         </Container>
       </Body>

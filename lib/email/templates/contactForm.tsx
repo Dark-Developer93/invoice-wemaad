@@ -9,15 +9,18 @@ import {
   Text,
 } from "@react-email/components";
 
+import { localeDirection, type Locale } from "@/i18n/config";
 import { ContactFormEmailProps } from "@/types";
 import { EmailFooter } from "../components/EmailFooter";
 import { EmailHeader } from "../components/EmailHeader";
+import { formatEmailMessage, getEmailMessages } from "../getEmailMessages";
 import {
   container,
   content,
   details,
   h3,
-  main,
+  localizedMain,
+  noticeBox,
   text,
 } from "../components/emailStyles";
 
@@ -26,66 +29,60 @@ export default function ContactFormEmail({
   lastName,
   email,
   message,
-}: ContactFormEmailProps) {
+  locale = "en",
+}: ContactFormEmailProps & { locale?: Locale }) {
+  const t = getEmailMessages(locale);
+  const notice = noticeBox(locale, { background: "#eff6ff", borderColor: "#3b82f6" });
+
   return (
-    <Html>
+    <Html lang={locale} dir={localeDirection(locale)}>
       <Head>
-        <title>Contact Form Submission - InvoiceWeMaAd</title>
+        <title>{t.contactSubject}</title>
       </Head>
       <Preview>
-        New Contact Form Submission from {firstName} {lastName}
+        {formatEmailMessage(t.contactPreview, { name: `${firstName} ${lastName}` })}
       </Preview>
-      <Body style={main}>
+      <Body style={localizedMain(locale)}>
         <Container style={container}>
           <EmailHeader
-            badgeLabel="Contact Form"
+            badgeLabel={t.contactBadge}
             badgeBackground="#dbeafe"
             badgeColor="#1d4ed8"
+            locale={locale}
           />
 
           <div style={content}>
-            <Heading as="h2">New Contact Form Submission</Heading>
+            <Heading as="h2">{t.contactHeading}</Heading>
 
             <div style={notice}>
-              <Text style={text}>
-                You have received a new contact form submission. Details are
-                below:
-              </Text>
+              <Text style={text}>{t.contactIntro}</Text>
             </div>
 
             <div style={details}>
               <Heading as="h3" style={h3}>
-                Contact Information
+                {t.contactInfoHeading}
               </Heading>
               <Hr style={hr} />
               <Text style={text}>
-                <strong>Name:</strong> {firstName} {lastName}
+                <strong>{t.contactName}:</strong> {firstName} {lastName}
               </Text>
               <Text style={text}>
-                <strong>Email:</strong> {email}
+                <strong>{t.contactEmail}:</strong> {email}
               </Text>
               <Text style={text}>
-                <strong>Message:</strong>
+                <strong>{t.contactMessage}:</strong>
                 <br />
                 {message}
               </Text>
             </div>
 
-            <EmailFooter />
+            <EmailFooter locale={locale} />
           </div>
         </Container>
       </Body>
     </Html>
   );
 }
-
-const notice = {
-  backgroundColor: "#eff6ff",
-  borderLeft: "4px solid #3b82f6",
-  padding: "16px",
-  margin: "24px 0",
-  borderRadius: "0 8px 8px 0",
-};
 
 const hr = {
   margin: "20px 0",

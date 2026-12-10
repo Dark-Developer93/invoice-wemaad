@@ -9,6 +9,8 @@ import ContactFormEmail from "./templates/contactForm";
 import SystemAlertEmail from "./templates/systemAlert";
 import { InvoiceEmailProps, ContactFormEmailProps, SystemAlertEmailProps } from "@/types";
 import { env } from "@/lib/env";
+import { defaultLocale, type Locale } from "@/i18n/config";
+import { getEmailMessages, type EmailMessageKey } from "./getEmailMessages";
 
 // Lazy singleton — created on first send, not at module load, so Next.js
 // build-time page-data collection doesn't require email env vars or make
@@ -35,33 +37,36 @@ const INVOICE_TEMPLATES = {
   reminderInvoice: ReminderInvoiceEmail,
 } as const;
 
-const EMAIL_SUBJECTS: Record<
+const EMAIL_SUBJECT_KEYS = {
+  newInvoice: "newInvoiceSubject",
+  updatedInvoice: "updatedInvoiceSubject",
+  reminderInvoice: "reminderSubject",
+  contactForm: "contactSubject",
+  systemAlert: "systemAlertSubject",
+} as const satisfies Record<
   keyof typeof INVOICE_TEMPLATES | "contactForm" | "systemAlert",
-  string
-> = {
-  newInvoice: "New Invoice - InvoiceWeMaAd",
-  updatedInvoice: "Invoice Updated - InvoiceWeMaAd",
-  reminderInvoice: "Invoice Payment Reminder - InvoiceWeMaAd",
-  contactForm: "New Contact Form Submission - InvoiceWeMaAd",
-  systemAlert: "System Alert - InvoiceWeMaAd",
-};
+  EmailMessageKey
+>;
 
 type InvoiceSendEmailProps = {
   to: string;
   templateName: keyof typeof INVOICE_TEMPLATES;
   variables: InvoiceEmailProps;
+  locale?: Locale;
 };
 
 type ContactFormSendEmailProps = {
   to: string;
   templateName: "contactForm";
   variables: ContactFormEmailProps;
+  locale?: Locale;
 };
 
 type SystemAlertSendEmailProps = {
   to: string;
   templateName: "systemAlert";
   variables: SystemAlertEmailProps;
+  locale?: Locale;
 };
 
 export type SendEmailProps =
@@ -69,20 +74,24 @@ export type SendEmailProps =
   | ContactFormSendEmailProps
   | SystemAlertSendEmailProps;
 
-export async function sendEmail({ to, templateName, variables }: SendEmailProps) {
+export async function sendEmail(props: SendEmailProps) {
+  const { to, templateName } = props;
+  const locale = props.locale ?? defaultLocale;
   z.string().email().parse(to);
 
   const emailHtml =
-    templateName === "contactForm"
-      ? await render(ContactFormEmail(variables))
-      : templateName === "systemAlert"
-      ? await render(SystemAlertEmail(variables))
-      : await render(INVOICE_TEMPLATES[templateName](variables));
+    props.templateName === "contactForm"
+      ? await render(ContactFormEmail({ ...props.variables, locale }))
+      : props.templateName === "systemAlert"
+      ? await render(SystemAlertEmail({ ...props.variables, locale }))
+      : await render(
+          INVOICE_TEMPLATES[props.templateName]({ ...props.variables, locale }),
+        );
 
   await getEmailTransporter().sendMail({
     from: { name: "InvoiceWeMaAd", address: env.EMAIL_FROM },
     to,
-    subject: EMAIL_SUBJECTS[templateName],
+    subject: getEmailMessages(locale)[EMAIL_SUBJECT_KEYS[templateName]],
     html: emailHtml,
   });
 }

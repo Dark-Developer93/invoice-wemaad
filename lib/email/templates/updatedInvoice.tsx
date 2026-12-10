@@ -1,21 +1,28 @@
+import { type Locale } from "@/i18n/config";
 import { InvoiceEmailProps } from "@/types";
 import { InvoiceEmailTemplate } from "../components/InvoiceEmailTemplate";
+import { getEmailMessages } from "../getEmailMessages";
 
-export default function UpdatedInvoiceEmail(props: InvoiceEmailProps) {
+export default function UpdatedInvoiceEmail(
+  props: InvoiceEmailProps & { locale?: Locale },
+) {
+  const locale = props.locale ?? "en";
+  const t = getEmailMessages(locale);
   return (
     <InvoiceEmailTemplate
-      title="Invoice Updated - InvoiceWeMaAd"
-      previewText={`Invoice #${props.invoiceNumber} has been updated`}
-      badge={{ label: "Updated Invoice", background: "#fef3c7", color: "#b45309" }}
-      heading="Invoice Updated"
+      locale={locale}
+      title={t.updatedInvoiceSubject}
+      previewText={`${t.updatedInvoiceHeading} #${props.invoiceNumber}`}
+      badge={{ label: t.updatedInvoiceHeading, background: "#fef3c7", color: "#b45309" }}
+      heading={t.updatedInvoiceHeading}
       notice={{
-        text: "Your invoice has been updated. Please review the changes below.",
+        text: t.updatedInvoiceGreeting,
         background: "#fef3c7",
         borderColor: "#b45309",
       }}
-      detailsHeading="Updated Invoice Information"
-      bodyText="You can view and download your updated invoice by clicking the button below:"
-      buttonText="View Updated Invoice"
+      detailsHeading={t.invoiceDetails}
+      bodyText={t.updatedInvoiceBody}
+      buttonText={t.viewInvoice}
       clientName={props.clientName}
       invoiceNumber={props.invoiceNumber}
       invoiceDueDate={props.invoiceDueDate}

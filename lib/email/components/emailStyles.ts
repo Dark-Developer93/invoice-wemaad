@@ -1,3 +1,5 @@
+import { localeDirection, type Locale } from "@/i18n/config";
+
 export const main = {
   fontFamily: '"Barlow", Arial, sans-serif',
   lineHeight: 1.6,
@@ -56,3 +58,29 @@ export const button = {
   letterSpacing: "0.08em",
   textTransform: "uppercase" as const,
 };
+
+export function localizedMain(locale: Locale) {
+  const rtl = localeDirection(locale) === "rtl";
+  return {
+    ...main,
+    ...(rtl && { fontFamily: '"Cairo", Tahoma, Arial, sans-serif' }),
+    direction: localeDirection(locale),
+    textAlign: rtl ? ("right" as const) : ("left" as const),
+  };
+}
+
+/** Accent bar on the reading-start edge of a notice box (flips for RTL). */
+export function noticeBox(
+  locale: Locale,
+  { background, borderColor }: { background: string; borderColor: string },
+) {
+  const rtl = localeDirection(locale) === "rtl";
+  const accent = `4px solid ${borderColor}`;
+  return {
+    backgroundColor: background,
+    ...(rtl ? { borderRight: accent } : { borderLeft: accent }),
+    padding: "16px",
+    margin: "24px 0",
+    borderRadius: rtl ? "8px 0 0 8px" : "0 8px 8px 0",
+  };
+}
