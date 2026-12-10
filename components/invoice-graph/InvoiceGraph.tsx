@@ -21,13 +21,21 @@ interface DataPoint {
 type DateRange = 7 | 30 | 90;
 type StatusFilter = "PAID" | "PENDING" | "ALL";
 
-export function InvoiceGraph() {
+const DEFAULT_RANGE: DateRange = 30;
+const DEFAULT_STATUS: StatusFilter = "PAID";
+
+export function InvoiceGraph({
+  initialData = [],
+}: {
+  initialData?: DataPoint[];
+}) {
   const [chartType, setChartType] = useState<ChartType>("line");
-  const [dateRange, setDateRange] = useState<DateRange>(30);
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>("PAID");
-  const [data, setData] = useState<DataPoint[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [dateRange, setDateRange] = useState<DateRange>(DEFAULT_RANGE);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>(DEFAULT_STATUS);
+  const [data, setData] = useState<DataPoint[]>(initialData);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -48,8 +56,11 @@ export function InvoiceGraph() {
   }, [dateRange, statusFilter]);
 
   useEffect(() => {
+    // Server already provided the default (30d / PAID) series — only refetch
+    // after the user changes filters.
+    if (!hasInteracted) return;
     fetchData();
-  }, [fetchData]);
+  }, [fetchData, hasInteracted]);
 
   return (
     <Card className="lg:col-span-2">
@@ -65,7 +76,10 @@ export function InvoiceGraph() {
           <div className="flex flex-col gap-2 sm:items-end">
             <Tabs
               value={dateRange.toString()}
-              onValueChange={(v) => setDateRange(Number(v) as DateRange)}
+              onValueChange={(v) => {
+                setHasInteracted(true);
+                setDateRange(Number(v) as DateRange);
+              }}
             >
               <TabsList>
                 <TabsTrigger value="7">7d</TabsTrigger>
@@ -76,7 +90,12 @@ export function InvoiceGraph() {
             <ToggleGroup
               type="single"
               value={statusFilter}
-              onValueChange={(v) => { if (v) setStatusFilter(v as StatusFilter); }}
+              onValueChange={(v) => {
+                if (v) {
+                  setHasInteracted(true);
+                  setStatusFilter(v as StatusFilter);
+                }
+              }}
               size="sm"
             >
               <ToggleGroupItem value="PAID">Paid</ToggleGroupItem>

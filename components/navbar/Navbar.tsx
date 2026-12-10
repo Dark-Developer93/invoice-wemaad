@@ -3,13 +3,10 @@ import { getTranslations } from "next-intl/server";
 
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LocaleSwitcher } from "@/components/locale-switcher/LocaleSwitcher";
-import { Button } from "@/components/ui/button";
-import { auth } from "@/lib/auth";
+import { NavbarAuthCta } from "@/components/auth-session/NavbarAuthCta";
 
 export default async function Navbar() {
   const t = await getTranslations("Nav");
-  const session = await auth();
-  const isAuthenticated = !!session?.user;
 
   return (
     <header className="flex items-center justify-between gap-4 py-5 animate-fade-in">
@@ -39,23 +36,7 @@ export default async function Navbar() {
       <div className="flex items-center gap-2 sm:gap-3">
         <LocaleSwitcher />
         <ThemeToggle />
-        {isAuthenticated ? (
-          <Button asChild className="rounded-none uppercase tracking-wider text-xs h-9 px-4">
-            <Link href="/dashboard">{t("dashboard")}</Link>
-          </Button>
-        ) : (
-          <>
-            <Link
-              href="/login"
-              className="hidden sm:inline text-xs uppercase tracking-[0.18em] hover:underline underline-offset-4"
-            >
-              {t("login")}
-            </Link>
-            <Button asChild className="rounded-none uppercase tracking-wider text-xs h-9 px-4">
-              <Link href="/login">{t("createInvoice")}</Link>
-            </Button>
-          </>
-        )}
+        <NavbarAuthCta />
       </div>
     </header>
   );

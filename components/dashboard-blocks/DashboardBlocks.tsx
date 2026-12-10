@@ -11,51 +11,42 @@ import { cacheTags } from "@/lib/cache";
 function getDashboardMetrics(userId: string) {
   return unstable_cache(
     async () => {
-      const [data, openInvoices, paidinvoices] = await Promise.all([
-        prisma.invoice.findMany({
-          where: {
-            userId: userId,
-          },
-          select: {
-            total: true,
-          },
+      const [totals, statusGroups] = await Promise.all([
+        prisma.invoice.aggregate({
+          where: { userId },
+          _sum: { total: true },
+          _count: true,
         }),
-        prisma.invoice.findMany({
+        prisma.invoice.groupBy({
+          by: ["status"],
           where: {
-            userId: userId,
-            status: "PENDING",
+            userId,
+            status: { in: ["PENDING", "PAID"] },
           },
-          select: {
-            id: true,
-          },
-        }),
-        prisma.invoice.findMany({
-          where: {
-            userId: userId,
-            status: "PAID",
-          },
-          select: {
-            id: true,
-          },
+          _count: { _all: true },
         }),
       ]);
 
+      const countByStatus = Object.fromEntries(
+        statusGroups.map((row) => [row.status, row._count._all]),
+      ) as Partial<Record<"PENDING" | "PAID", number>>;
+
       return {
-        data,
-        openInvoices,
-        paidinvoices,
+        totalRevenue: Number(totals._sum.total ?? 0),
+        invoiceCount: totals._count,
+        paidCount: countByStatus.PAID ?? 0,
+        pendingCount: countByStatus.PENDING ?? 0,
       };
     },
     ["dashboard-metrics", userId],
-    { tags: [cacheTags.invoices(userId)] }
+    { tags: [cacheTags.invoices(userId)] },
   )();
 }
 
 export async function DashboardBlocks() {
   const session = await requireUser();
-  const { data, openInvoices, paidinvoices } = await getDashboardMetrics(
-    session.user?.id as string
-  );
+  const { totalRevenue, invoiceCount, paidCount, pendingCount } =
+    await getDashboardMetrics(session.user?.id as string);
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:gap-8">
@@ -67,7 +58,7 @@ export async function DashboardBlocks() {
         <CardContent>
           <h2 className="text-2xl font-bold">
             {formatCurrency({
-              amount: data.reduce((acc, invoice) => acc + Number(invoice.total), 0),
+              amount: totalRevenue,
               currency: "USD",
             })}
           </h2>
@@ -82,7 +73,7 @@ export async function DashboardBlocks() {
           <Users className="size-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <h2 className="text-2xl font-bold">+{data.length}</h2>
+          <h2 className="text-2xl font-bold">+{invoiceCount}</h2>
           <p className="text-xs text-muted-foreground">Total Invoices Isued!</p>
         </CardContent>
       </Card>
@@ -92,7 +83,7 @@ export async function DashboardBlocks() {
           <CreditCard className="size-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <h2 className="text-2xl font-bold">+{paidinvoices.length}</h2>
+          <h2 className="text-2xl font-bold">+{paidCount}</h2>
           <p className="text-xs text-muted-foreground">
             Total Invoices which have been paid!
           </p>
@@ -106,7 +97,7 @@ export async function DashboardBlocks() {
           <Activity className="size-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <h2 className="text-2xl font-bold">+{openInvoices.length}</h2>
+          <h2 className="text-2xl font-bold">+{pendingCount}</h2>
           <p className="text-xs text-muted-foreground">
             Invoices which are currently pending!
           </p>
