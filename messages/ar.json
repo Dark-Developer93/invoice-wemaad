@@ -82,7 +82,13 @@
   },
   "Contact": {
     "title": "تواصل معنا",
-    "subtitle": "أسئلة عن الخطط أو الفواتير العربية أو البدء؟ راسلنا."
+    "subtitle": "أسئلة عن الخطط أو الفواتير العربية أو البدء؟ راسلنا.",
+    "name": "الاسم",
+    "email": "البريد الإلكتروني",
+    "message": "الرسالة",
+    "send": "إرسال الرسالة",
+    "success": "تم الإرسال. سنرد عليك قريباً.",
+    "error": "تعذّر إرسال رسالتك. حاول مرة أخرى."
   },
   "Footer": {
     "tagline": "فواتير احترافية للمستقلين والشركات الصغيرة — بالعربية والإنجليزية.",
@@ -100,9 +106,16 @@
     "loginTitle": "تسجيل الدخول",
     "loginDescription": "أدخل بريدك لإرسال رابط سحري. بلا كلمة مرور.",
     "email": "البريد الإلكتروني",
+    "emailPlaceholder": "you@example.com",
     "sendLink": "إرسال الرابط",
+    "login": "تسجيل الدخول",
     "checkEmail": "تحقق من بريدك",
-    "sentDescription": "إذا أمكن إنشاء حساب لهذا العنوان، فقد أرسلنا رابط الدخول."
+    "sentDescription": "إذا أمكن إنشاء حساب لهذا العنوان، فقد أرسلنا رابط الدخول.",
+    "checkSpam": "تأكد من مراجعة مجلد البريد غير المرغوب.",
+    "backHome": "العودة للرئيسية",
+    "magicLinkFailed": "تعذّر إرسال الرابط السحري. حاول مرة أخرى.",
+    "errorTitle": "خطأ في المصادقة",
+    "errorBody": "لم نتمكن من إكمال تسجيل الدخول. اطلب رابطاً جديداً وحاول مرة أخرى."
   },
   "Dashboard": {
     "nav": {
@@ -118,7 +131,10 @@
     "account": "حسابي",
     "profile": "الملف الشخصي",
     "logout": "تسجيل الخروج",
-    "language": "اللغة"
+    "language": "اللغة",
+    "overviewTitle": "نظرة عامة",
+    "analyticsUpgrade": "التحليلات متاحة من خطة المبتدئ فأعلى.",
+    "upgradeCta": "رقِّ خطتك"
   },
   "Invoices": {
     "title": "الفواتير",
@@ -137,7 +153,74 @@
     "overdue": "متأخرة",
     "language": "لغة الفاتورة",
     "languageEn": "الإنجليزية",
-    "languageAr": "العربية"
+    "languageAr": "العربية",
+    "view": "عرض الفاتورة",
+    "edit": "تعديل الفاتورة",
+    "download": "تنزيل الفاتورة",
+    "delete": "حذف الفاتورة",
+    "markPaid": "تعليم كمدفوعة",
+    "sendReminder": "إرسال تذكير",
+    "confirmDeleteTitle": "حذف الفاتورة؟",
+    "confirmDeleteBody": "سيُحذف الفاتورة نهائياً. لا يمكن التراجع.",
+    "confirmPaidTitle": "تعليم كمدفوعة؟",
+    "confirmPaidBody": "أكّد أنك استلمت دفعة هذه الفاتورة.",
+    "confirm": "تأكيد",
+    "cancel": "إلغاء",
+    "preparingPdf": "جارٍ تجهيز الفاتورة...",
+    "downloaded": "تم تنزيل الفاتورة بنجاح",
+    "downloadFailed": "تعذّر تنزيل الفاتورة",
+    "reminderSending": "جارٍ إرسال التذكير...",
+    "reminderSent": "تم إرسال التذكير بنجاح",
+    "reminderFailed": "تعذّر إرسال التذكير"
+  },
+  "Clients": {
+    "title": "العملاء",
+    "description": "إدارة الأشخاص والشركات التي تُصدر لها الفواتير.",
+    "create": "إضافة عميل",
+    "emptyTitle": "لا عملاء بعد",
+    "emptyDescription": "أضف عميلاً لبدء إصدار الفواتير.",
+    "name": "الاسم",
+    "email": "البريد",
+    "phone": "الهاتف",
+    "actions": "إجراءات",
+    "edit": "تعديل",
+    "delete": "حذف",
+    "newInvoice": "فاتورة جديدة",
+    "back": "العودة للعملاء",
+    "confirmDeleteTitle": "حذف العميل؟",
+    "confirmDeleteBody": "سيُحذف العميل والبيانات المرتبطة نهائياً.",
+    "searchPlaceholder": "تصفية العملاء..."
+  },
+  "Billing": {
+    "title": "الفوترة",
+    "description": "خطتك والاستخدام وطلبات الترقية.",
+    "currentPlan": "الخطة الحالية",
+    "usage": "الاستخدام هذا الشهر",
+    "invoicesThisMonth": "الفواتير",
+    "emailsThisMonth": "الرسائل",
+    "upgrade": "طلب ترقية",
+    "pendingUpgrade": "طلب الترقية قيد المراجعة",
+    "requestUpgrade": "طلب ترقية",
+    "features": "المزايا المشمولة",
+    "unlimited": "غير محدود"
+  },
+  "Recurring": {
+    "title": "الفواتير المتكررة",
+    "description": "أتمتة الفوترة وفق جدول.",
+    "create": "متكررة جديدة",
+    "emptyTitle": "لا فواتير متكررة",
+    "emptyDescription": "أتمتة الفوترة الشهرية أو الربع سنوية أو السنوية من خطة المبتدئ فأعلى.",
+    "upgradeRequired": "الفواتير المتكررة تتطلب خطة المبتدئ أو أعلى."
+  },
+  "Reports": {
+    "title": "التقارير",
+    "description": "رؤى الإيرادات والمدفوعات.",
+    "exportCsv": "تصدير CSV",
+    "upgradeRequired": "التقارير تتطلب خطة المبتدئ أو أعلى."
+  },
+  "Profile": {
+    "title": "الملف الشخصي",
+    "description": "بياناتك الشخصية وبيانات الشركة والبنك على الفواتير."
   },
   "Empty": {
     "clientsTitle": "لا عملاء بعد",
@@ -149,5 +232,49 @@
     "paid": "مدفوعة",
     "pending": "قيد الانتظار",
     "overdue": "متأخرة"
+  },
+  "Common": {
+    "save": "حفظ",
+    "cancel": "إلغاء",
+    "delete": "حذف",
+    "edit": "تعديل",
+    "back": "رجوع",
+    "previous": "السابق",
+    "next": "التالي",
+    "columns": "الأعمدة",
+    "search": "بحث",
+    "pleaseWait": "يرجى الانتظار…",
+    "upgradePlan": "ترقية الخطة",
+    "confirm": "تأكيد",
+    "loading": "جارٍ التحميل…"
+  },
+  "Errors": {
+    "somethingWrong": "حدث خطأ ما",
+    "tryAgain": "حاول مرة أخرى",
+    "backToDashboard": "العودة للوحة التحكم",
+    "backToAdmin": "العودة للإدارة"
+  },
+  "Notifications": {
+    "title": "الإشعارات",
+    "empty": "لا إشعارات بعد"
+  },
+  "Emails": {
+    "magicLinkSubject": "تسجيل الدخول إلى وي ماد إنفويس",
+    "magicLinkPreview": "رابط الدخول إلى وي ماد إنفويس",
+    "magicLinkCta": "تسجيل الدخول",
+    "magicLinkSecurity": "إذا لم تطلب هذا البريد، يمكنك تجاهله.",
+    "newInvoiceSubject": "فاتورة جديدة — وي ماد إنفويس",
+    "updatedInvoiceSubject": "تم تحديث الفاتورة — وي ماد إنفويس",
+    "reminderSubject": "تذكير بالدفع — وي ماد إنفويس",
+    "contactSubject": "نموذج تواصل جديد — وي ماد إنفويس",
+    "systemAlertSubject": "تنبيه النظام — وي ماد إنفويس",
+    "invoiceNumber": "رقم الفاتورة",
+    "dueDate": "تاريخ الاستحقاق",
+    "totalAmount": "المبلغ الإجمالي",
+    "viewInvoice": "عرض الفاتورة",
+    "footerTagline": "فواتير أوضح وأكثر موثوقية.",
+    "newInvoiceGreeting": "لديك فاتورة جديدة.",
+    "updatedInvoiceGreeting": "تم تحديث فاتورة.",
+    "reminderGreeting": "تذكير ودّي بأن الدفع مستحق."
   }
 }
