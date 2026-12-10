@@ -1,6 +1,8 @@
 import { type Locale } from "@/i18n/config";
 import { InvoiceEmailProps } from "@/types";
+
 import { InvoiceEmailTemplate } from "../components/InvoiceEmailTemplate";
+import { toneColors } from "../components/emailTokens";
 import { getEmailMessages } from "../getEmailMessages";
 
 export default function ReminderInvoiceEmail(
@@ -8,17 +10,22 @@ export default function ReminderInvoiceEmail(
 ) {
   const locale = props.locale ?? "en";
   const t = getEmailMessages(locale);
+  const tone = toneColors("overdue");
   return (
     <InvoiceEmailTemplate
       locale={locale}
       title={t.reminderSubject}
       previewText={`${t.reminderHeading} #${props.invoiceNumber}`}
-      badge={{ label: t.reminderHeading, background: "#ffe4e6", color: "#be123c" }}
+      badge={{
+        label: t.reminderHeading,
+        background: tone.badgeBackground,
+        color: tone.badgeColor,
+      }}
       heading={t.reminderHeading}
       notice={{
         text: t.reminderGreeting,
-        background: "#ffe4e6",
-        borderColor: "#be123c",
+        background: tone.background,
+        borderColor: tone.borderColor,
       }}
       detailsHeading={t.invoiceDetails}
       bodyText={t.reminderBody}
