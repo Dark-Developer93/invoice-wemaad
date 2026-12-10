@@ -99,7 +99,7 @@ describe("sendEmail with nodemailer 10 mock transport", () => {
       },
     });
     expect(createTransport).toHaveBeenCalledTimes(1);
-    expect(getEmailTransporter()).toBeTruthy();
+    expect(await getEmailTransporter()).toBeTruthy();
     expect(sendMail).toHaveBeenCalledTimes(2);
   });
 

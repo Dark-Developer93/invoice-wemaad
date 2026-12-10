@@ -2,12 +2,10 @@ import { cache } from "react";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import NextAuth from "next-auth";
 import Nodemailer from "next-auth/providers/nodemailer";
-import { render } from "@react-email/render";
-import WelcomeEmail from "./email/templates/welcomeEmail";
-import { getEmailMessages, resolveEmailLocale } from "./email/getEmailMessages";
 
 import prisma from "@/lib/db";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { getEmailMessages, resolveEmailLocale } from "./email/getEmailMessages";
 
 const THIRTY_DAYS = 30 * 24 * 60 * 60;
 const TWENTY_FOUR_HOURS = 24 * 60 * 60;
@@ -66,7 +64,14 @@ const {
           throw new Error("RATE_LIMITED");
         }
 
-        const { createTransport } = await import("nodemailer");
+        // Lazy-load heavy email deps so they stay off the cold-start path
+        // for routes that only read the session.
+        const [{ createTransport }, { render }, { default: WelcomeEmail }] =
+          await Promise.all([
+            import("nodemailer"),
+            import("@react-email/render"),
+            import("./email/templates/welcomeEmail"),
+          ]);
         const transport = createTransport(server);
 
         // Returning users get their saved locale; new sign-ups fall back to "en".
@@ -104,14 +109,11 @@ const {
   callbacks: {
     session: async ({ session, user }) => {
       if (session?.user) {
+        // Adapter already loaded the User row — reuse isAdmin/isActive
+        // instead of a second findUnique on every auth() call.
         session.user.id = user.id;
-        const dbUser = await prisma.user.findUnique({
-          where: { id: user.id },
-          select: { isAdmin: true, isActive: true },
-        });
-        session.user.isAdmin = dbUser?.isAdmin ?? false;
-        // Treat missing user (deleted but session not yet expired) as inactive
-        session.user.isActive = dbUser?.isActive ?? false;
+        session.user.isAdmin = user.isAdmin ?? false;
+        session.user.isActive = user.isActive ?? false;
       }
       return session;
     },
@@ -121,9 +123,7 @@ const {
 export { handlers, signIn, signOut };
 
 // The database session strategy means every auth() call queries Postgres
-// (session lookup + the user select in the session callback above). Several
-// independent layouts/pages/actions each call auth()/requireUser() on a
-// single request (dashboard layout, page, DashboardBlocks, NotificationBell,
-// etc.) — wrapping in React's per-request cache() so they share one result
-// instead of each re-querying the database.
+// (session lookup). Several independent layouts/pages/actions each call
+// auth()/requireUser() on a single request — wrapping in React's
+// per-request cache() so they share one result instead of each re-querying.
 export const auth = cache(nextAuthAuth);
