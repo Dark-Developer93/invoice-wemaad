@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-const Footer = async ({ isAuthenticated }: { isAuthenticated: boolean }) => {
+import {
+  FooterAccountLinks,
+  FooterManageLinks,
+} from "@/components/auth-session/FooterAccountLinks";
+
+const Footer = async () => {
   const t = await getTranslations("Footer");
   const currentYear = new Date().getFullYear();
 
@@ -45,61 +50,11 @@ const Footer = async ({ isAuthenticated }: { isAuthenticated: boolean }) => {
           <div>
             <h4 className="text-xs uppercase tracking-[0.18em] mb-3">{t("account")}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              {!isAuthenticated && (
-                <>
-                  <li>
-                    <Link href="/login" className="hover:text-foreground transition-colors">
-                      {t("signIn")}
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/login" className="hover:text-foreground transition-colors">
-                      {t("getStarted")}
-                    </Link>
-                  </li>
-                </>
-              )}
-              {isAuthenticated && (
-                <li>
-                  <Link href="/dashboard" className="hover:text-foreground transition-colors">
-                    Dashboard
-                  </Link>
-                </li>
-              )}
+              <FooterAccountLinks />
             </ul>
           </div>
 
-          {isAuthenticated && (
-            <div>
-              <h4 className="text-xs uppercase tracking-[0.18em] mb-3">{t("manage")}</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link
-                    href="/dashboard/invoices"
-                    className="hover:text-foreground transition-colors"
-                  >
-                    Invoices
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/dashboard/clients"
-                    className="hover:text-foreground transition-colors"
-                  >
-                    Clients
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/dashboard/recurring-invoices"
-                    className="hover:text-foreground transition-colors"
-                  >
-                    Recurring
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          )}
+          <FooterManageLinks />
         </div>
 
         <div className="border-t border-border pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">

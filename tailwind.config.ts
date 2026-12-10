@@ -11,19 +11,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: [
-          "var(--font-sans)",
-          "var(--font-arabic)",
-          "Barlow",
-          "IBM Plex Sans Arabic",
-          "sans-serif",
-        ],
-        display: [
-          "var(--font-display)",
-          "var(--font-arabic)",
-          "Playfair Display",
-          "serif",
-        ],
+        sans: ["var(--font-sans)", "Barlow", "sans-serif"],
+        display: ["var(--font-display)", "Playfair Display", "serif"],
         arabic: ["var(--font-arabic)", "IBM Plex Sans Arabic", "sans-serif"],
       },
       colors: {
