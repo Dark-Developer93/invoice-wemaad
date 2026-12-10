@@ -300,7 +300,14 @@ function createStyles(isAr: boolean) {
   });
 }
 
-export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
+export function InvoicePDF({
+  invoice,
+  showCustomBranding = false,
+}: {
+  invoice: InvoiceWithRelations;
+  /** When false, logo/stamp URLs stay stored but are not rendered (plan gate). */
+  showCustomBranding?: boolean;
+}) {
   const language = (invoice.language === "ar" ? "ar" : "en") as Locale;
   const isAr = language === "ar";
   const L = LABELS[language];
@@ -331,6 +338,8 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
 
   const brandName =
     invoice.User?.companyName || (isAr ? "وي ماد" : "WeMaAd");
+  const showLogo = showCustomBranding && Boolean(invoice.User?.companyLogoUrl);
+  const showStamp = showCustomBranding && Boolean(invoice.User?.stampsUrl);
 
   return (
     <Document>
@@ -339,9 +348,9 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
 
         <View style={styles.header}>
           <View>
-            {invoice.User?.companyLogoUrl ? (
+            {showLogo ? (
               // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf Image has no alt
-              <Image style={styles.logo} src={invoice.User.companyLogoUrl} />
+              <Image style={styles.logo} src={invoice.User!.companyLogoUrl!} />
             ) : (
               <View style={styles.brandBox}>
                 <Text style={styles.brandText}>{t(brandName)}</Text>
@@ -506,9 +515,9 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
               ) : null}
             </View>
           ) : null}
-          {invoice.User?.stampsUrl ? (
+          {showStamp ? (
             // eslint-disable-next-line jsx-a11y/alt-text -- @react-pdf Image has no alt
-            <Image style={styles.stamp} src={invoice.User.stampsUrl} />
+            <Image style={styles.stamp} src={invoice.User!.stampsUrl!} />
           ) : null}
         </View>
 

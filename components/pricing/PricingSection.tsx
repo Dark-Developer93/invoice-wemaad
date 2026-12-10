@@ -37,6 +37,9 @@ interface CompareRow {
   value: (plan: MarketingPlanData) => string | boolean;
 }
 
+/** Flip to true when yearly billing ships. Keeps toggle code ready to re-enable. */
+const SHOW_YEARLY_BILLING = false;
+
 const PricingSection = ({
   plans,
   isAuthenticated,
@@ -46,6 +49,7 @@ const PricingSection = ({
 }) => {
   const t = useTranslations("Pricing");
   const [isYearly, setIsYearly] = useState(false);
+  const showYearly = SHOW_YEARLY_BILLING && isYearly;
 
   const compareRows: CompareRow[] = [
     {
@@ -69,7 +73,8 @@ const PricingSection = ({
     if (plan.price === null) {
       return {
         text: t("contactSales"),
-        href: "mailto:sales@invoicewemaad.com",
+        // Contact form on the homepage (mailto:invoice@wemaad.net as fallback).
+        href: "/#contact",
       };
     }
     return {
@@ -90,26 +95,28 @@ const PricingSection = ({
         <p className="mt-4 text-muted-foreground leading-relaxed">{t("subtitle")}</p>
       </div>
 
-      <Tabs
-        defaultValue="0"
-        className="w-fit mb-10"
-        onValueChange={(value) => setIsYearly(value === "1")}
-      >
-        <TabsList className="grid w-48 grid-cols-2 h-10 rounded-none border border-border bg-transparent p-0">
-          <TabsTrigger
-            value="0"
-            className="rounded-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
-          >
-            {t("monthly")}
-          </TabsTrigger>
-          <TabsTrigger
-            value="1"
-            className="rounded-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
-          >
-            {t("yearly")}
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+      {SHOW_YEARLY_BILLING ? (
+        <Tabs
+          defaultValue="0"
+          className="w-fit mb-10"
+          onValueChange={(value) => setIsYearly(value === "1")}
+        >
+          <TabsList className="grid w-48 grid-cols-2 h-10 rounded-none border border-border bg-transparent p-0">
+            <TabsTrigger
+              value="0"
+              className="rounded-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+            >
+              {t("monthly")}
+            </TabsTrigger>
+            <TabsTrigger
+              value="1"
+              className="rounded-none data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+            >
+              {t("yearly")}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      ) : null}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-border border border-border">
         {plans.map((plan) => {
@@ -148,7 +155,7 @@ const PricingSection = ({
                   </span>
                 ) : null}
               </div>
-              {isYearly && savings > 0 ? (
+              {showYearly && savings > 0 ? (
                 <p className="text-xs text-muted-foreground mb-2">
                   {t("save", { amount: savings })}
                 </p>
@@ -158,19 +165,19 @@ const PricingSection = ({
               <div className="flex items-end gap-1 mb-1">
                 <span className="font-display text-4xl tabular-nums tracking-tight">
                   {plan.price !== null
-                    ? `$${isYearly ? yearlyPrice : plan.price}`
+                    ? `$${showYearly ? yearlyPrice : plan.price}`
                     : t("custom")}
                 </span>
                 {plan.price !== null ? (
                   <span className="text-sm text-muted-foreground mb-1">
-                    {isYearly ? t("perYear") : t("perMonth")}
+                    {showYearly ? t("perYear") : t("perMonth")}
                   </span>
                 ) : null}
               </div>
               {egp !== null && plan.price !== null && plan.price > 0 ? (
                 <p className="text-xs text-muted-foreground tabular-nums mb-3">
                   {t("egpHint", {
-                    amount: isYearly ? egp * 10 : egp,
+                    amount: showYearly ? egp * 10 : egp,
                   })}
                 </p>
               ) : (

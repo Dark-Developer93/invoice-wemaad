@@ -232,7 +232,8 @@
   },
   "Profile": {
     "title": "Profile",
-    "description": "Personal, company, and bank details for your invoices."
+    "description": "Personal, company, and bank details for your invoices.",
+    "logoProNote": "Your logo appears on invoice PDFs on Pro and above."
   },
   "Reminders": {
     "title": "Automatic payment reminders",
