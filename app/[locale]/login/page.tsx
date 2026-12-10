@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
@@ -18,6 +17,7 @@ import {
   pickMessages,
 } from "@/i18n/pickMessages";
 import { Link } from "@/i18n/navigation";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 import type { Locale } from "@/i18n/config";
 import { LoginForm } from "./LoginForm";
 
@@ -42,7 +42,7 @@ const LoginPage = async ({
 
   const session = await auth();
   if (session?.user) {
-    redirect("/dashboard");
+    return redirectLocalized("/dashboard");
   }
 
   const [allMessages, t] = await Promise.all([

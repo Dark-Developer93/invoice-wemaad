@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { DashboardLinks } from "@/components/dashboard-links/DashboardLinks";
 import Logo from "@/public/logo.png";
+import { usePathname } from "@/i18n/navigation";
 
 export function NavSheet({
   isAdmin,

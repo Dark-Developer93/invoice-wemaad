@@ -1,10 +1,10 @@
 import { Suspense } from "react";
 import { PlusIcon, RefreshCw } from "lucide-react";
-import { redirect } from "next/navigation";
 import { unstable_cache } from "next/cache";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { cacheTags } from "@/lib/cache";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 
 import {
   Card,
@@ -97,7 +97,7 @@ function RecurringInvoiceListSkeleton() {
 
 export default async function RecurringInvoicesPage() {
   const session = await auth();
-  if (!session?.user?.id) redirect("/login");
+  if (!session?.user?.id) return redirectLocalized("/login");
 
   const [usage, clients] = await Promise.all([
     getUserUsage(session.user.id),

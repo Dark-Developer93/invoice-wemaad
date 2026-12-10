@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { redirect } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
 
 import {
@@ -15,6 +13,8 @@ import SubmitButton from "@/components/submit-button/SubmitButton";
 import { deleteClient } from "@/app/actions/clients";
 import prisma from "@/lib/db";
 import { requireUser } from "@/lib/session";
+import { Link } from "@/i18n/navigation";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 
 export const metadata = {
   title: "Delete Client",
@@ -31,7 +31,7 @@ async function Authorize(clientId: string, userId: string) {
   });
 
   if (!data) {
-    return redirect("/dashboard/clients");
+    return redirectLocalized("/dashboard/clients");
   }
 }
 type Params = Promise<{ clientId: string }>;

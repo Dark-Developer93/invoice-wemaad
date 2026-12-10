@@ -3,8 +3,8 @@ import { PlusIcon } from "lucide-react";
 import { unstable_cache } from "next/cache";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/db";
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 
 import {
   InvoiceList,
@@ -69,7 +69,7 @@ export default async function InvoicesRoute() {
   const session = await auth();
 
   if (!session?.user?.id) {
-    redirect("/login");
+    return redirectLocalized("/login");
   }
 
   const [clients, t] = await Promise.all([

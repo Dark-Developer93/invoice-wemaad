@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AlertCircle, ArrowLeft, Mail } from "lucide-react";
 
@@ -14,6 +13,7 @@ import {
 } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
 import { Link } from "@/i18n/navigation";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 import type { Locale } from "@/i18n/config";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ const Verify = async ({
   const [session, t] = await Promise.all([auth(), getTranslations("Auth")]);
 
   if (session?.user) {
-    redirect("/dashboard");
+    return redirectLocalized("/dashboard");
   }
   return (
     <div className="min-h-screen w-full flex items-center justify-center">

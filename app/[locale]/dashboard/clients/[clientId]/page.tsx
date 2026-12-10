@@ -1,10 +1,8 @@
 import { Metadata } from "next";
 import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
 import prisma from "@/lib/db";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
 import { ArrowLeft, Plus, Pencil, Eye } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +10,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { InvoiceDialog } from "@/components/invoice-dialog/InvoiceDialog";
 import { ViewInvoiceDialog } from "@/components/invoice-dialog/ViewInvoiceDialog";
 import { parseInvoiceItems } from "@/lib/invoiceItems";
+import { Link } from "@/i18n/navigation";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 
 export const metadata: Metadata = {
   title: "Client Details",
@@ -26,7 +26,7 @@ async function ClientDetailPage({ params }: { params: Params }) {
   const session = await auth();
 
   if (!session?.user?.id) {
-    redirect("/login");
+    return redirectLocalized("/login");
   }
 
   const [client, allClients] = await Promise.all([

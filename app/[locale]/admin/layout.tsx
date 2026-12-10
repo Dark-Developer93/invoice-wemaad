@@ -1,8 +1,9 @@
 import { ReactNode } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { connection } from "next/server";
 import { Shield } from "lucide-react";
+import { getLocale, getMessages } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
 
 import { signOut } from "@/lib/auth";
 import { requireAdmin } from "@/lib/session";
@@ -12,6 +13,12 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Button } from "@/components/ui/button";
 import Logo from "@/public/logo.png";
 import { DashboardLinks } from "@/components/dashboard-links/DashboardLinks";
+import { Link } from "@/i18n/navigation";
+import {
+  ADMIN_CLIENT_NAMESPACES,
+  pickMessages,
+} from "@/i18n/pickMessages";
+import type { Locale } from "@/i18n/config";
 
 export const dynamic = "force-dynamic";
 
@@ -19,8 +26,12 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   await connection();
   await requireAdmin();
 
+  const [localeRaw, allMessages] = await Promise.all([getLocale(), getMessages()]);
+  const locale = localeRaw as Locale;
+  const messages = pickMessages(allMessages, [...ADMIN_CLIENT_NAMESPACES]);
+
   return (
-    <>
+    <NextIntlClientProvider locale={locale} messages={messages}>
       <div className="grid min-h-screen w-full lg:grid-cols-[280px_1fr]">
         {/* Desktop sidebar */}
         <div className="hidden border-r bg-muted/40 lg:block">
@@ -71,6 +82,6 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           </main>
         </div>
       </div>
-    </>
+    </NextIntlClientProvider>
   );
 }

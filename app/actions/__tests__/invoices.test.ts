@@ -30,8 +30,8 @@ vi.mock("@/lib/env", () => ({
   env: { AUTH_SECRET: "a".repeat(32), NEXT_PUBLIC_APP_URL: "https://example.com" },
 }));
 
-vi.mock("next/navigation", () => ({
-  redirect: vi.fn(),
+vi.mock("@/lib/i18nRedirect", () => ({
+  redirectLocalized: vi.fn(),
 }));
 
 vi.mock("next/cache", () => ({
@@ -216,7 +216,7 @@ describe("createInvoice", () => {
 
 describe("deleteInvoice", () => {
   it("deletes invoice and redirects", async () => {
-    const { redirect } = await import("next/navigation");
+    const { redirectLocalized } = await import("@/lib/i18nRedirect");
     db.invoice.delete.mockResolvedValue({});
 
     await deleteInvoice("inv-1");
@@ -224,7 +224,7 @@ describe("deleteInvoice", () => {
     expect(db.invoice.delete).toHaveBeenCalledWith({
       where: { userId: "user-1", id: "inv-1" },
     });
-    expect(redirect).toHaveBeenCalledWith("/dashboard/invoices");
+    expect(redirectLocalized).toHaveBeenCalledWith("/dashboard/invoices");
   });
 
   it("returns error when delete throws", async () => {
@@ -238,7 +238,7 @@ describe("deleteInvoice", () => {
 
 describe("markAsPaid", () => {
   it("updates status to PAID and redirects", async () => {
-    const { redirect } = await import("next/navigation");
+    const { redirectLocalized } = await import("@/lib/i18nRedirect");
     db.invoice.update.mockResolvedValue({});
 
     await markAsPaid("inv-1");
@@ -247,7 +247,7 @@ describe("markAsPaid", () => {
       where: { userId: "user-1", id: "inv-1" },
       data: { status: "PAID" },
     });
-    expect(redirect).toHaveBeenCalledWith("/dashboard/invoices");
+    expect(redirectLocalized).toHaveBeenCalledWith("/dashboard/invoices");
   });
 
   it("returns error when update throws", async () => {

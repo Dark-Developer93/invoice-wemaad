@@ -24,4 +24,4 @@ Handled by `next-intl` middleware (`i18n/routing.ts`):
 
 ## Links & redirects
 
-Prefer `@/i18n/navigation` (`Link`, `redirect`, `useRouter`) so the active locale is preserved. Bare `/login` still works via middleware redirect.
+Prefer `@/i18n/navigation` (`Link`, `useRouter`, `usePathname`) and `redirectLocalized()` from `@/lib/i18nRedirect` so Server Actions / RSC redirects keep the locale prefix (bare `next/navigation` redirect URLs stick in the browser after actions). Bare `/login` still works via middleware redirect for full document navigations.

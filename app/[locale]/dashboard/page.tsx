@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { unstable_cache } from "next/cache";
-import { redirect } from "next/navigation";
 
 import { DashboardBlocks } from "@/components/dashboard-blocks/DashboardBlocks";
 import { EmptyState } from "@/components/empty-state/EmptyState";
@@ -11,11 +9,13 @@ import RecentInvoices, {
 import { Card } from "@/components/ui/card";
 import prisma from "@/lib/db";
 import { requireUser } from "@/lib/session";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 import { PlanType } from "@/lib/plans";
 import { getPlanConfig } from "@/lib/planConfig";
 import { cacheTags } from "@/lib/cache";
 import { getDashboardChartData } from "@/lib/dashboardChartData";
 import { getCachedUserProfile } from "@/lib/user";
+import { Link } from "@/i18n/navigation";
 
 // Cached until invalidated by revalidateTag(cacheTags.invoices(userId)) in
 // every invoice-mutating action — no time-based staleness.
@@ -55,7 +55,7 @@ export default async function DashboardRoute() {
   ]);
 
   if (!user) {
-    redirect("/login");
+    return redirectLocalized("/login");
   }
 
   const planFeatures = await getPlanConfig(user.plan as PlanType);

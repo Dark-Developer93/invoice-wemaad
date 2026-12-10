@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 
-export default function AdminPage() {
-  redirect("/admin/users");
+export default async function AdminPage() {
+  return redirectLocalized("/admin/users");
 }

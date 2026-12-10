@@ -46,3 +46,11 @@ export const DASHBOARD_CLIENT_NAMESPACES = [
   "Invoices",
   "Clients",
 ] as const;
+
+/** Admin shell reuses dashboard nav translations. */
+export const ADMIN_CLIENT_NAMESPACES = [
+  "LocaleSwitcher",
+  "Common",
+  "Errors",
+  "Dashboard",
+] as const;

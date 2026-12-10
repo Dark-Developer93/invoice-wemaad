@@ -1,8 +1,7 @@
-import { redirect } from "next/navigation";
-
 import { ProfileForm } from "@/components/profile-form/ProfileForm";
 import prisma from "@/lib/db";
 import { requireUser } from "@/lib/session";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 
 export const metadata = {
   title: "Profile",
@@ -36,7 +35,7 @@ async function getUserData(userId: string) {
   });
 
   if (!data?.firstName || !data.lastName || !data.address) {
-    redirect("/onboarding");
+    return redirectLocalized("/onboarding");
   }
 
   return data;

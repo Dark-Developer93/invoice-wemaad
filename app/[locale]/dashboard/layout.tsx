@@ -1,6 +1,5 @@
 import { ReactNode } from "react";
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import { Link } from "@/i18n/navigation";
 import { connection } from "next/server";
 import { LogOut, User2, UserCircle } from "lucide-react";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
@@ -31,6 +30,7 @@ import {
   pickMessages,
 } from "@/i18n/pickMessages";
 import type { Locale } from "@/i18n/config";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 
 export default async function DashboardLayout({
   children,
@@ -48,7 +48,7 @@ export default async function DashboardLayout({
   const locale = localeRaw as Locale;
 
   if (!userData?.firstName || !userData.lastName || !userData.address) {
-    redirect("/onboarding");
+    return redirectLocalized("/onboarding");
   }
 
   const messages = pickMessages(allMessages, [...DASHBOARD_CLIENT_NAMESPACES]);

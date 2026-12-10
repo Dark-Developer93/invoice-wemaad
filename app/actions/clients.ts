@@ -1,11 +1,11 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { parseWithZod } from "@conform-to/zod/v4";
 import { SubmissionResult } from "@conform-to/react";
 
 import { requireUser } from "@/lib/session";
+import { redirectLocalized } from "@/lib/i18nRedirect";
 import { clientFormSchema } from "@/lib/zodSchemas";
 import prisma from "@/lib/db";
 import { cacheTags } from "@/lib/cache";
@@ -188,7 +188,7 @@ export async function deleteClient(clientId: string) {
 
     revalidatePath("/dashboard/clients");
     revalidateTag(cacheTags.clients(session.user.id));
-    return redirect("/dashboard/clients");
+    return redirectLocalized("/dashboard/clients");
   } catch (error) {
     console.error(error);
     return { error: "Failed to delete client" };
