@@ -37,6 +37,13 @@ export const AUTH_CLIENT_NAMESPACES = [
   "Auth",
 ] as const;
 
+/** Onboarding form + AuthShell locale switcher. */
+export const ONBOARDING_CLIENT_NAMESPACES = [
+  "LocaleSwitcher",
+  "Common",
+  "Onboarding",
+] as const;
+
 /** Dashboard client components (nav, tables, actions, errors). */
 export const DASHBOARD_CLIENT_NAMESPACES = [
   "LocaleSwitcher",
@@ -45,4 +52,15 @@ export const DASHBOARD_CLIENT_NAMESPACES = [
   "Dashboard",
   "Invoices",
   "Clients",
+  "Profile",
+  "Admin",
+] as const;
+
+/** Admin shell (nav sheet, locale switcher, confirm dialogs). */
+export const ADMIN_CLIENT_NAMESPACES = [
+  "LocaleSwitcher",
+  "Common",
+  "Errors",
+  "Dashboard",
+  "Admin",
 ] as const;

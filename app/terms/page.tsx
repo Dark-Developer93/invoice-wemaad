@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
 import { getBaseUrl } from "@/lib/urls";
@@ -9,27 +11,35 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
 };
 
-const LAST_UPDATED = "August 8, 2026";
-
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="text-xl font-semibold text-foreground mb-3">{title}</h2>
-      <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">{children}</div>
+      <h2 className="font-display text-xl tracking-tight text-foreground mb-3">
+        {title}
+      </h2>
+      <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+        {children}
+      </div>
     </section>
   );
 }
 
 export default async function TermsOfServicePage() {
+  const t = await getTranslations("Legal");
   const baseUrl = getBaseUrl();
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       <main className="w-full max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         <Navbar />
-        <div className="max-w-3xl mx-auto py-10 md:py-16">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Terms of Service</h1>
-          <p className="text-sm text-muted-foreground mb-10">Last updated: {LAST_UPDATED}</p>
+        <div className="max-w-3xl mx-auto py-10 md:py-16 animate-fade-up">
+          <h1 className="font-display text-3xl tracking-tight text-foreground mb-2">
+            {t("termsTitle")}
+          </h1>
+          <div className="press-rule-cyan mb-4" />
+          <p className="text-sm text-muted-foreground mb-10">
+            {t("lastUpdated", { date: t("lastUpdatedDate") })}
+          </p>
 
           <Section title="1. Acceptance of Terms">
             <p>
@@ -61,7 +71,7 @@ export default async function TermsOfServicePage() {
 
           <Section title="4. Acceptable Use">
             <p>You agree not to:</p>
-            <ul className="list-disc pl-5 space-y-2">
+            <ul className="list-disc ps-5 space-y-2">
               <li>Use the Service for any unlawful purpose, or to send fraudulent invoices.</li>
               <li>Attempt to gain unauthorized access to another user&apos;s account or data.</li>
               <li>Interfere with, disrupt, or place undue load on the Service&apos;s infrastructure (including circumventing rate limits).</li>

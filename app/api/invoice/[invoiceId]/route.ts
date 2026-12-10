@@ -1,6 +1,20 @@
 import { NextRequest, NextResponse } from "next/server";
 import { loadInvoiceForSignedLink, renderInvoicePDF } from "@/lib/invoicePdf";
-import { verifyInvoiceToken } from "@/lib/urls";
+import { getBaseUrl, verifyInvoiceToken } from "@/lib/urls";
+
+function wantsHtmlDocument(request: NextRequest): boolean {
+  const dest = request.headers.get("sec-fetch-dest");
+  if (dest === "document") return true;
+  const accept = request.headers.get("accept") ?? "";
+  return accept.startsWith("text/html");
+}
+
+function shareErrorRedirect(reason: "expired" | "invalid" | "notFound") {
+  return NextResponse.redirect(
+    new URL(`/share/error?reason=${reason}`, getBaseUrl()),
+    303
+  );
+}
 
 export async function GET(
   request: NextRequest,
@@ -12,16 +26,19 @@ export async function GET(
 ) {
   try {
     const { invoiceId } = await params;
+    const html = wantsHtmlDocument(request);
 
     const token = request.nextUrl.searchParams.get("token");
     const verification = verifyInvoiceToken(invoiceId, token ?? "");
     if (!verification.valid) {
       if (verification.reason === "expired") {
+        if (html) return shareErrorRedirect("expired");
         return NextResponse.json(
           { error: "This invoice link has expired. Ask the sender for a new link." },
           { status: 410 }
         );
       }
+      if (html) return shareErrorRedirect("invalid");
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -30,6 +47,7 @@ export async function GET(
     const invoice = await loadInvoiceForSignedLink(invoiceId);
 
     if (!invoice) {
+      if (html) return shareErrorRedirect("notFound");
       return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
     }
 
