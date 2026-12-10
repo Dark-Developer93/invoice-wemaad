@@ -80,6 +80,30 @@ describe("DEFAULT_PLAN_CONFIG features", () => {
     expect(f.analytics).toBe(true);
     expect(f.customBranding).toBe(true);
   });
+
+  it("marketing extras only claim built features (no vaporware)", () => {
+    const banned = [
+      "Basic invoice templates",
+      "Advanced analytics",
+      "Basic API access",
+      "Advanced API access",
+      "Custom integrations",
+      "Multi-user access",
+      "SLA guarantee",
+      "Full custom branding",
+      "Priority email support",
+      "Priority support",
+    ];
+    const allExtras = ALL_PLANS.flatMap((p) => DEFAULT_PLAN_CONFIG[p].extraFeatures);
+    for (const phrase of banned) {
+      expect(allExtras).not.toContain(phrase);
+    }
+    expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Company logo on PDF");
+    expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Email support");
+    expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain(
+      "Team collaboration (coming soon)"
+    );
+  });
 });
 
 describe("PLAN_ORDER", () => {
