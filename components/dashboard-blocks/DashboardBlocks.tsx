@@ -1,49 +1,47 @@
-import { Activity, CreditCard, DollarSign, Users } from "lucide-react";
+import { Activity, AlertTriangle, CreditCard, DollarSign, Users } from "lucide-react";
 import { unstable_cache } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import prisma from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { cacheTags } from "@/lib/cache";
+import { getDisplayInvoiceStatus } from "@/lib/invoiceStatus";
 
 // Cached until invalidated by revalidateTag(cacheTags.invoices(userId)) in
 // every invoice-mutating action — no time-based staleness.
 function getDashboardMetrics(userId: string) {
   return unstable_cache(
     async () => {
-      const [data, openInvoices, paidinvoices] = await Promise.all([
-        prisma.invoice.findMany({
-          where: {
-            userId: userId,
-          },
-          select: {
-            total: true,
-          },
-        }),
-        prisma.invoice.findMany({
-          where: {
-            userId: userId,
-            status: "PENDING",
-          },
-          select: {
-            id: true,
-          },
-        }),
-        prisma.invoice.findMany({
-          where: {
-            userId: userId,
-            status: "PAID",
-          },
-          select: {
-            id: true,
-          },
-        }),
-      ]);
+      const data = await prisma.invoice.findMany({
+        where: { userId },
+        select: {
+          id: true,
+          total: true,
+          status: true,
+          date: true,
+          dueDate: true,
+        },
+      });
+
+      const normalized = data.map((inv) => ({
+        ...inv,
+        date: new Date(inv.date),
+      }));
+
+      const paid = normalized.filter((i) => i.status === "PAID");
+      const pending = normalized.filter(
+        (i) => getDisplayInvoiceStatus(i) === "PENDING"
+      );
+      const overdue = normalized.filter(
+        (i) => getDisplayInvoiceStatus(i) === "OVERDUE"
+      );
 
       return {
-        data,
-        openInvoices,
-        paidinvoices,
+        data: normalized,
+        paid,
+        pending,
+        overdue,
       };
     },
     ["dashboard-metrics", userId],
@@ -53,12 +51,13 @@ function getDashboardMetrics(userId: string) {
 
 export async function DashboardBlocks() {
   const session = await requireUser();
-  const { data, openInvoices, paidinvoices } = await getDashboardMetrics(
+  const { data, paid, pending, overdue } = await getDashboardMetrics(
     session.user?.id as string
   );
+  const t = await getTranslations("Status");
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:gap-8">
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5 md:gap-8">
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
           <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
@@ -92,7 +91,7 @@ export async function DashboardBlocks() {
           <CreditCard className="size-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <h2 className="text-2xl font-bold">+{paidinvoices.length}</h2>
+          <h2 className="text-2xl font-bold">+{paid.length}</h2>
           <p className="text-xs text-muted-foreground">
             Total Invoices which have been paid!
           </p>
@@ -106,9 +105,21 @@ export async function DashboardBlocks() {
           <Activity className="size-4 text-muted-foreground" />
         </CardHeader>
         <CardContent>
-          <h2 className="text-2xl font-bold">+{openInvoices.length}</h2>
+          <h2 className="text-2xl font-bold">+{pending.length}</h2>
           <p className="text-xs text-muted-foreground">
             Invoices which are currently pending!
+          </p>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <CardTitle className="text-sm font-medium">{t("overdue")}</CardTitle>
+          <AlertTriangle className="size-4 text-muted-foreground" />
+        </CardHeader>
+        <CardContent>
+          <h2 className="text-2xl font-bold">+{overdue.length}</h2>
+          <p className="text-xs text-muted-foreground">
+            Unpaid invoices past their due date
           </p>
         </CardContent>
       </Card>
@@ -118,8 +129,8 @@ export async function DashboardBlocks() {
 
 export function DashboardBlocksSkeleton() {
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 md:gap-8">
-      {Array.from({ length: 4 }).map((_, i) => (
+    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5 md:gap-8">
+      {Array.from({ length: 5 }).map((_, i) => (
         <Card key={i}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <div className="h-4 w-[120px] bg-muted animate-pulse rounded" />

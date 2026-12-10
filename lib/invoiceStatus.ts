@@ -1,17 +1,23 @@
-import { addDays } from "date-fns";
+import { getInvoiceDueDate } from "@/lib/reminders";
 
 export type DisplayInvoiceStatus = "PAID" | "PENDING" | "OVERDUE";
 
-export function getDisplayInvoiceStatus(invoice: {
-  status: "PAID" | "PENDING";
-  date: Date | string;
-  dueDate: number;
-}): DisplayInvoiceStatus {
+export function getDisplayInvoiceStatus(
+  invoice: {
+    status: "PAID" | "PENDING";
+    date: Date | string;
+    dueDate: number;
+  },
+  now: Date = new Date()
+): DisplayInvoiceStatus {
   if (invoice.status === "PAID") return "PAID";
-  const due = addDays(new Date(invoice.date), invoice.dueDate || 0);
-  if (due.getTime() < Date.now()) return "OVERDUE";
+  const due = getInvoiceDueDate(invoice);
+  if (due.getTime() < now.getTime()) return "OVERDUE";
   return "PENDING";
 }
+
+/** Re-export so callers share one due-date helper. */
+export { getInvoiceDueDate } from "@/lib/reminders";
 
 export function statusBadgeClass(status: DisplayInvoiceStatus): string {
   switch (status) {

@@ -3,7 +3,8 @@ import { sendEmail } from "@/lib/email/index";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { formatDate } from "@/lib/formatDate";
 import { logEmailSent } from "@/lib/usage";
-import { getInvoiceUrl } from "@/lib/urls";
+import { getInvoiceShareUrl } from "@/lib/urls";
+import { createActionToken } from "@/lib/actionTokens";
 import { Currency } from "@/types";
 import prisma from "@/lib/db";
 import { cacheTags } from "@/lib/cache";
@@ -39,6 +40,8 @@ export async function dispatchInvoiceEmail({
   invoiceId,
   language,
   notificationHref = "/dashboard/invoices",
+  claimPaidLink,
+  invoiceLinkOverride,
 }: {
   userId: string;
   clientName: string;
@@ -50,12 +53,22 @@ export async function dispatchInvoiceEmail({
   total: number;
   currency: string;
   invoiceId: string;
-  /** Invoice.language; falls back to the owner's User.locale, then "en". */
+  /** Invoice.language; falls back to the issuer's User.locale, then "en". */
   language?: string | null;
   notificationHref?: string;
+  claimPaidLink?: string;
+  invoiceLinkOverride?: string;
 }) {
   try {
     const locale = await resolveInvoiceEmailLocale(userId, language);
+    const shareUrl = invoiceLinkOverride ?? getInvoiceShareUrl(invoiceId);
+
+    let resolvedClaimLink = claimPaidLink;
+    if (templateName === "reminderInvoice" && !resolvedClaimLink) {
+      const claimToken = createActionToken(invoiceId, "payment_claim");
+      resolvedClaimLink = `${shareUrl}&claimToken=${encodeURIComponent(claimToken)}`;
+    }
+
     await sendEmail({
       to: contactEmail,
       templateName,
@@ -65,7 +78,8 @@ export async function dispatchInvoiceEmail({
         invoiceNumber: invoiceNumber.toString(),
         invoiceDueDate: formatDate.long(invoiceDueDate, locale),
         invoiceAmount: formatCurrency({ amount: total, currency: currency as Currency, locale }),
-        invoiceLink: getInvoiceUrl(invoiceId),
+        invoiceLink: shareUrl,
+        ...(resolvedClaimLink ? { claimPaidLink: resolvedClaimLink } : {}),
       },
     });
     await logEmailSent(userId, logType ?? templateName, invoiceId);

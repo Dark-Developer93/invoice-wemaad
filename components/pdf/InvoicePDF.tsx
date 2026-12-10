@@ -16,6 +16,10 @@ import { InvoiceWithRelations } from "@/lib/invoicePdf";
 import { calculateInvoiceTotal, parseInvoiceItems } from "@/lib/invoiceItems";
 import { pdfText } from "@/lib/pdfArabic";
 import type { Locale } from "@/i18n/config";
+import {
+  getDisplayInvoiceStatus,
+  getInvoiceDueDate,
+} from "@/lib/invoiceStatus";
 
 Font.register({
   family: "NotoNaskhArabic",
@@ -39,6 +43,7 @@ const LABELS = {
     invoice: "INVOICE",
     statusPaid: "PAID",
     statusPending: "PENDING",
+    statusOverdue: "OVERDUE",
     invoiceNumber: "Invoice no.",
     taxId: "Tax ID",
     invoiceDate: "Date",
@@ -62,6 +67,7 @@ const LABELS = {
     invoice: "فاتورة",
     statusPaid: "مدفوعة",
     statusPending: "قيد الانتظار",
+    statusOverdue: "متأخرة",
     invoiceNumber: "رقم الفاتورة",
     taxId: "الرقم الضريبي",
     invoiceDate: "التاريخ",
@@ -151,6 +157,10 @@ function createStyles(isAr: boolean) {
     statusPending: {
       borderColor: "#B8841A",
       color: "#B8841A",
+    },
+    statusOverdue: {
+      borderColor: "#B42318",
+      color: "#B42318",
     },
     metaRow: {
       flexDirection: row,
@@ -301,11 +311,23 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
     dateStyle: "long",
   }).format(new Date(invoice.date));
 
-  const due = new Date(invoice.date);
-  due.setDate(due.getDate() + (invoice.dueDate || 30));
+  const due = getInvoiceDueDate(invoice);
   const formattedDueDate = new Intl.DateTimeFormat(isAr ? "ar-EG" : "en-US", {
     dateStyle: "long",
   }).format(due);
+  const displayStatus = getDisplayInvoiceStatus(invoice);
+  const statusLabel =
+    displayStatus === "PAID"
+      ? L.statusPaid
+      : displayStatus === "OVERDUE"
+        ? L.statusOverdue
+        : L.statusPending;
+  const statusStyle =
+    displayStatus === "PAID"
+      ? styles.statusPaid
+      : displayStatus === "OVERDUE"
+        ? styles.statusOverdue
+        : styles.statusPending;
 
   const brandName =
     invoice.User?.companyName || (isAr ? "وي ماد" : "WeMaAd");
@@ -329,19 +351,8 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
           </View>
           <View>
             <Text style={styles.title}>{t(L.invoice)}</Text>
-            <View
-              style={[
-                styles.statusBadge,
-                invoice.status === "PAID"
-                  ? styles.statusPaid
-                  : styles.statusPending,
-              ]}
-            >
-              <Text>
-                {t(
-                  invoice.status === "PAID" ? L.statusPaid : L.statusPending
-                )}
-              </Text>
+            <View style={[styles.statusBadge, statusStyle]}>
+              <Text>{t(statusLabel)}</Text>
             </View>
           </View>
         </View>

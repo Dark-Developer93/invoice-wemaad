@@ -7,7 +7,13 @@ import UpdatedInvoiceEmail from "./templates/updatedInvoice";
 import ReminderInvoiceEmail from "./templates/reminderInvoice";
 import ContactFormEmail from "./templates/contactForm";
 import SystemAlertEmail from "./templates/systemAlert";
-import { InvoiceEmailProps, ContactFormEmailProps, SystemAlertEmailProps } from "@/types";
+import ClientPaymentClaimEmail from "./templates/clientPaymentClaim";
+import {
+  InvoiceEmailProps,
+  ContactFormEmailProps,
+  SystemAlertEmailProps,
+  ClientPaymentClaimEmailProps,
+} from "@/types";
 import { env } from "@/lib/env";
 import { defaultLocale, type Locale } from "@/i18n/config";
 import { getEmailMessages, type EmailMessageKey } from "./getEmailMessages";
@@ -48,8 +54,12 @@ const EMAIL_SUBJECT_KEYS = {
   reminderInvoice: "reminderSubject",
   contactForm: "contactSubject",
   systemAlert: "systemAlertSubject",
+  clientPaymentClaim: "clientClaimSubject",
 } as const satisfies Record<
-  keyof typeof INVOICE_TEMPLATES | "contactForm" | "systemAlert",
+  | keyof typeof INVOICE_TEMPLATES
+  | "contactForm"
+  | "systemAlert"
+  | "clientPaymentClaim",
   EmailMessageKey
 >;
 
@@ -74,29 +84,44 @@ type SystemAlertSendEmailProps = {
   locale?: Locale;
 };
 
+type ClientPaymentClaimSendEmailProps = {
+  to: string;
+  templateName: "clientPaymentClaim";
+  variables: ClientPaymentClaimEmailProps;
+  locale?: Locale;
+};
+
 export type SendEmailProps =
   | InvoiceSendEmailProps
   | ContactFormSendEmailProps
-  | SystemAlertSendEmailProps;
+  | SystemAlertSendEmailProps
+  | ClientPaymentClaimSendEmailProps;
 
 export async function sendEmail(props: SendEmailProps) {
   const { to, templateName } = props;
   const locale = props.locale ?? defaultLocale;
   z.string().email().parse(to);
 
-  const emailHtml =
-    props.templateName === "contactForm"
-      ? await render(ContactFormEmail({ ...props.variables, locale }))
-      : props.templateName === "systemAlert"
-      ? await render(SystemAlertEmail({ ...props.variables, locale }))
-      : await render(
-          INVOICE_TEMPLATES[props.templateName]({ ...props.variables, locale }),
-        );
+  let emailHtml: string;
+  if (props.templateName === "contactForm") {
+    emailHtml = await render(ContactFormEmail({ ...props.variables, locale }));
+  } else if (props.templateName === "systemAlert") {
+    emailHtml = await render(SystemAlertEmail({ ...props.variables, locale }));
+  } else if (props.templateName === "clientPaymentClaim") {
+    emailHtml = await render(
+      ClientPaymentClaimEmail({ ...props.variables, locale })
+    );
+  } else {
+    emailHtml = await render(
+      INVOICE_TEMPLATES[props.templateName]({ ...props.variables, locale })
+    );
+  }
 
+  const subjectKey = EMAIL_SUBJECT_KEYS[templateName];
   await getEmailTransporter().sendMail({
     from: { name: "InvoiceWeMaAd", address: env.EMAIL_FROM },
     to,
-    subject: getEmailMessages(locale)[EMAIL_SUBJECT_KEYS[templateName]],
+    subject: getEmailMessages(locale)[subjectKey],
     html: emailHtml,
   });
 }

@@ -1,6 +1,9 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { toast } from "sonner";
 import {
   Dialog,
   DialogContent,
@@ -12,9 +15,20 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/formatCurrency";
+import { formatDate } from "@/lib/formatDate";
 import { Currency } from "@/types";
 import { calculateInvoiceTotal, InvoiceItem } from "@/lib/invoiceItems";
 import { useControllableOpenState } from "@/lib/hooks/useControllableOpenState";
+import {
+  getDisplayInvoiceStatus,
+  getInvoiceDueDate,
+  statusBadgeClass,
+} from "@/lib/invoiceStatus";
+import { ClientSaysPaidBadge } from "@/components/payment-claim/ClientSaysPaidBadge";
+import { updateInvoiceAutoRemind } from "@/app/actions/reminders";
+import { toFormData } from "@/lib/toFormData";
+import { cn } from "@/lib/utils";
+import type { Locale } from "@/i18n/config";
 
 interface ViewInvoiceDialogProps {
   invoice: {
@@ -31,6 +45,10 @@ interface ViewInvoiceDialogProps {
     invoiceNumber: number;
     invoiceNote: string | null;
     items: InvoiceItem[];
+    autoRemindDisabled?: boolean;
+    lastReminderAt?: Date | string | null;
+    clientPaymentClaimedAt?: Date | string | null;
+    clientPaymentClaimNote?: string | null;
     client: {
       name: string;
       email: string | null;
@@ -67,9 +85,15 @@ export function ViewInvoiceDialog({
   onOpenChange,
 }: ViewInvoiceDialogProps) {
   const [open, setOpen] = useControllableOpenState(openProp, onOpenChange);
-  const dueDate = new Date(invoice.date);
-  dueDate.setDate(dueDate.getDate() + invoice.dueDate);
+  const dueDate = getInvoiceDueDate(invoice);
   const total = calculateInvoiceTotal(invoice.items);
+  const displayStatus = getDisplayInvoiceStatus(invoice);
+  const t = useTranslations("Reminders");
+  const ts = useTranslations("Status");
+  const locale = useLocale() as Locale;
+  const router = useRouter();
+  const [optOut, setOptOut] = useState(!!invoice.autoRemindDisabled);
+  const [pending, startTransition] = useTransition();
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -94,11 +118,66 @@ export function ViewInvoiceDialog({
                 #{invoice.invoiceNumber}
               </div>
             </div>
-            <Badge
-              variant={invoice.status === "PAID" ? "default" : "secondary"}
-            >
-              {invoice.status}
+            <Badge className={cn("rounded-none", statusBadgeClass(displayStatus))}>
+              {displayStatus === "PAID"
+                ? ts("paid")
+                : displayStatus === "OVERDUE"
+                  ? ts("overdue")
+                  : ts("pending")}
             </Badge>
+          </div>
+
+          {invoice.clientPaymentClaimedAt && invoice.status === "PENDING" ? (
+            <div className="mb-6">
+              <ClientSaysPaidBadge
+                invoiceId={invoice.id}
+                claimedAt={invoice.clientPaymentClaimedAt}
+                note={invoice.clientPaymentClaimNote}
+              />
+            </div>
+          ) : null}
+
+          <div className="mb-6 space-y-2 text-sm">
+            <p className="text-muted-foreground">
+              {invoice.lastReminderAt
+                ? `${t("lastSent")}: ${formatDate.long(invoice.lastReminderAt, locale)}`
+                : t("neverSent")}
+            </p>
+            {invoice.status === "PENDING" ? (
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={optOut}
+                  disabled={pending}
+                  onChange={(e) => {
+                    const next = e.target.checked;
+                    setOptOut(next);
+                    startTransition(async () => {
+                      const result = await updateInvoiceAutoRemind(
+                        null,
+                        toFormData({
+                          invoiceId: invoice.id,
+                          autoRemindDisabled: next,
+                        })
+                      );
+                      if (result.status === "error") {
+                        setOptOut(!next);
+                        toast.error(t("actionFailed"));
+                        return;
+                      }
+                      router.refresh();
+                    });
+                  }}
+                />
+                <span>
+                  {t("invoiceOptOut")}
+                  <span className="ms-1 text-muted-foreground">
+                    ({t("invoiceOptOutHint")})
+                  </span>
+                </span>
+              </label>
+            ) : null}
           </div>
 
           <div className="grid md:grid-cols-2 gap-8">

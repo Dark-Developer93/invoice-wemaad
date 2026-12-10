@@ -39,6 +39,10 @@ interface InvoiceEmailTemplateProps {
   invoiceDueDate: string;
   invoiceAmount: string;
   invoiceLink: string;
+  /** Secondary CTA — client reports they already paid. */
+  claimPaidLink?: string;
+  claimPaidButtonText?: string;
+  alreadyPaidHint?: string;
   locale?: Locale;
 }
 
@@ -56,6 +60,9 @@ export function InvoiceEmailTemplate({
   invoiceDueDate,
   invoiceAmount,
   invoiceLink,
+  claimPaidLink,
+  claimPaidButtonText,
+  alreadyPaidHint,
   locale = "en",
 }: InvoiceEmailTemplateProps) {
   const t = getEmailMessages(locale);
@@ -64,6 +71,13 @@ export function InvoiceEmailTemplate({
     background: notice.background,
     borderColor: notice.borderColor,
   });
+
+  const secondaryButton = {
+    ...button,
+    backgroundColor: "#ffffff",
+    color: "#0C0F16",
+    border: "1px solid #0C0F16",
+  };
 
   return (
     <Html lang={locale} dir={localeDirection(locale)}>
@@ -111,6 +125,19 @@ export function InvoiceEmailTemplate({
                 {buttonText}
               </Link>
             </div>
+
+            {claimPaidLink ? (
+              <>
+                {alreadyPaidHint ? (
+                  <Text style={text}>{alreadyPaidHint}</Text>
+                ) : null}
+                <div style={buttonContainer}>
+                  <Link href={claimPaidLink} style={secondaryButton}>
+                    {claimPaidButtonText ?? t.alreadyPaidButton}
+                  </Link>
+                </div>
+              </>
+            ) : null}
 
             <EmailFooter locale={locale} />
           </div>

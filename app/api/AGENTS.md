@@ -8,4 +8,6 @@
   - `GET /api/invoice/[invoiceId]` — public PDF; verify expiring token/HMAC, then `loadInvoiceForSignedLink` + `renderInvoicePDF` from `@/lib/invoicePdf` (not the owner server action).
   - `GET /api/dashboard/chart-data` · `GET /api/reports/export` — session via `auth()`.
   - `GET /api/cron/recurring-invoices` — `Authorization: Bearer ${CRON_SECRET}` only; calls `@/lib/processRecurringInvoices`.
+  - `GET /api/cron/auto-reminders` — `Authorization: Bearer ${CRON_SECRET}` only; calls `@/lib/processAutoReminders`.
+  - `POST /api/invoice/[invoiceId]/claim-paid` — public, HMAC claim/share token + rate limit; notifies the invoice issuer only.
   - `app/api/auth/[...nextauth]/` — NextAuth handlers; do not add business logic here.
