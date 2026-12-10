@@ -37,7 +37,9 @@ test("create, edit, mark as paid, and delete an invoice", { tag: "@smoke" }, asy
   await page.goto("/dashboard/invoices");
 
   // ── Create ──────────────────────────────────────────────────────────────
-  await page.getByRole("button", { name: "Create Invoice" }).first().click();
+  // Header CTA label is "New invoice" (Cairo Press copy); form submit stays
+  // "Create Invoice".
+  await page.getByRole("button", { name: /new invoice/i }).first().click();
   const createDialog = page.getByRole("dialog");
   await expect(createDialog).toBeVisible();
 
@@ -53,7 +55,7 @@ test("create, edit, mark as paid, and delete an invoice", { tag: "@smoke" }, asy
   // Skip the (non-functional, dummy-SMTP) email send in this environment.
   await createDialog.locator("#send-email").click();
 
-  await createDialog.getByRole("button", { name: "Create Invoice" }).click();
+  await createDialog.getByRole("button", { name: /create invoice/i }).click();
   await expect(createDialog).toBeHidden();
   await expect(page.getByRole("table").getByText(clientName).first()).toBeVisible();
 

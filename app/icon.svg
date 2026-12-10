@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-label="WeMaAd Invoice">
+  <!--
+    Cairo Press app mark — invoice sheet on paper, tuned for 16×16.
+    Integer geometry on a 16-unit grid (no fonts, no gradients).
+    Inline fills for rasterizers; CSS only overrides dark scheme.
+  -->
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #151921; }
+      .sheet { fill: #F2EDE3; }
+      .face { fill: #1C212B; }
+      .line { fill: #F2EDE3; }
+    }
+  </style>
+  <rect class="bg" width="16" height="16" fill="#F2EDE3" />
+  <rect class="sheet" x="3" y="1" width="10" height="14" fill="#0C0F16" />
+  <rect class="face" x="4" y="2" width="8" height="12" fill="#FBF8F2" />
+  <rect class="rule" x="4" y="2" width="8" height="2" fill="#1BD8EB" />
+  <rect class="line" x="5" y="6" width="6" height="1" fill="#0C0F16" />
+  <rect class="line" x="5" y="8" width="6" height="1" fill="#0C0F16" />
+  <rect class="line" x="5" y="10" width="3" height="1" fill="#0C0F16" />
+  <rect class="rule" x="9" y="11" width="2" height="2" fill="#1BD8EB" />
+</svg>
