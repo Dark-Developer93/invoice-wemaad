@@ -4,6 +4,7 @@ import NextAuth from "next-auth";
 import Nodemailer from "next-auth/providers/nodemailer";
 
 import prisma from "@/lib/db";
+import { toMagicLinkLandingUrl } from "@/lib/magicLink";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { getEmailMessages, resolveEmailLocale } from "./email/getEmailMessages";
 
@@ -81,8 +82,12 @@ const {
         const locale = resolveEmailLocale(existingUser?.locale);
         const t = getEmailMessages(locale);
 
-        const html = await render(WelcomeEmail({ url, locale }));
-        const text = `${t.magicLinkSubject}\n${url}\n\n`;
+        // Land on /auth/verify first so email scanners' GET prefetch does not
+        // consume the single-use Auth.js verification token.
+        const landingUrl = toMagicLinkLandingUrl(url);
+
+        const html = await render(WelcomeEmail({ url: landingUrl, locale }));
+        const text = `${t.magicLinkSubject}\n${landingUrl}\n\n`;
 
         try {
           await transport.sendMail({
