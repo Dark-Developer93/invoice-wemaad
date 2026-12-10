@@ -2,6 +2,11 @@ import { defineConfig } from "vitest/config";
 import { resolve } from "path";
 
 export default defineConfig({
+  // Vitest 4 / Vite 8 uses oxc for transform; esbuild.jsx is ignored.
+  // Runtime must be automatic so TSX deps like InvoicePDF parse under Vitest.
+  oxc: {
+    jsx: { runtime: "automatic" },
+  },
   test: {
     environment: "node",
     globals: true,

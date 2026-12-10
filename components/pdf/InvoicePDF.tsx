@@ -1,4 +1,5 @@
 import path from "path";
+import React from "react";
 import {
   Document,
   Page,
@@ -13,7 +14,7 @@ import { formatCurrency } from "@/lib/formatCurrency";
 import { Currency } from "@/types";
 import { InvoiceWithRelations } from "@/lib/invoicePdf";
 import { calculateInvoiceTotal, parseInvoiceItems } from "@/lib/invoiceItems";
-import { maybeShape } from "@/lib/pdfArabic";
+import { pdfText } from "@/lib/pdfArabic";
 import type { Locale } from "@/i18n/config";
 
 Font.register({
@@ -29,6 +30,9 @@ Font.register({
     },
   ],
 });
+
+// Default hyphenation inserts soft breaks that split Arabic letter runs.
+Font.registerHyphenationCallback((word: string) => [word]);
 
 const LABELS = {
   en: {
@@ -63,7 +67,7 @@ const LABELS = {
     invoiceDate: "التاريخ",
     dueDate: "الاستحقاق",
     from: "من",
-    to: "فاتورة إلى",
+    to: "إلى",
     description: "الوصف",
     qty: "الكمية",
     rate: "السعر",
@@ -79,192 +83,219 @@ const LABELS = {
   },
 } as const;
 
-const styles = StyleSheet.create({
-  page: {
-    padding: 36,
-    fontFamily: "Helvetica",
-    fontSize: 10,
-    color: "#0C0F16",
-    backgroundColor: "#FBF8F2",
-  },
-  pageAr: {
-    fontFamily: "NotoNaskhArabic",
-  },
-  topRule: {
-    height: 2,
-    backgroundColor: "#1BD8EB",
-    marginBottom: 20,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 22,
-    alignItems: "flex-start",
-  },
-  brandBox: {
-    borderWidth: 1,
-    borderColor: "#0C0F16",
-    paddingVertical: 6,
-    paddingHorizontal: 8,
-  },
-  brandText: {
-    fontSize: 11,
-    letterSpacing: 2,
-    textTransform: "uppercase",
-  },
-  brandSub: {
-    fontSize: 8,
-    letterSpacing: 1.5,
-    marginTop: 2,
-    opacity: 0.7,
-    textTransform: "uppercase",
-  },
-  title: {
-    fontSize: 22,
-    letterSpacing: 1,
-  },
-  statusBadge: {
-    marginTop: 8,
-    paddingVertical: 3,
-    paddingHorizontal: 10,
-    borderWidth: 1.5,
-    alignSelf: "flex-start",
-    fontSize: 9,
-    letterSpacing: 1.5,
-  },
-  statusPaid: {
-    borderColor: "#2F6B4F",
-    color: "#2F6B4F",
-  },
-  statusPending: {
-    borderColor: "#B8841A",
-    color: "#B8841A",
-  },
-  metaRow: {
-    flexDirection: "row",
-    marginBottom: 4,
-  },
-  metaLabel: {
-    width: 90,
-    color: "#5C5A55",
-    fontSize: 9,
-  },
-  metaValue: {
-    fontSize: 10,
-  },
-  sections: {
-    flexDirection: "row",
-    gap: 16,
-    marginTop: 18,
-    marginBottom: 18,
-  },
-  section: {
-    flex: 1,
-    borderWidth: 0.5,
-    borderColor: "#C9C2B4",
-    padding: 12,
-    backgroundColor: "#FFFFFF",
-  },
-  sectionTitle: {
-    fontSize: 9,
-    letterSpacing: 1.2,
-    textTransform: "uppercase",
-    marginBottom: 8,
-    color: "#5C5A55",
-  },
-  sectionLine: {
-    fontSize: 10,
-    marginBottom: 3,
-  },
-  tableHeader: {
-    flexDirection: "row",
-    borderBottomWidth: 1,
-    borderColor: "#0C0F16",
-    paddingBottom: 6,
-    marginBottom: 4,
-  },
-  tableRow: {
-    flexDirection: "row",
-    borderBottomWidth: 0.5,
-    borderColor: "#D6CFC2",
-    paddingVertical: 7,
-  },
-  colDesc: { flex: 1.4 },
-  colQty: { width: 40, textAlign: "right" },
-  colRate: { width: 70, textAlign: "right" },
-  colAmount: { width: 70, textAlign: "right" },
-  th: {
-    fontSize: 8,
-    letterSpacing: 1,
-    textTransform: "uppercase",
-    color: "#5C5A55",
-  },
-  totalRow: {
-    flexDirection: "row",
-    justifyContent: "flex-end",
-    marginTop: 10,
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderColor: "#0C0F16",
-  },
-  totalLabel: {
-    fontSize: 10,
-    marginRight: 16,
-    letterSpacing: 1,
-    textTransform: "uppercase",
-  },
-  totalAmount: {
-    fontSize: 11,
-    fontWeight: 700,
-    width: 90,
-    textAlign: "right",
-  },
-  paymentRow: {
-    flexDirection: "row",
-    marginBottom: 4,
-  },
-  paymentLabel: {
-    width: 90,
-    color: "#5C5A55",
-    fontSize: 9,
-  },
-  paymentValue: {
-    flex: 1,
-    fontSize: 10,
-  },
-  stamp: {
-    width: 110,
-    height: 110,
-    objectFit: "contain",
-  },
-  footer: {
-    position: "absolute",
-    bottom: 28,
-    left: 36,
-    right: 36,
-    borderTopWidth: 0.5,
-    borderColor: "#C9C2B4",
-    paddingTop: 8,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  footerText: {
-    fontSize: 8,
-    color: "#8A857A",
-  },
-  logo: {
-    maxWidth: 160,
-    maxHeight: 48,
-    objectFit: "contain",
-  },
-});
+function createStyles(isAr: boolean) {
+  const row = isAr ? ("row-reverse" as const) : ("row" as const);
+  const alignStart = isAr ? ("flex-end" as const) : ("flex-start" as const);
+  const alignEnd = isAr ? ("flex-start" as const) : ("flex-end" as const);
+  const textAlign = isAr ? ("right" as const) : ("left" as const);
+  const textAlignEnd = isAr ? ("left" as const) : ("right" as const);
+
+  return StyleSheet.create({
+    page: {
+      padding: 36,
+      fontFamily: isAr ? "NotoNaskhArabic" : "Helvetica",
+      fontSize: 10,
+      color: "#0C0F16",
+      backgroundColor: "#FBF8F2",
+    },
+    topRule: {
+      height: 2,
+      backgroundColor: "#1BD8EB",
+      marginBottom: 20,
+    },
+    header: {
+      flexDirection: row,
+      justifyContent: "space-between",
+      marginBottom: 22,
+      alignItems: "flex-start",
+    },
+    brandBox: {
+      borderWidth: 1,
+      borderColor: "#0C0F16",
+      paddingVertical: 6,
+      paddingHorizontal: 8,
+    },
+    brandText: {
+      fontSize: 11,
+      // Never letter-space Arabic — it disconnects joining forms.
+      letterSpacing: isAr ? 0 : 2,
+      textTransform: isAr ? "none" : "uppercase",
+      textAlign,
+    },
+    brandSub: {
+      fontSize: 8,
+      letterSpacing: isAr ? 0 : 1.5,
+      marginTop: 2,
+      opacity: 0.7,
+      textTransform: isAr ? "none" : "uppercase",
+      textAlign,
+    },
+    title: {
+      fontSize: 22,
+      letterSpacing: isAr ? 0 : 1,
+      textAlign: textAlignEnd,
+    },
+    statusBadge: {
+      marginTop: 8,
+      paddingVertical: 3,
+      paddingHorizontal: 10,
+      borderWidth: 1.5,
+      alignSelf: alignEnd,
+      fontSize: 9,
+      letterSpacing: isAr ? 0 : 1.5,
+    },
+    statusPaid: {
+      borderColor: "#2F6B4F",
+      color: "#2F6B4F",
+    },
+    statusPending: {
+      borderColor: "#B8841A",
+      color: "#B8841A",
+    },
+    metaRow: {
+      flexDirection: row,
+      marginBottom: 4,
+    },
+    metaLabel: {
+      width: 90,
+      color: "#5C5A55",
+      fontSize: 9,
+      textAlign,
+    },
+    metaValue: {
+      fontSize: 10,
+      textAlign,
+    },
+    sections: {
+      flexDirection: row,
+      gap: 16,
+      marginTop: 18,
+      marginBottom: 18,
+    },
+    section: {
+      flex: 1,
+      borderWidth: 0.5,
+      borderColor: "#C9C2B4",
+      padding: 12,
+      backgroundColor: "#FFFFFF",
+    },
+    sectionTitle: {
+      fontSize: 9,
+      letterSpacing: isAr ? 0 : 1.2,
+      textTransform: isAr ? "none" : "uppercase",
+      marginBottom: 8,
+      color: "#5C5A55",
+      textAlign,
+    },
+    sectionLine: {
+      fontSize: 10,
+      marginBottom: 3,
+      textAlign,
+    },
+    tableHeader: {
+      flexDirection: row,
+      borderBottomWidth: 1,
+      borderColor: "#0C0F16",
+      paddingBottom: 6,
+      marginBottom: 4,
+    },
+    tableRow: {
+      flexDirection: row,
+      borderBottomWidth: 0.5,
+      borderColor: "#D6CFC2",
+      paddingVertical: 7,
+    },
+    colDesc: { flex: 1.4, textAlign },
+    colQty: { width: 48, textAlign: textAlignEnd },
+    colRate: { width: 78, textAlign: textAlignEnd },
+    colAmount: { width: 78, textAlign: textAlignEnd },
+    th: {
+      fontSize: 8,
+      letterSpacing: isAr ? 0 : 1,
+      textTransform: isAr ? "none" : "uppercase",
+      color: "#5C5A55",
+    },
+    totalRow: {
+      flexDirection: row,
+      justifyContent: alignEnd,
+      marginTop: 10,
+      paddingTop: 8,
+      borderTopWidth: 1,
+      borderColor: "#0C0F16",
+    },
+    totalLabel: {
+      fontSize: 10,
+      marginHorizontal: 12,
+      letterSpacing: isAr ? 0 : 1,
+      textTransform: isAr ? "none" : "uppercase",
+    },
+    totalAmount: {
+      fontSize: 11,
+      fontWeight: 700,
+      width: 100,
+      textAlign: textAlignEnd,
+    },
+    paymentBlock: {
+      flexDirection: row,
+      marginTop: 22,
+      justifyContent: "space-between",
+      alignItems: "flex-start",
+    },
+    paymentSection: {
+      flex: 1,
+      marginHorizontal: 8,
+    },
+    paymentRow: {
+      flexDirection: row,
+      marginBottom: 4,
+    },
+    paymentLabel: {
+      width: 90,
+      color: "#5C5A55",
+      fontSize: 9,
+      textAlign,
+    },
+    paymentValue: {
+      flex: 1,
+      fontSize: 10,
+      textAlign,
+    },
+    stamp: {
+      width: 110,
+      height: 110,
+      objectFit: "contain",
+    },
+    footer: {
+      position: "absolute",
+      bottom: 28,
+      left: 36,
+      right: 36,
+      borderTopWidth: 0.5,
+      borderColor: "#C9C2B4",
+      paddingTop: 8,
+      flexDirection: row,
+      justifyContent: "space-between",
+    },
+    footerText: {
+      fontSize: 8,
+      color: "#8A857A",
+      textAlign,
+    },
+    logo: {
+      maxWidth: 160,
+      maxHeight: 48,
+      objectFit: "contain",
+      alignSelf: alignStart,
+    },
+  });
+}
 
 export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
   const language = (invoice.language === "ar" ? "ar" : "en") as Locale;
   const isAr = language === "ar";
   const L = LABELS[language];
-  const s = (text: string | null | undefined) =>
-    maybeShape(text ?? "", language);
+  const styles = createStyles(isAr);
+  const t = (value: string | null | undefined) => pdfText(value, language);
 
   const invoiceDate = new Intl.DateTimeFormat(isAr ? "ar-EG" : "en-US", {
     dateStyle: "long",
@@ -281,10 +312,7 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
 
   return (
     <Document>
-      <Page
-        size="A4"
-        style={[styles.page, isAr ? styles.pageAr : {}]}
-      >
+      <Page size="A4" style={styles.page}>
         <View style={styles.topRule} />
 
         <View style={styles.header}>
@@ -294,13 +322,13 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
               <Image style={styles.logo} src={invoice.User.companyLogoUrl} />
             ) : (
               <View style={styles.brandBox}>
-                <Text style={styles.brandText}>{s(brandName)}</Text>
-                <Text style={styles.brandSub}>{s(L.invoice)}</Text>
+                <Text style={styles.brandText}>{t(brandName)}</Text>
+                <Text style={styles.brandSub}>{t(L.invoice)}</Text>
               </View>
             )}
           </View>
-          <View style={{ alignItems: isAr ? "flex-start" : "flex-end" }}>
-            <Text style={styles.title}>{s(L.invoice)}</Text>
+          <View>
+            <Text style={styles.title}>{t(L.invoice)}</Text>
             <View
               style={[
                 styles.statusBadge,
@@ -310,7 +338,7 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
               ]}
             >
               <Text>
-                {s(
+                {t(
                   invoice.status === "PAID" ? L.statusPaid : L.statusPending
                 )}
               </Text>
@@ -320,52 +348,58 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
 
         <View>
           <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>{s(L.invoiceNumber)}</Text>
+            <Text style={styles.metaLabel}>{t(L.invoiceNumber)}</Text>
             <Text style={styles.metaValue}>#{invoice.invoiceNumber}</Text>
           </View>
           {invoice.User?.companyTaxId ? (
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>{s(L.taxId)}</Text>
-              <Text style={styles.metaValue}>{s(invoice.User.companyTaxId)}</Text>
+              <Text style={styles.metaLabel}>{t(L.taxId)}</Text>
+              <Text style={styles.metaValue}>
+                {t(invoice.User.companyTaxId)}
+              </Text>
             </View>
           ) : null}
           <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>{s(L.invoiceDate)}</Text>
-            <Text style={styles.metaValue}>{s(invoiceDate)}</Text>
+            <Text style={styles.metaLabel}>{t(L.invoiceDate)}</Text>
+            <Text style={styles.metaValue}>{t(invoiceDate)}</Text>
           </View>
           <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>{s(L.dueDate)}</Text>
-            <Text style={styles.metaValue}>{s(formattedDueDate)}</Text>
+            <Text style={styles.metaLabel}>{t(L.dueDate)}</Text>
+            <Text style={styles.metaValue}>{t(formattedDueDate)}</Text>
           </View>
         </View>
 
         <View style={styles.sections}>
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{s(L.from)}</Text>
-            <Text style={styles.sectionLine}>{s(invoice.User?.companyName)}</Text>
+            <Text style={styles.sectionTitle}>{t(L.from)}</Text>
+            <Text style={styles.sectionLine}>
+              {t(invoice.User?.companyName)}
+            </Text>
             <Text style={styles.sectionLine}>{invoice.User?.companyEmail}</Text>
-            <Text style={styles.sectionLine}>{s(invoice.User?.companyAddress)}</Text>
+            <Text style={styles.sectionLine}>
+              {t(invoice.User?.companyAddress)}
+            </Text>
           </View>
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>{s(L.to)}</Text>
-            <Text style={styles.sectionLine}>{s(invoice.client?.name)}</Text>
+            <Text style={styles.sectionTitle}>{t(L.to)}</Text>
+            <Text style={styles.sectionLine}>{t(invoice.client?.name)}</Text>
             <Text style={styles.sectionLine}>
               {invoice.client?.contactPersons?.[0]?.email}
             </Text>
             {invoice.client?.addresses?.[0] ? (
               <Text style={styles.sectionLine}>
-                {s(
+                {t(
                   [
                     invoice.client.addresses[0].street,
-                    `${invoice.client.addresses[0].city || ""}, ${
-                      invoice.client.addresses[0].state || ""
-                    }`,
-                    `${invoice.client.addresses[0].country || ""} ${
-                      invoice.client.addresses[0].zipCode || ""
-                    }`,
+                    [invoice.client.addresses[0].city, invoice.client.addresses[0].state]
+                      .filter(Boolean)
+                      .join(isAr ? "، " : ", "),
+                    [invoice.client.addresses[0].country, invoice.client.addresses[0].zipCode]
+                      .filter(Boolean)
+                      .join(" "),
                   ]
                     .filter(Boolean)
-                    .join(", ")
+                    .join(isAr ? "، " : ", ")
                 )}
               </Text>
             ) : null}
@@ -374,15 +408,15 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
 
         <View>
           <View style={styles.tableHeader}>
-            <Text style={[styles.th, styles.colDesc]}>{s(L.description)}</Text>
-            <Text style={[styles.th, styles.colQty]}>{s(L.qty)}</Text>
-            <Text style={[styles.th, styles.colRate]}>{s(L.rate)}</Text>
-            <Text style={[styles.th, styles.colAmount]}>{s(L.amount)}</Text>
+            <Text style={[styles.th, styles.colDesc]}>{t(L.description)}</Text>
+            <Text style={[styles.th, styles.colQty]}>{t(L.qty)}</Text>
+            <Text style={[styles.th, styles.colRate]}>{t(L.rate)}</Text>
+            <Text style={[styles.th, styles.colAmount]}>{t(L.amount)}</Text>
           </View>
           {parseInvoiceItems(invoice.items).map((item, index) => (
             <View key={index} style={styles.tableRow}>
               <Text style={[styles.sectionLine, styles.colDesc]}>
-                {s(item.description)}
+                {t(item.description)}
               </Text>
               <Text style={[styles.sectionLine, styles.colQty]}>
                 {item.quantity}
@@ -404,7 +438,7 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
             </View>
           ))}
           <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>{s(L.total)}</Text>
+            <Text style={styles.totalLabel}>{t(L.total)}</Text>
             <Text style={styles.totalAmount}>
               {formatCurrency({
                 amount: calculateInvoiceTotal(parseInvoiceItems(invoice.items)),
@@ -415,34 +449,29 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
           </View>
         </View>
 
-        <View
-          style={{
-            flexDirection: "row",
-            marginTop: 22,
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-          }}
-        >
+        <View style={styles.paymentBlock}>
           {invoice.User ? (
-            <View style={[styles.section, { flex: 1, marginRight: 16 }]}>
-              <Text style={styles.sectionTitle}>{s(L.payment)}</Text>
+            <View style={[styles.section, styles.paymentSection]}>
+              <Text style={styles.sectionTitle}>{t(L.payment)}</Text>
               {invoice.User.bankName ? (
                 <View style={styles.paymentRow}>
-                  <Text style={styles.paymentLabel}>{s(L.bankName)}</Text>
-                  <Text style={styles.paymentValue}>{s(invoice.User.bankName)}</Text>
+                  <Text style={styles.paymentLabel}>{t(L.bankName)}</Text>
+                  <Text style={styles.paymentValue}>
+                    {t(invoice.User.bankName)}
+                  </Text>
                 </View>
               ) : null}
               {invoice.User.bankAccountName ? (
                 <View style={styles.paymentRow}>
-                  <Text style={styles.paymentLabel}>{s(L.accountName)}</Text>
+                  <Text style={styles.paymentLabel}>{t(L.accountName)}</Text>
                   <Text style={styles.paymentValue}>
-                    {s(invoice.User.bankAccountName)}
+                    {t(invoice.User.bankAccountName)}
                   </Text>
                 </View>
               ) : null}
               {invoice.User.bankAccountNumber ? (
                 <View style={styles.paymentRow}>
-                  <Text style={styles.paymentLabel}>{s(L.accountNo)}</Text>
+                  <Text style={styles.paymentLabel}>{t(L.accountNo)}</Text>
                   <Text style={styles.paymentValue}>
                     {invoice.User.bankAccountNumber}
                   </Text>
@@ -450,7 +479,7 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
               ) : null}
               {invoice.User.bankSwiftCode ? (
                 <View style={styles.paymentRow}>
-                  <Text style={styles.paymentLabel}>{s(L.swift)}</Text>
+                  <Text style={styles.paymentLabel}>{t(L.swift)}</Text>
                   <Text style={styles.paymentValue}>
                     {invoice.User.bankSwiftCode}
                   </Text>
@@ -458,8 +487,10 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
               ) : null}
               {invoice.User.bankIBAN ? (
                 <View style={styles.paymentRow}>
-                  <Text style={styles.paymentLabel}>{s(L.iban)}</Text>
-                  <Text style={styles.paymentValue}>{invoice.User.bankIBAN}</Text>
+                  <Text style={styles.paymentLabel}>{t(L.iban)}</Text>
+                  <Text style={styles.paymentValue}>
+                    {invoice.User.bankIBAN}
+                  </Text>
                 </View>
               ) : null}
             </View>
@@ -472,7 +503,7 @@ export function InvoicePDF({ invoice }: { invoice: InvoiceWithRelations }) {
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>
-            {s(L.footer)} · {new Date().getFullYear()}
+            {t(L.footer)} · {new Date().getFullYear()}
           </Text>
           <Text style={styles.footerText}>wemaad.net</Text>
         </View>
