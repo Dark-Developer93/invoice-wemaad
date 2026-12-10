@@ -4,6 +4,8 @@ import { unstable_cache } from "next/cache";
 import { auth } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { cacheTags } from "@/lib/cache";
+import { getPlanConfig } from "@/lib/planConfig";
+import { getUserUsage } from "@/lib/usage";
 
 const CHART_RANGE_DEFAULT = 30;
 const CHART_RANGE_MIN = 1;
@@ -13,6 +15,15 @@ export async function GET(request: Request) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const usage = await getUserUsage(session.user.id);
+  const planConfig = await getPlanConfig(usage.plan);
+  if (!planConfig.analytics) {
+    return NextResponse.json(
+      { error: "Analytics require the Starter plan or above" },
+      { status: 403 }
+    );
   }
 
   const { searchParams } = new URL(request.url);

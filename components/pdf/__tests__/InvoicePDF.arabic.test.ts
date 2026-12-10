@@ -37,6 +37,7 @@ const arabicInvoice = {
   updatedAt: new Date(),
   userId: "u1",
   User: {
+    plan: "PRO",
     companyName: "استوديو وي ماد",
     companyEmail: "billing@wemaad.net",
     companyAddress: "القاهرة، مصر",
