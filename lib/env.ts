@@ -10,6 +10,10 @@ const envSchema = z.object({
   EMAIL_SERVER_PASSWORD: z.string().min(1),
   EMAIL_FROM: z.string().email(),
   CRON_SECRET: z.string().min(8),
+  // Optional — when both are set, lib/rateLimit uses Upstash Redis so limits
+  // are shared across serverless instances. When unset, falls back to memory.
+  UPSTASH_REDIS_REST_URL: z.string().url().optional(),
+  UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 

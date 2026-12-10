@@ -133,14 +133,14 @@ wrap the query in `unstable_cache(fn, [cacheKeyParts], { tags: [...] })`,
 and grep every action that writes to that model to make sure each one
 calls `revalidateTag` with the same tag.
 
-### 5. Rate limiting is best-effort, not a hard guarantee
+### 5. Rate limiting prefers Upstash, falls back to memory
 
-`lib/rateLimit.ts` is in-memory per server instance — it resets on cold
-start and doesn't share state across concurrent serverless instances. It's
-a first line of defense against casual abuse (magic-link mail-bombing,
-contact-form spam), not airtight enforcement. If stronger guarantees are
-ever needed, replace the backing store with something shared (e.g. Redis /
-Upstash) rather than adding TTL logic on top of the in-memory map.
+`lib/rateLimit.ts` uses Upstash Redis when `UPSTASH_REDIS_REST_URL` and
+`UPSTASH_REDIS_REST_TOKEN` are both set (shared across serverless
+instances). Without them it falls back to an in-memory map per instance —
+fine for local/dev, not airtight on multi-instance production. It's a
+first line of defense against casual abuse (magic-link mail-bombing,
+contact-form spam), not a hard guarantee when on the memory fallback.
 
 ### 6. Middleware is defense-in-depth, not the auth boundary
 
@@ -256,9 +256,10 @@ pattern 3).
 These are conscious tradeoffs or deferred work, not oversights — listed
 here so they're not rediscovered from scratch:
 
-- **Rate limiting doesn't survive multi-instance/serverless scale-out**
-  (see pattern 5). Fine for current traffic; revisit with a shared store
-  if abuse becomes a real problem.
+- **Rate limiting uses Upstash Redis when `UPSTASH_REDIS_REST_URL` +
+  `UPSTASH_REDIS_REST_TOKEN` are set**; otherwise it falls back to
+  in-memory (per instance). Without Redis, limits still don't share
+  across serverless instances (see pattern 5).
 - **Data retention is fixed at 90 days** (`lib/retention.ts`, run daily by
   `/api/cron/data-retention`) for `EmailLog`, read `Notification`, and
   `CronRun` rows. That's deliberately generous while the user base is
