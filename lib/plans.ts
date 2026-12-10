@@ -9,13 +9,19 @@ export const PLAN_NAMES: Record<PlanType, string> = {
   BUSINESS: "Business",
 };
 
-/** Approximate EGP display prices for marketing (manual billing; USD is source of truth). */
-export const PLAN_PRICE_EGP: Record<PlanType, number | null> = {
-  FREE: 0,
-  STARTER: 449,
-  PRO: 949,
-  BUSINESS: null,
-};
+/**
+ * Approximate EGP/USD rate for marketing hints only.
+ * USD amounts always come from PlanConfig (or DEFAULT_PLAN_CONFIG fallback);
+ * EGP is derived so admin price edits stay consistent on the pricing page.
+ */
+export const EGP_PER_USD = 50;
+
+/** Derive approximate EGP from a PlanConfig USD price (null = custom / contact sales). */
+export function planPriceEgp(usd: number | null): number | null {
+  if (usd === null) return null;
+  if (usd === 0) return 0;
+  return Math.round(usd * EGP_PER_USD);
+}
 
 export interface PlanConfigData {
   price: number | null;
@@ -115,4 +121,12 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
     ],
     popular: false,
   },
+};
+
+/** Fallback EGP hints derived from DEFAULT_PLAN_CONFIG USD — prefer planPriceEgp(dbPrice). */
+export const PLAN_PRICE_EGP: Record<PlanType, number | null> = {
+  FREE: planPriceEgp(DEFAULT_PLAN_CONFIG.FREE.price),
+  STARTER: planPriceEgp(DEFAULT_PLAN_CONFIG.STARTER.price),
+  PRO: planPriceEgp(DEFAULT_PLAN_CONFIG.PRO.price),
+  BUSINESS: planPriceEgp(DEFAULT_PLAN_CONFIG.BUSINESS.price),
 };

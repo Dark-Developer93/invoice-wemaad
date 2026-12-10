@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAN_CONFIG, PLAN_ORDER, PLAN_PRICE_EGP, type PlanType } from "../plans";
+import {
+  DEFAULT_PLAN_CONFIG,
+  PLAN_ORDER,
+  PLAN_PRICE_EGP,
+  planPriceEgp,
+  type PlanType,
+} from "../plans";
 
 const ALL_PLANS: PlanType[] = ["FREE", "STARTER", "PRO", "BUSINESS"];
 
@@ -108,8 +114,11 @@ describe("DEFAULT_PLAN_CONFIG price", () => {
     expect(DEFAULT_PLAN_CONFIG.PRO.price!).toBeGreaterThan(DEFAULT_PLAN_CONFIG.STARTER.price!);
   });
 
-  it("exposes EGP marketing prices for Starter and Pro", () => {
-    expect(PLAN_PRICE_EGP.STARTER).toBe(449);
-    expect(PLAN_PRICE_EGP.PRO).toBe(949);
+  it("derives EGP marketing hints from DEFAULT_PLAN_CONFIG USD prices", () => {
+    expect(PLAN_PRICE_EGP.STARTER).toBe(planPriceEgp(DEFAULT_PLAN_CONFIG.STARTER.price));
+    expect(PLAN_PRICE_EGP.PRO).toBe(planPriceEgp(DEFAULT_PLAN_CONFIG.PRO.price));
+    expect(planPriceEgp(25)).toBe(1250);
+    expect(planPriceEgp(null)).toBeNull();
   });
 });
+

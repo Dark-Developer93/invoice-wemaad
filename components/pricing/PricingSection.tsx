@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { PLAN_PRICE_EGP, type PlanType } from "@/lib/plans";
+import { planPriceEgp } from "@/lib/plans";
 
 export interface MarketingPlanData {
   plan: string;
@@ -118,7 +118,7 @@ const PricingSection = ({
             plan.price !== null && plan.price > 0
               ? plan.price * 12 - (yearlyPrice ?? 0)
               : 0;
-          const egp = PLAN_PRICE_EGP[plan.plan as PlanType];
+          const egp = planPriceEgp(plan.price);
           const features = [
             plan.invoiceLimit !== null
               ? t("invoices", { count: plan.invoiceLimit })
