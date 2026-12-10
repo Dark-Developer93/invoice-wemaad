@@ -2,10 +2,12 @@
 
 import { UseFormReturn } from "react-hook-form";
 import * as z from "zod";
+import { useTranslations } from "next-intl";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -20,6 +22,8 @@ interface CompanyTabProps {
 }
 
 export function CompanyTab({ form }: CompanyTabProps) {
+  const t = useTranslations("Profile");
+
   return (
     <Card>
       <CardContent className="pt-6">
@@ -89,6 +93,7 @@ export function CompanyTab({ form }: CompanyTabProps) {
                 <FormControl>
                   <Input placeholder="https://example.com/logo.png" {...field} />
                 </FormControl>
+                <FormDescription>{t("logoProNote")}</FormDescription>
                 <FormMessage />
               </FormItem>
             )}
