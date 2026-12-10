@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/session";
 import { cacheTags } from "@/lib/cache";
 import { getPlanConfigs } from "@/lib/planConfig";
 import { PLAN_ORDER, PlanType } from "@/lib/plans";
+import { processRecurringInvoices } from "@/lib/processRecurringInvoices";
 
 const planSchema = z.enum(["FREE", "STARTER", "PRO", "BUSINESS"]);
 
@@ -269,6 +270,12 @@ export async function adminGetRecentCronRuns() {
     orderBy: { startedAt: "desc" },
     take: CRON_RUN_HISTORY_LIMIT,
   });
+}
+
+/** Admin-only entry point for the recurring-invoice job (cron uses lib directly). */
+export async function adminProcessRecurringInvoices() {
+  await requireAdmin();
+  return processRecurringInvoices();
 }
 
 export async function adminGetPlanConfigs() {

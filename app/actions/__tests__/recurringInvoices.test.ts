@@ -44,8 +44,8 @@ vi.mock("next/cache", () => ({
 import prisma from "@/lib/db";
 import { getUserUsage } from "@/lib/usage";
 import { sendEmail } from "@/lib/email/index";
+import { processRecurringInvoices } from "@/lib/processRecurringInvoices";
 import {
-  processRecurringInvoices,
   toggleRecurringInvoice,
   deleteRecurringInvoice,
 } from "../recurringInvoices";

@@ -36,7 +36,7 @@ export async function submitContactForm(
       .filter(Boolean)
       .pop() ??
     "unknown";
-  if (!checkRateLimit(`contact:${ip}`, 5, 60 * 60 * 1000)) {
+  if (!(await checkRateLimit(`contact:${ip}`, 5, 60 * 60 * 1000))) {
     return { error: "Too many messages sent. Please try again later." };
   }
 

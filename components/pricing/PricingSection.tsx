@@ -28,9 +28,6 @@ export interface MarketingPlanData {
   recurringInvoices: boolean;
   analytics: boolean;
   customBranding: boolean;
-  teamCollaboration: boolean;
-  apiAccess: boolean;
-  multiUser: boolean;
 }
 
 // Rows that don't vary by plan — included with every tier, so they don't
@@ -53,9 +50,6 @@ const COMPARE_ROWS: CompareRow[] = [
   { label: "Recurring invoices", value: (p) => p.recurringInvoices },
   { label: "Analytics & reports", value: (p) => p.analytics },
   { label: "Custom branding", value: (p) => p.customBranding },
-  { label: "Team collaboration", value: (p) => p.teamCollaboration },
-  { label: "API access", value: (p) => p.apiAccess },
-  { label: "Multi-user access", value: (p) => p.multiUser },
 ];
 
 const PricingSection = ({
@@ -93,8 +87,8 @@ const PricingSection = ({
           Choose your plan
         </h2>
         <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-[90vw] md:max-w-2xl mx-auto">
-          Start with our free tier and upgrade as you grow. All plans include
-          14-day free trial.
+          Start with our free tier and upgrade as you grow. Paid plans are
+          activated manually after an upgrade request.
         </p>
       </div>
 

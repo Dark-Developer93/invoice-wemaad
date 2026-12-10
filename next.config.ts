@@ -24,19 +24,27 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    // NOTE: hardcoded to the current *.vercel.app domain. If a custom domain
-    // is added later, update this rule to that domain's www/apex pair —
-    // it can't be derived from an env var here since next.config.ts runs at
-    // build time, before request-time env vars like the deployment's real
-    // production host are meaningful for this purpose.
-    return [
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "www.invoice-wemaad.vercel.app" }],
-        destination: "https://invoice-wemaad.vercel.app/:path*",
-        permanent: true,
-      },
-    ];
+    // Apex/www redirects must not hardcode *.vercel.app. When NEXT_PUBLIC_APP_URL
+    // is set to a custom domain, redirect the www host to the configured origin.
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL;
+    if (!appUrl) return [];
+
+    try {
+      const url = new URL(appUrl);
+      const host = url.host;
+      if (host.startsWith("www.")) return [];
+
+      return [
+        {
+          source: "/:path*",
+          has: [{ type: "host", value: `www.${host}` }],
+          destination: `${url.origin}/:path*`,
+          permanent: true,
+        },
+      ];
+    } catch {
+      return [];
+    }
   },
 };
 
