@@ -1,29 +1,20 @@
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Link,
-  Preview,
-  Text,
-} from "@react-email/components";
+import { Heading, Link, Text } from "@react-email/components";
 
-import { localeDirection, type Locale } from "@/i18n/config";
+import { type Locale } from "@/i18n/config";
 import { SystemAlertEmailProps } from "@/types";
-import { EmailFooter } from "../components/EmailFooter";
-import { EmailHeader } from "../components/EmailHeader";
-import { getEmailMessages } from "../getEmailMessages";
+import { getBaseUrl } from "@/lib/urls";
+
+import { CairoPressEmailLayout } from "../components/CairoPressEmailLayout";
 import {
-  container,
-  content,
+  button,
+  buttonContainer,
   details,
-  localizedMain,
+  localizedHeading,
   noticeBox,
   text,
 } from "../components/emailStyles";
-import { getBaseUrl } from "@/lib/urls";
+import { toneColors } from "../components/emailTokens";
+import { getEmailMessages } from "../getEmailMessages";
 
 export default function SystemAlertEmail({
   title,
@@ -32,48 +23,40 @@ export default function SystemAlertEmail({
   locale = "en",
 }: SystemAlertEmailProps & { locale?: Locale }) {
   const t = getEmailMessages(locale);
-  const notice = noticeBox(locale, { background: "#fef2f2", borderColor: "#ef4444" });
+  const tone = toneColors("overdue");
+  const notice = noticeBox(locale, {
+    background: tone.background,
+    borderColor: tone.borderColor,
+  });
 
   return (
-    <Html lang={locale} dir={localeDirection(locale)}>
-      <Head>
-        <title>{title}</title>
-      </Head>
-      <Preview>{title}</Preview>
-      <Body style={localizedMain(locale)}>
-        <Container style={container}>
-          <EmailHeader
-            badgeLabel={t.systemAlertBadge}
-            badgeBackground="#fee2e2"
-            badgeColor="#b91c1c"
-            locale={locale}
-          />
+    <CairoPressEmailLayout
+      locale={locale}
+      title={title}
+      previewText={title}
+      badgeLabel={t.systemAlertBadge}
+      badgeBackground={tone.badgeBackground}
+      badgeColor={tone.badgeColor}
+    >
+      <Heading as="h2" className="cp-text" style={localizedHeading(locale)}>
+        {title}
+      </Heading>
 
-          <div style={content}>
-            <Heading as="h2">{title}</Heading>
+      <div style={notice}>
+        <Text className="cp-text" style={{ ...text, margin: 0 }}>
+          {message}
+        </Text>
+      </div>
 
-            <div style={notice}>
-              <Text style={text}>{message}</Text>
-            </div>
-
-            {href && (
-              <div style={details}>
-                <Hr style={hr} />
-                <Text style={text}>
-                  <Link href={`${getBaseUrl()}${href}`}>{t.systemAlertViewAdmin}</Link>
-                </Text>
-              </div>
-            )}
-
-            <EmailFooter locale={locale} />
+      {href ? (
+        <div className="cp-summary" style={details}>
+          <div style={buttonContainer}>
+            <Link href={`${getBaseUrl()}${href}`} className="cp-btn" style={button}>
+              {t.systemAlertViewAdmin}
+            </Link>
           </div>
-        </Container>
-      </Body>
-    </Html>
+        </div>
+      ) : null}
+    </CairoPressEmailLayout>
   );
 }
-
-const hr = {
-  margin: "20px 0",
-  borderColor: "#e4e4e7",
-};

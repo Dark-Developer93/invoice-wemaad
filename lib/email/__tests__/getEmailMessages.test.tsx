@@ -9,7 +9,11 @@ import {
   getEmailMessages,
   resolveEmailLocale,
 } from "../getEmailMessages";
+import ContactFormEmail from "../templates/contactForm";
 import NewInvoiceEmail from "../templates/newInvoice";
+import ReminderInvoiceEmail from "../templates/reminderInvoice";
+import SystemAlertEmail from "../templates/systemAlert";
+import UpdatedInvoiceEmail from "../templates/updatedInvoice";
 import WelcomeEmail from "../templates/welcomeEmail";
 
 const invoiceProps = {
@@ -43,25 +47,66 @@ describe("getEmailMessages", () => {
   });
 });
 
-describe("email templates", () => {
-  it("renders Arabic invoice email as RTL with translated labels", async () => {
+describe("Cairo Press email templates", () => {
+  it("renders Arabic invoice email as RTL with translated labels and summary", async () => {
     const html = await render(NewInvoiceEmail({ ...invoiceProps, locale: "ar" }));
     expect(html).toContain('lang="ar"');
     expect(html).toContain('dir="rtl"');
     expect(html).toContain(ar.Emails.dueDate);
     expect(html).toContain(ar.Emails.totalAmount);
+    expect(html).toContain(ar.Emails.footerSite);
+    expect(html).toContain("email-mark.png");
+    expect(html).toContain("#1BD8EB");
   });
 
-  it("renders English invoice email as LTR", async () => {
+  it("renders English invoice email as LTR with Cairo Press chrome", async () => {
     const html = await render(NewInvoiceEmail(invoiceProps));
     expect(html).toContain('lang="en"');
     expect(html).toContain('dir="ltr"');
     expect(html).toContain(en.Emails.invoiceNumber);
+    expect(html).toContain(en.Emails.footerSite);
+    expect(html).toContain("wemaad.net");
+    expect(html).not.toContain("linear-gradient");
   });
 
-  it("renders the Arabic magic link email", async () => {
+  it("renders updated and reminder invoice emails", async () => {
+    const updated = await render(UpdatedInvoiceEmail(invoiceProps));
+    const reminder = await render(ReminderInvoiceEmail(invoiceProps));
+    expect(updated).toContain(en.Emails.updatedInvoiceHeading);
+    expect(reminder).toContain(en.Emails.reminderHeading);
+    expect(reminder).toContain("#B91C1C");
+  });
+
+  it("renders the Arabic magic link email without legacy gradients", async () => {
     const html = await render(WelcomeEmail({ url: "https://x.test/a", locale: "ar" }));
     expect(html).toContain('dir="rtl"');
     expect(html).toContain(ar.Emails.magicLinkCta);
+    expect(html).toContain(ar.Emails.footerSite);
+    expect(html).not.toContain("linear-gradient");
+    expect(html).not.toContain("WebkitBackgroundClip");
+  });
+
+  it("renders contact form and system alert shells", async () => {
+    const contact = await render(
+      ContactFormEmail({
+        firstName: "A",
+        lastName: "B",
+        email: "a@b.test",
+        message: "Hello",
+        locale: "en",
+      }),
+    );
+    const alert = await render(
+      SystemAlertEmail({
+        title: "Cron failed",
+        message: "Recurring invoices errored",
+        href: "/admin/monitoring",
+        locale: "en",
+      }),
+    );
+    expect(contact).toContain(en.Emails.contactHeading);
+    expect(contact).toContain("email-mark.png");
+    expect(alert).toContain(en.Emails.systemAlertViewAdmin);
+    expect(alert).toContain("cp-btn");
   });
 });
