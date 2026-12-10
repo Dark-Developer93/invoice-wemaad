@@ -113,9 +113,74 @@
     "sentDescription": "If an account can be created for that address, we sent a sign-in link.",
     "checkSpam": "Be sure to check your spam folder.",
     "backHome": "Back to home",
+    "backSignIn": "Back to sign in",
     "magicLinkFailed": "Failed to send the magic link. Please try again.",
     "errorTitle": "Authentication error",
-    "errorBody": "We could not complete sign-in. Request a new magic link and try again."
+    "errorBody": "We could not complete sign-in. Request a new magic link and try again.",
+    "errors": {
+      "Verification": {
+        "title": "Link expired or already used",
+        "body": "This sign-in link is no longer valid. It may have expired or been used already.",
+        "detail": "Magic links work once and expire for security. Request a fresh link to continue.",
+        "cta": "Request a new link"
+      },
+      "Configuration": {
+        "title": "Sign-in unavailable",
+        "body": "Authentication is temporarily misconfigured on our side.",
+        "detail": "Please try again later, or contact support if the problem continues.",
+        "cta": "Back to home"
+      },
+      "AccessDenied": {
+        "title": "Access denied",
+        "body": "You do not have permission to sign in with this account.",
+        "detail": "If you believe this is a mistake, contact an administrator.",
+        "cta": "Back to sign in"
+      },
+      "Default": {
+        "title": "Authentication error",
+        "body": "We could not complete sign-in.",
+        "detail": "Request a new magic link and try again.",
+        "cta": "Request a new link"
+      }
+    }
+  },
+  "Onboarding": {
+    "title": "You are almost finished",
+    "description": "Enter your details to finish setting up your account.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "address": "Address",
+    "firstNamePlaceholder": "John",
+    "lastNamePlaceholder": "Doe",
+    "addressPlaceholder": "12 Kasr El Nil St, Cairo",
+    "submit": "Finish onboarding"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "body": "That page does not exist or may have moved.",
+    "cta": "Back to home",
+    "dashboardCta": "Go to dashboard"
+  },
+  "ShareError": {
+    "expiredTitle": "Invoice link expired",
+    "expiredBody": "This signed invoice link is no longer valid.",
+    "expiredDetail": "Ask the sender for a fresh link to view the invoice PDF.",
+    "invalidTitle": "Invoice link invalid",
+    "invalidBody": "This invoice link is missing or could not be verified.",
+    "invalidDetail": "Open the original email and use the latest link from the sender.",
+    "notFoundTitle": "Invoice not found",
+    "notFoundBody": "We could not find an invoice for this link.",
+    "ctaHome": "Back to home"
+  },
+  "Legal": {
+    "privacyTitle": "Privacy Policy",
+    "termsTitle": "Terms of Service",
+    "lastUpdated": "Last updated: {date}",
+    "lastUpdatedDate": "August 8, 2026"
+  },
+  "Admin": {
+    "panel": "Admin",
+    "logOut": "Log out"
   },
   "Dashboard": {
     "nav": {

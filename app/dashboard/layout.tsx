@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { LogOut, User2, UserCircle } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
+import { BrandMark } from "@/components/brand/BrandMark";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -61,16 +62,7 @@ export default async function DashboardLayout({
       <div className="hidden border-e bg-muted/30 md:block">
         <div className="flex flex-col max-h-screen h-full gap-2">
           <div className="h-14 flex items-center border-b px-4 lg:h-[60px] lg:px-5">
-            <Link href="/" className="flex items-center gap-2">
-              <span className="border border-foreground px-1.5 py-1">
-                <span className="font-display text-[10px] tracking-[0.14em] uppercase leading-none block">
-                  WeMaAd
-                </span>
-                <span className="font-display text-[8px] tracking-[0.16em] uppercase leading-none block mt-0.5 opacity-70">
-                  Invoice
-                </span>
-              </span>
-            </Link>
+            <BrandMark href="/" size="sm" />
           </div>
           <div className="flex-1">
             <nav className="grid items-start px-2 text-sm font-medium lg:px-3">

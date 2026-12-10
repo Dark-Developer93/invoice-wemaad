@@ -103,7 +103,7 @@ async function AdminUserDetailContent({ userId }: { userId: string }) {
         </div>
         <div className="flex gap-2 flex-wrap">
           {user.isAdmin && (
-            <Badge variant="outline" className="text-blue-600 border-blue-600">
+            <Badge variant="outline" className="border-foreground/40">
               Admin
             </Badge>
           )}
@@ -169,7 +169,7 @@ async function AdminUserDetailContent({ userId }: { userId: string }) {
             <CardContent className="space-y-4">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div className="flex flex-col items-center justify-center rounded-lg bg-muted/50 p-4">
-                  <FileText className="size-6 text-blue-600 mb-1" />
+                  <FileText className="size-6 text-foreground/70 mb-1" />
                   <span className="text-2xl font-bold">{user._count.invoices}</span>
                   <span className="text-xs text-muted-foreground">Invoices</span>
                 </div>
@@ -199,7 +199,7 @@ async function AdminUserDetailContent({ userId }: { userId: string }) {
                   label="Invoices"
                   used={usage.invoicesThisMonth}
                   limit={usage.invoiceLimit}
-                  activeColor="bg-blue-500"
+                  activeColor="bg-primary"
                 />
                 <UsageBar
                   icon={Send}

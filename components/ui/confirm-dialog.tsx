@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import {
   Dialog,
   DialogContent,
@@ -26,30 +28,43 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   onConfirm,
   variant = "destructive",
 }: ConfirmDialogProps) {
+  const t = useTranslations("Common");
+  const resolvedConfirm = confirmLabel ?? t("confirm");
+  const resolvedCancel = cancelLabel ?? t("cancel");
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-sm rounded-none">
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogTitle className="font-display text-xl tracking-tight">
+            {title}
+          </DialogTitle>
+          <DialogDescription className="leading-relaxed">
+            {description}
+          </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            {cancelLabel}
+          <Button
+            variant="outline"
+            className="rounded-none uppercase tracking-wider text-xs"
+            onClick={() => onOpenChange(false)}
+          >
+            {resolvedCancel}
           </Button>
           <Button
             variant={variant}
+            className="rounded-none uppercase tracking-wider text-xs"
             onClick={() => {
               onConfirm();
               onOpenChange(false);
             }}
           >
-            {confirmLabel}
+            {resolvedConfirm}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -87,6 +87,30 @@ describe("GET /api/invoice/[invoiceId]", () => {
     expect(mockLoadSigned).not.toHaveBeenCalled();
   });
 
+  it("redirects browser navigations with an expired link to the share error page", async () => {
+    const token = tokenFor("inv-1", 60);
+    vi.setSystemTime(new Date("2026-06-01T12:05:00Z"));
+
+    const url = new URL(`http://localhost/api/invoice/inv-1`);
+    url.searchParams.set("token", token);
+    const request = new NextRequest(url, {
+      headers: {
+        accept: "text/html,application/xhtml+xml",
+        "sec-fetch-dest": "document",
+      },
+    });
+
+    const res = await GET(request, {
+      params: Promise.resolve({ invoiceId: "inv-1" }),
+    });
+
+    expect(res.status).toBe(303);
+    expect(res.headers.get("location")).toContain(
+      "/share/error?reason=expired"
+    );
+    expect(mockLoadSigned).not.toHaveBeenCalled();
+  });
+
   it("returns 404 when the token is valid but the invoice no longer exists", async () => {
     mockLoadSigned.mockResolvedValue(null);
 
