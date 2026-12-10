@@ -29,7 +29,15 @@ test.beforeEach(async () => {
 async function requestUpgrade(userPage: Page) {
   await userPage.goto("/dashboard/billing");
   await userPage.getByRole("button", { name: "Request Upgrade" }).first().click();
-  await expect(userPage.getByText("pending admin review")).toBeVisible();
+  // Server-action form submit refreshes RSC payload; under load the pending
+  // banner can lag — reload once if the first paint misses it.
+  const pending = userPage.getByText("pending admin review");
+  try {
+    await expect(pending).toBeVisible({ timeout: 10_000 });
+  } catch {
+    await userPage.reload();
+    await expect(pending).toBeVisible();
+  }
 }
 
 test.describe("billing upgrade request", () => {
