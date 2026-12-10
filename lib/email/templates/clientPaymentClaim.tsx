@@ -1,29 +1,21 @@
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Link,
-  Preview,
-  Text,
-} from "@react-email/components";
+import { Heading, Link, Text } from "@react-email/components";
 
-import { localeDirection, type Locale } from "@/i18n/config";
-import { EmailFooter } from "../components/EmailFooter";
-import { EmailHeader } from "../components/EmailHeader";
-import { formatEmailMessage, getEmailMessages } from "../getEmailMessages";
+import { type Locale } from "@/i18n/config";
+
+import { BidiIsolate } from "../components/BidiIsolate";
+import { CairoPressEmailLayout } from "../components/CairoPressEmailLayout";
 import {
   button,
   buttonContainer,
-  container,
-  content,
   details,
   h3,
-  localizedMain,
+  localizedHeading,
   noticeBox,
   text,
 } from "../components/emailStyles";
+import { toneColors } from "../components/emailTokens";
+import { formatEmailMessageWithBidi } from "../formatEmailNodes";
+import { formatEmailMessage, getEmailMessages } from "../getEmailMessages";
 
 export type ClientPaymentClaimEmailProps = {
   issuerName?: string;
@@ -47,70 +39,75 @@ export default function ClientPaymentClaimEmail({
   locale = "en",
 }: ClientPaymentClaimEmailProps) {
   const t = getEmailMessages(locale);
+  const tone = toneColors("pending");
   const notice = noticeBox(locale, {
-    background: "#fff7ed",
-    borderColor: "#ea580c",
+    background: tone.background,
+    borderColor: tone.borderColor,
   });
   const greeting = issuerName
-    ? formatEmailMessage(t.hello, { name: issuerName })
+    ? formatEmailMessageWithBidi(t.hello, { name: issuerName })
     : t.helloThere;
 
   return (
-    <Html lang={locale} dir={localeDirection(locale)}>
-      <Head>
-        <title>{t.clientClaimSubject}</title>
-      </Head>
-      <Preview>
-        {formatEmailMessage(t.clientClaimPreview, {
-          invoiceNumber,
-          clientName,
-        })}
-      </Preview>
-      <Body style={localizedMain(locale)}>
-        <Container style={container}>
-          <EmailHeader
-            badgeLabel={t.clientClaimBadge}
-            badgeBackground="#ffedd5"
-            badgeColor="#c2410c"
-            locale={locale}
-          />
-          <div style={content}>
-            <Heading as="h2">{t.clientClaimHeading}</Heading>
-            <Text style={text}>{greeting}</Text>
-            <div style={notice}>
-              <Text style={text}>
-                {formatEmailMessage(t.clientClaimBody, { clientName })}
-              </Text>
-            </div>
-            <div style={details}>
-              <Heading as="h3" style={h3}>
-                {t.invoiceDetails}
-              </Heading>
-              <Text style={text}>
-                <strong>{t.invoiceNumber}:</strong> #{invoiceNumber}
-              </Text>
-              <Text style={text}>
-                <strong>{invoiceName}</strong>
-              </Text>
-              <Text style={text}>
-                <strong>{t.totalAmount}:</strong> {invoiceAmount}
-              </Text>
-              {note ? (
-                <Text style={text}>
-                  <strong>{t.clientClaimNoteLabel}:</strong> {note}
-                </Text>
-              ) : null}
-            </div>
-            <Text style={text}>{t.clientClaimNextSteps}</Text>
-            <div style={buttonContainer}>
-              <Link href={dashboardLink} style={button}>
-                {t.clientClaimCta}
-              </Link>
-            </div>
-            <EmailFooter locale={locale} />
-          </div>
-        </Container>
-      </Body>
-    </Html>
+    <CairoPressEmailLayout
+      locale={locale}
+      title={t.clientClaimSubject}
+      previewText={formatEmailMessage(t.clientClaimPreview, {
+        invoiceNumber,
+        clientName,
+      })}
+      badgeLabel={t.clientClaimBadge}
+      badgeBackground={tone.badgeBackground}
+      badgeColor={tone.badgeColor}
+    >
+      <Heading as="h2" className="cp-text" style={localizedHeading(locale)}>
+        {t.clientClaimHeading}
+      </Heading>
+
+      <Text className="cp-text" style={text}>
+        {greeting}
+      </Text>
+
+      <div style={notice}>
+        <Text className="cp-text" style={{ ...text, margin: 0 }}>
+          {formatEmailMessageWithBidi(t.clientClaimBody, { clientName })}
+        </Text>
+      </div>
+
+      <div className="cp-summary" style={details}>
+        <Heading as="h3" style={h3}>
+          {t.invoiceDetails}
+        </Heading>
+        <Text className="cp-text" style={text}>
+          <strong>{t.invoiceNumber}:</strong>{" "}
+          <BidiIsolate>#{invoiceNumber}</BidiIsolate>
+        </Text>
+        <Text className="cp-text" style={text}>
+          <BidiIsolate>
+            <strong>{invoiceName}</strong>
+          </BidiIsolate>
+        </Text>
+        <Text className="cp-text" style={text}>
+          <strong>{t.totalAmount}:</strong>{" "}
+          <BidiIsolate>{invoiceAmount}</BidiIsolate>
+        </Text>
+        {note ? (
+          <Text className="cp-text" style={text}>
+            <strong>{t.clientClaimNoteLabel}:</strong>{" "}
+            <BidiIsolate>{note}</BidiIsolate>
+          </Text>
+        ) : null}
+      </div>
+
+      <Text className="cp-text" style={text}>
+        {t.clientClaimNextSteps}
+      </Text>
+
+      <div style={buttonContainer}>
+        <Link href={dashboardLink} className="cp-btn" style={button}>
+          {t.clientClaimCta}
+        </Link>
+      </div>
+    </CairoPressEmailLayout>
   );
 }

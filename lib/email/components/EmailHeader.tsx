@@ -1,54 +1,21 @@
 import { localeDirection, type Locale } from "@/i18n/config";
-import { getEmailMessages } from "../getEmailMessages";
 
-interface EmailHeaderProps {
+import { getEmailMessages } from "../getEmailMessages";
+import { EmailMark } from "./EmailMark";
+import { FONT_LTR, FONT_RTL } from "./emailStyles";
+import { emailTokens } from "./emailTokens";
+
+type EmailHeaderProps = {
   badgeLabel: string;
   badgeBackground: string;
   badgeColor: string;
   locale?: Locale;
-}
-
-const header = {
-  marginBottom: "32px",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "space-between",
 };
 
-const brandBox = {
-  border: "1px solid #0C0F16",
-  padding: "6px 10px",
-  display: "inline-block",
-};
-
-const brand = {
-  fontSize: "12px",
-  fontWeight: 600,
-  letterSpacing: "0.16em",
-  textTransform: "uppercase" as const,
-  color: "#0C0F16",
-  margin: 0,
-};
-
-const brandSub = {
-  fontSize: "9px",
-  letterSpacing: "0.2em",
-  textTransform: "uppercase" as const,
-  color: "#0C0F16",
-  opacity: 0.7,
-  margin: "2px 0 0 0",
-};
-
-const badgeBase = {
-  display: "inline-block",
-  padding: "6px 12px",
-  borderRadius: "0",
-  fontSize: "12px",
-  fontWeight: 600,
-  letterSpacing: "0.08em",
-  textTransform: "uppercase" as const,
-};
-
+/**
+ * Standalone header (mark + brand + badge). Prefer CairoPressEmailLayout for
+ * full emails; kept for templates that compose pieces manually.
+ */
 export function EmailHeader({
   badgeLabel,
   badgeBackground,
@@ -56,15 +23,98 @@ export function EmailHeader({
   locale = "en",
 }: EmailHeaderProps) {
   const t = getEmailMessages(locale);
+  const rtl = localeDirection(locale) === "rtl";
+  const dir = localeDirection(locale);
+  const align = rtl ? ("right" as const) : ("left" as const);
+  const brandFont = rtl ? FONT_RTL : FONT_LTR;
+
   return (
-    <div style={{ ...header, direction: localeDirection(locale) }}>
-      <div style={brandBox}>
-        <p style={brand}>WeMaAd</p>
-        <p style={brandSub}>{t.brandSub}</p>
-      </div>
-      <div style={{ ...badgeBase, backgroundColor: badgeBackground, color: badgeColor }}>
-        {badgeLabel}
-      </div>
-    </div>
+    <table
+      role="presentation"
+      width="100%"
+      cellPadding={0}
+      cellSpacing={0}
+      style={{
+        borderCollapse: "collapse",
+        width: "100%",
+        marginBottom: "24px",
+        direction: dir,
+      }}
+    >
+      <tbody>
+        <tr>
+          <td align={align} valign="middle">
+            <table
+              role="presentation"
+              cellPadding={0}
+              cellSpacing={0}
+              style={{ borderCollapse: "collapse", direction: dir }}
+            >
+              <tbody>
+                <tr>
+                  <td
+                    valign="middle"
+                    style={{
+                      paddingRight: rtl ? undefined : "12px",
+                      paddingLeft: rtl ? "12px" : undefined,
+                    }}
+                  >
+                    <EmailMark size={40} />
+                  </td>
+                  <td valign="middle" style={{ textAlign: align }}>
+                    <p
+                      style={{
+                        margin: 0,
+                        fontSize: "14px",
+                        fontWeight: 700,
+                        letterSpacing: rtl ? "0" : "0.12em",
+                        textTransform: rtl ? "none" : "uppercase",
+                        color: emailTokens.ink,
+                        fontFamily: brandFont,
+                      }}
+                    >
+                      WeMaAd
+                    </p>
+                    <p
+                      style={{
+                        margin: "2px 0 0 0",
+                        fontSize: "10px",
+                        letterSpacing: rtl ? "0" : "0.16em",
+                        textTransform: rtl ? "none" : "uppercase",
+                        color: emailTokens.inkMuted,
+                        fontFamily: brandFont,
+                      }}
+                    >
+                      {t.brandSub}
+                    </p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+          <td
+            align={rtl ? "left" : "right"}
+            valign="middle"
+            style={{ whiteSpace: "nowrap" }}
+          >
+            <span
+              style={{
+                display: "inline-block",
+                padding: "6px 12px",
+                fontSize: "11px",
+                fontWeight: 600,
+                letterSpacing: rtl ? "0" : "0.08em",
+                textTransform: rtl ? "none" : "uppercase",
+                backgroundColor: badgeBackground,
+                color: badgeColor,
+                border: `1px solid ${badgeColor}`,
+              }}
+            >
+              {badgeLabel}
+            </span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   );
 }

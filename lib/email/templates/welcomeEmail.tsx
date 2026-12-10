@@ -1,132 +1,145 @@
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Section,
-  Text,
-  Button,
-} from "@react-email/components";
+import { Button, Heading, Text } from "@react-email/components";
 
 import { localeDirection, type Locale } from "@/i18n/config";
-import { EmailFooter } from "../components/EmailFooter";
-import { EmailHeader } from "../components/EmailHeader";
-import { getEmailMessages } from "../getEmailMessages";
-import { container, content, localizedMain, noticeBox } from "../components/emailStyles";
 
-interface WelcomeEmailProps {
+import { CairoPressEmailLayout } from "../components/CairoPressEmailLayout";
+import {
+  button,
+  details,
+  localizedHeading,
+  mutedText,
+  noticeBox,
+  text,
+} from "../components/emailStyles";
+import { emailTokens, toneColors } from "../components/emailTokens";
+import { getEmailMessages } from "../getEmailMessages";
+
+type WelcomeEmailProps = {
   url: string;
   locale?: Locale;
-}
+};
 
 export default function WelcomeEmail({ url, locale = "en" }: WelcomeEmailProps) {
   const t = getEmailMessages(locale);
-  const notice = noticeBox(locale, { background: "#FEF3C7", borderColor: "#D97706" });
+  const rtl = localeDirection(locale) === "rtl";
+  const tone = toneColors("success");
+  const notice = noticeBox(locale, {
+    background: tone.background,
+    borderColor: tone.borderColor,
+  });
 
   return (
-    <Html lang={locale} dir={localeDirection(locale)}>
-      <Head>
-        <title>{t.magicLinkSubject}</title>
-      </Head>
-      <Preview>{t.magicLinkPreview}</Preview>
-      <Body style={localizedMain(locale)}>
-        <Container style={container}>
-          <EmailHeader
-            badgeLabel={t.magicLinkBadge}
-            badgeBackground="#ECFDF5"
-            badgeColor="#059669"
-            locale={locale}
-          />
+    <CairoPressEmailLayout
+      locale={locale}
+      title={t.magicLinkSubject}
+      previewText={t.magicLinkPreview}
+      badgeLabel={t.magicLinkBadge}
+      badgeBackground={tone.badgeBackground}
+      badgeColor={tone.badgeColor}
+    >
+      <Heading as="h2" className="cp-text" style={localizedHeading(locale)}>
+        {t.magicLinkHeading}
+      </Heading>
 
-          <Section style={content}>
-            <Heading style={heroText}>{t.magicLinkHeading}</Heading>
+      <Text className="cp-text" style={text}>
+        {t.helloThere}
+      </Text>
 
-            <Text>{t.helloThere}</Text>
+      <Text className="cp-text" style={text}>
+        {t.magicLinkIntro}
+      </Text>
 
-            <Text>{t.magicLinkIntro}</Text>
+      <div
+        style={{
+          ...details,
+          textAlign: "center",
+          borderTop: `3px solid ${emailTokens.cyan}`,
+        }}
+      >
+        <Text className="cp-text" style={{ ...text, marginBottom: "16px" }}>
+          {t.magicLinkReady}
+        </Text>
+        <Button href={url} className="cp-btn" style={{ ...button, margin: "8px 0 16px" }}>
+          {t.magicLinkCta}
+        </Button>
+        <Text className="cp-muted" style={{ ...mutedText, margin: 0 }}>
+          {t.magicLinkExpiry}
+        </Text>
+      </div>
 
-            <Section style={magicLinkBox}>
-              <Text>{t.magicLinkReady}</Text>
-              <Button style={button} href={url}>
-                {t.magicLinkCta}
-              </Button>
-              <Text style={{ fontSize: "14px", color: "#64748B" }}>
-                {t.magicLinkExpiry}
-              </Text>
-            </Section>
+      <div style={{ ...notice, fontSize: "14px" }}>
+        <Text className="cp-text" style={{ ...text, margin: 0, fontSize: "14px" }}>
+          <strong>{t.securityNoticeLabel}</strong> {t.magicLinkSecurity}
+        </Text>
+      </div>
 
-            <div style={{ ...notice, fontSize: "14px" }}>
-              <Text style={{ margin: 0 }}>
-                <strong>{t.securityNoticeLabel}</strong> {t.magicLinkSecurity}
-              </Text>
-            </div>
-
-            <div style={features}>
-              <div style={feature}>
-                <div style={featureTitle}>{t.featureAnalyticsTitle}</div>
-                <Text style={{ margin: 0 }}>{t.featureAnalyticsBody}</Text>
+      <table
+        role="presentation"
+        width="100%"
+        cellPadding={0}
+        cellSpacing={0}
+        style={{
+          borderCollapse: "collapse",
+          width: "100%",
+          margin: "28px 0 8px",
+          direction: localeDirection(locale),
+        }}
+      >
+        <tbody>
+          <tr>
+            <td
+              width="50%"
+              valign="top"
+              style={{
+                paddingRight: rtl ? "0" : "8px",
+                paddingLeft: rtl ? "8px" : "0",
+              }}
+            >
+              <div style={{ ...details, margin: 0 }}>
+                <Text
+                  className="cp-text"
+                  style={{
+                    ...text,
+                    margin: "0 0 6px 0",
+                    fontWeight: 600,
+                    fontSize: "14px",
+                  }}
+                >
+                  {t.featureAnalyticsTitle}
+                </Text>
+                <Text className="cp-muted" style={{ ...mutedText, margin: 0 }}>
+                  {t.featureAnalyticsBody}
+                </Text>
               </div>
-              <div style={feature}>
-                <div style={featureTitle}>{t.featureInvoicesTitle}</div>
-                <Text style={{ margin: 0 }}>{t.featureInvoicesBody}</Text>
+            </td>
+            <td
+              width="50%"
+              valign="top"
+              style={{
+                paddingLeft: rtl ? "0" : "8px",
+                paddingRight: rtl ? "8px" : "0",
+              }}
+            >
+              <div style={{ ...details, margin: 0 }}>
+                <Text
+                  className="cp-text"
+                  style={{
+                    ...text,
+                    margin: "0 0 6px 0",
+                    fontWeight: 600,
+                    fontSize: "14px",
+                  }}
+                >
+                  {t.featureInvoicesTitle}
+                </Text>
+                <Text className="cp-muted" style={{ ...mutedText, margin: 0 }}>
+                  {t.featureInvoicesBody}
+                </Text>
               </div>
-            </div>
-
-            <EmailFooter locale={locale} />
-          </Section>
-        </Container>
-      </Body>
-    </Html>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </CairoPressEmailLayout>
   );
 }
-
-const heroText = {
-  fontSize: "32px",
-  fontWeight: 600,
-  margin: "24px 0",
-  background: "linear-gradient(to right, #3B82F6, #14B8A6, #22C55E)",
-  WebkitBackgroundClip: "text",
-  WebkitTextFillColor: "transparent",
-};
-
-const magicLinkBox = {
-  backgroundColor: "#F8FAFC",
-  border: "1px solid #E2E8F0",
-  borderRadius: "8px",
-  padding: "24px",
-  margin: "24px 0",
-  textAlign: "center" as const,
-};
-
-const button = {
-  display: "inline-block",
-  padding: "12px 32px",
-  background: "linear-gradient(to right, #3B82F6, #14B8A6, #22C55E)",
-  color: "#FFFFFF",
-  textDecoration: "none",
-  borderRadius: "6px",
-  fontWeight: 500,
-  margin: "16px 0",
-  textAlign: "center" as const,
-};
-
-const features = {
-  display: "grid",
-  gridTemplateColumns: "repeat(2, 1fr)",
-  gap: "16px",
-  margin: "32px 0",
-};
-
-const feature = {
-  padding: "16px",
-  backgroundColor: "#F8FAFC",
-  borderRadius: "8px",
-};
-
-const featureTitle = {
-  fontWeight: 600,
-  marginBottom: "8px",
-  color: "#18181B",
-};

@@ -1,31 +1,21 @@
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Link,
-  Preview,
-  Text,
-} from "@react-email/components";
+import { Heading, Link, Text } from "@react-email/components";
 
-import { localeDirection, type Locale } from "@/i18n/config";
-import { EmailFooter } from "./EmailFooter";
-import { EmailHeader } from "./EmailHeader";
-import { formatEmailMessage, getEmailMessages } from "../getEmailMessages";
+import { type Locale } from "@/i18n/config";
+
+import { formatEmailMessageWithBidi } from "../formatEmailNodes";
+import { getEmailMessages } from "../getEmailMessages";
+import { CairoPressEmailLayout } from "./CairoPressEmailLayout";
+import { InvoiceSummaryBlock } from "./InvoiceSummaryBlock";
 import {
   button,
   buttonContainer,
-  container,
-  content,
-  details,
-  h3,
-  localizedMain,
+  localizedHeading,
   noticeBox,
   text,
 } from "./emailStyles";
+import { emailTokens } from "./emailTokens";
 
-interface InvoiceEmailTemplateProps {
+type InvoiceEmailTemplateProps = {
   title: string;
   previewText: string;
   badge: { label: string; background: string; color: string };
@@ -44,7 +34,7 @@ interface InvoiceEmailTemplateProps {
   claimPaidButtonText?: string;
   alreadyPaidHint?: string;
   locale?: Locale;
-}
+};
 
 export function InvoiceEmailTemplate({
   title,
@@ -66,7 +56,6 @@ export function InvoiceEmailTemplate({
   locale = "en",
 }: InvoiceEmailTemplateProps) {
   const t = getEmailMessages(locale);
-
   const noticeStyle = noticeBox(locale, {
     background: notice.background,
     borderColor: notice.borderColor,
@@ -74,75 +63,70 @@ export function InvoiceEmailTemplate({
 
   const secondaryButton = {
     ...button,
-    backgroundColor: "#ffffff",
-    color: "#0C0F16",
-    border: "1px solid #0C0F16",
+    backgroundColor: emailTokens.cream,
+    color: emailTokens.ink,
+    border: `1px solid ${emailTokens.ink}`,
   };
 
   return (
-    <Html lang={locale} dir={localeDirection(locale)}>
-      <Head>
-        <title>{title}</title>
-      </Head>
-      <Preview>{previewText}</Preview>
-      <Body style={localizedMain(locale)}>
-        <Container style={container}>
-          <EmailHeader
-            badgeLabel={badge.label}
-            badgeBackground={badge.background}
-            badgeColor={badge.color}
-            locale={locale}
-          />
+    <CairoPressEmailLayout
+      locale={locale}
+      title={title}
+      previewText={previewText}
+      badgeLabel={badge.label}
+      badgeBackground={badge.background}
+      badgeColor={badge.color}
+    >
+      <Heading as="h2" className="cp-text" style={localizedHeading(locale)}>
+        {heading}
+      </Heading>
 
-          <div style={content}>
-            <Heading as="h2">{heading}</Heading>
+      <Text className="cp-text" style={text}>
+        {formatEmailMessageWithBidi(t.hello, { name: clientName })}
+      </Text>
 
-            <Text style={text}>{formatEmailMessage(t.hello, { name: clientName })}</Text>
+      <div style={noticeStyle}>
+        <Text className="cp-text" style={{ ...text, margin: 0 }}>
+          {notice.text}
+        </Text>
+      </div>
 
-            <div style={noticeStyle}>
-              <Text style={text}>{notice.text}</Text>
-            </div>
+      <InvoiceSummaryBlock
+        locale={locale}
+        invoiceNumber={invoiceNumber}
+        invoiceDueDate={invoiceDueDate}
+        invoiceAmount={invoiceAmount}
+        heading={detailsHeading}
+      />
 
-            <div style={details}>
-              <Heading as="h3" style={h3}>
-                {detailsHeading}
-              </Heading>
-              <Text style={text}>
-                <strong>{t.invoiceNumber}:</strong> #{invoiceNumber}
-              </Text>
-              <Text style={text}>
-                <strong>{t.dueDate}:</strong> {invoiceDueDate}
-              </Text>
-              <Text style={text}>
-                <strong>{t.totalAmount}:</strong> {invoiceAmount}
-              </Text>
-            </div>
+      <Text className="cp-text" style={text}>
+        {bodyText}
+      </Text>
 
-            <Text style={text}>{bodyText}</Text>
+      <div style={buttonContainer}>
+        <Link href={invoiceLink} className="cp-btn" style={button}>
+          {buttonText}
+        </Link>
+      </div>
 
-            <div style={buttonContainer}>
-              <Link href={invoiceLink} style={button}>
-                {buttonText}
-              </Link>
-            </div>
-
-            {claimPaidLink ? (
-              <>
-                {alreadyPaidHint ? (
-                  <Text style={text}>{alreadyPaidHint}</Text>
-                ) : null}
-                <div style={buttonContainer}>
-                  <Link href={claimPaidLink} style={secondaryButton}>
-                    {claimPaidButtonText ?? t.alreadyPaidButton}
-                  </Link>
-                </div>
-              </>
-            ) : null}
-
-            <EmailFooter locale={locale} />
+      {claimPaidLink ? (
+        <>
+          {alreadyPaidHint ? (
+            <Text className="cp-text" style={text}>
+              {alreadyPaidHint}
+            </Text>
+          ) : null}
+          <div style={buttonContainer}>
+            <Link
+              href={claimPaidLink}
+              className="cp-btn"
+              style={secondaryButton}
+            >
+              {claimPaidButtonText ?? t.alreadyPaidButton}
+            </Link>
           </div>
-        </Container>
-      </Body>
-    </Html>
+        </>
+      ) : null}
+    </CairoPressEmailLayout>
   );
 }

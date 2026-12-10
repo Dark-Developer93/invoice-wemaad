@@ -1,6 +1,8 @@
 import { type Locale } from "@/i18n/config";
 import { InvoiceEmailProps } from "@/types";
+
 import { InvoiceEmailTemplate } from "../components/InvoiceEmailTemplate";
+import { toneColors } from "../components/emailTokens";
 import { getEmailMessages } from "../getEmailMessages";
 
 export default function NewInvoiceEmail(
@@ -8,17 +10,22 @@ export default function NewInvoiceEmail(
 ) {
   const locale = props.locale ?? "en";
   const t = getEmailMessages(locale);
+  const tone = toneColors("info");
   return (
     <InvoiceEmailTemplate
       locale={locale}
       title={t.newInvoiceSubject}
       previewText={`${t.newInvoiceHeading} #${props.invoiceNumber}`}
-      badge={{ label: t.newInvoiceHeading, background: "#dbeafe", color: "#1d4ed8" }}
+      badge={{
+        label: t.newInvoiceHeading,
+        background: tone.badgeBackground,
+        color: tone.badgeColor,
+      }}
       heading={t.newInvoiceHeading}
       notice={{
         text: t.newInvoiceGreeting,
-        background: "#eff6ff",
-        borderColor: "#3b82f6",
+        background: tone.background,
+        borderColor: tone.borderColor,
       }}
       detailsHeading={t.invoiceDetails}
       bodyText={t.newInvoiceBody}
