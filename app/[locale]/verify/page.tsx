@@ -16,6 +16,8 @@ import { auth } from "@/lib/auth";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Verify Email",
   description: "Check your email for a magic link to sign in to WeMaAd Invoice.",

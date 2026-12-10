@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { connection } from "next/server";
 import { Shield } from "lucide-react";
 
 import { signOut } from "@/lib/auth";
@@ -12,7 +13,10 @@ import { Button } from "@/components/ui/button";
 import Logo from "@/public/logo.png";
 import { DashboardLinks } from "@/components/dashboard-links/DashboardLinks";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminLayout({ children }: { children: ReactNode }) {
+  await connection();
   await requireAdmin();
 
   return (

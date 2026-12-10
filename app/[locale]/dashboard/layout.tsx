@@ -1,9 +1,12 @@
 import { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { LogOut, User2, UserCircle } from "lucide-react";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
+
+export const dynamic = "force-dynamic";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -34,6 +37,7 @@ export default async function DashboardLayout({
 }: {
   children: ReactNode;
 }) {
+  await connection();
   const userId = await getRequiredUserId();
   const [userData, localeRaw, allMessages, t] = await Promise.all([
     getCachedUserProfile(userId),

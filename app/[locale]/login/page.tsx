@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 
@@ -20,6 +21,8 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { LoginForm } from "./LoginForm";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Login",
   description:
@@ -35,6 +38,7 @@ const LoginPage = async ({
   const { locale: rawLocale } = await params;
   const locale = rawLocale as Locale;
   setRequestLocale(locale);
+  await connection();
 
   const session = await auth();
   if (session?.user) {
