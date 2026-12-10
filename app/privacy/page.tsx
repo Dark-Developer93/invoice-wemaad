@@ -3,7 +3,6 @@ import { getTranslations } from "next-intl/server";
 
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
-import { auth } from "@/lib/auth";
 import { getBaseUrl } from "@/lib/urls";
 
 export const metadata: Metadata = {
@@ -26,8 +25,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default async function PrivacyPolicyPage() {
-  const [session, t] = await Promise.all([auth(), getTranslations("Legal")]);
-  const isAuthenticated = !!session;
+  const t = await getTranslations("Legal");
   const baseUrl = getBaseUrl();
 
   return (
@@ -164,7 +162,7 @@ export default async function PrivacyPolicyPage() {
           </Section>
         </div>
       </main>
-      <Footer isAuthenticated={isAuthenticated} />
+      <Footer />
     </div>
   );
 }

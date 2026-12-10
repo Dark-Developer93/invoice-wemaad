@@ -8,6 +8,10 @@ import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { getBaseUrl } from "@/lib/urls";
 import { localeDirection, type Locale } from "@/i18n/config";
+import {
+  pickMessages,
+  ROOT_CLIENT_NAMESPACES,
+} from "@/i18n/pickMessages";
 import "./globals.css";
 
 const barlow = Barlow({
@@ -19,16 +23,17 @@ const barlow = Barlow({
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["600", "700"],
   variable: "--font-display",
   display: "swap",
 });
 
 const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "700"],
   variable: "--font-arabic",
   display: "swap",
+  preload: false,
 });
 
 export const viewport: Viewport = {
@@ -121,15 +126,18 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = (await getLocale()) as Locale;
-  const messages = await getMessages();
+  const allMessages = await getMessages();
+  const messages = pickMessages(allMessages, [...ROOT_CLIENT_NAMESPACES]);
   const dir = localeDirection(locale);
+  const fontClassName =
+    locale === "ar"
+      ? `${barlow.variable} ${playfair.variable} ${plexArabic.variable}`
+      : `${barlow.variable} ${playfair.variable}`;
 
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
-      <body
-        className={`${barlow.variable} ${playfair.variable} ${plexArabic.variable} font-sans antialiased`}
-      >
-        <NextIntlClientProvider messages={messages}>
+      <body className={`${fontClassName} font-sans antialiased`}>
+        <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider
             attribute="class"
             defaultTheme="light"
