@@ -37,7 +37,7 @@ export const AUTH_CLIENT_NAMESPACES = [
   "Auth",
 ] as const;
 
-/** Dashboard client components (nav, tables, actions, errors). */
+/** Dashboard client components (nav, tables, actions, errors, reminders). */
 export const DASHBOARD_CLIENT_NAMESPACES = [
   "LocaleSwitcher",
   "Common",
@@ -45,6 +45,15 @@ export const DASHBOARD_CLIENT_NAMESPACES = [
   "Dashboard",
   "Invoices",
   "Clients",
+  "Reminders",
+  "Status",
+] as const;
+
+/** Public signed invoice share page (`/invoice/[id]`). */
+export const SHARE_CLIENT_NAMESPACES = [
+  "Common",
+  "ShareInvoice",
+  "Status",
 ] as const;
 
 /** Admin shell reuses dashboard nav translations. */

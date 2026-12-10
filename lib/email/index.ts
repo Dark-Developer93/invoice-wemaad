@@ -1,7 +1,12 @@
 import type { Transporter } from "nodemailer";
 import { z } from "zod";
 
-import { InvoiceEmailProps, ContactFormEmailProps, SystemAlertEmailProps } from "@/types";
+import {
+  InvoiceEmailProps,
+  ContactFormEmailProps,
+  SystemAlertEmailProps,
+  ClientPaymentClaimEmailProps,
+} from "@/types";
 import { env } from "@/lib/env";
 import { defaultLocale, type Locale } from "@/i18n/config";
 import { getEmailMessages, type EmailMessageKey } from "./getEmailMessages";
@@ -38,8 +43,14 @@ const EMAIL_SUBJECT_KEYS = {
   reminderInvoice: "reminderSubject",
   contactForm: "contactSubject",
   systemAlert: "systemAlertSubject",
+  clientPaymentClaim: "clientClaimSubject",
 } as const satisfies Record<
-  "newInvoice" | "updatedInvoice" | "reminderInvoice" | "contactForm" | "systemAlert",
+  | "newInvoice"
+  | "updatedInvoice"
+  | "reminderInvoice"
+  | "contactForm"
+  | "systemAlert"
+  | "clientPaymentClaim",
   EmailMessageKey
 >;
 
@@ -64,10 +75,18 @@ type SystemAlertSendEmailProps = {
   locale?: Locale;
 };
 
+type ClientPaymentClaimSendEmailProps = {
+  to: string;
+  templateName: "clientPaymentClaim";
+  variables: ClientPaymentClaimEmailProps;
+  locale?: Locale;
+};
+
 export type SendEmailProps =
   | InvoiceSendEmailProps
   | ContactFormSendEmailProps
-  | SystemAlertSendEmailProps;
+  | SystemAlertSendEmailProps
+  | ClientPaymentClaimSendEmailProps;
 
 export async function sendEmail(props: SendEmailProps) {
   const { to, templateName } = props;
@@ -94,13 +113,30 @@ export async function sendEmail(props: SendEmailProps) {
       break;
     }
     case "updatedInvoice": {
-      const { default: UpdatedInvoiceEmail } = await import("./templates/updatedInvoice");
-      emailHtml = await render(UpdatedInvoiceEmail({ ...props.variables, locale }));
+      const { default: UpdatedInvoiceEmail } = await import(
+        "./templates/updatedInvoice"
+      );
+      emailHtml = await render(
+        UpdatedInvoiceEmail({ ...props.variables, locale })
+      );
       break;
     }
     case "reminderInvoice": {
-      const { default: ReminderInvoiceEmail } = await import("./templates/reminderInvoice");
-      emailHtml = await render(ReminderInvoiceEmail({ ...props.variables, locale }));
+      const { default: ReminderInvoiceEmail } = await import(
+        "./templates/reminderInvoice"
+      );
+      emailHtml = await render(
+        ReminderInvoiceEmail({ ...props.variables, locale })
+      );
+      break;
+    }
+    case "clientPaymentClaim": {
+      const { default: ClientPaymentClaimEmail } = await import(
+        "./templates/clientPaymentClaim"
+      );
+      emailHtml = await render(
+        ClientPaymentClaimEmail({ ...props.variables, locale })
+      );
       break;
     }
     default: {

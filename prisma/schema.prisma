@@ -50,11 +50,18 @@ model User {
   // UI locale preference: "en" | "ar" (cookie is source for guests)
   locale   String  @default("en")
 
+  // Automatic payment reminders — OFF by default (no surprise client emails).
+  autoRemindersEnabled Boolean @default(false)
+  // Days relative to due date, e.g. [-3, 0, 3, 7] = 3 days before, due day, 3 & 7 after.
+  autoReminderSteps    Int[]   @default([-3, 0, 3, 7])
+
   isAdmin  Boolean @default(false)
   isActive Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  reminderLogs ReminderLog[]
 }
 
 model Account {
@@ -222,11 +229,23 @@ model Invoice {
 
   items Json
 
+  // Per-invoice opt-out of automatic reminders (manual Send Reminder still works).
+  autoRemindDisabled Boolean @default(false)
+  // Set when a client claims they already paid — pauses automatic reminders.
+  remindersPaused         Boolean   @default(false)
+  clientPaymentClaimedAt  DateTime?
+  clientPaymentClaimNote  String?
+  lastReminderAt          DateTime?
+  // Days-relative step that was last auto-sent (e.g. -3, 0, 3, 7).
+  lastReminderStep        Int?
+
   client   Client? @relation(fields: [clientId], references: [id])
   clientId String?
 
   recurringInvoice   RecurringInvoice? @relation(fields: [recurringInvoiceId], references: [id])
   recurringInvoiceId String?
+
+  reminderLogs ReminderLog[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -237,11 +256,30 @@ model Invoice {
   @@index([userId])
   @@index([clientId])
   @@index([status])
+  @@index([status, autoRemindDisabled, remindersPaused])
+  @@index([userId, status])
 }
 
 enum InvoiceStatus {
   PAID
   PENDING
+}
+
+// Idempotent record of which auto-reminder step was sent for an invoice.
+model ReminderLog {
+  id        String   @id @default(cuid())
+  invoiceId String
+  userId    String
+  // Days relative to due date (e.g. -3, 0, 3, 7).
+  step      Int
+  sentAt    DateTime @default(now())
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([invoiceId, step])
+  @@index([userId, sentAt])
+  @@index([invoiceId])
 }
 
 enum UpgradeRequestStatus {

@@ -35,6 +35,9 @@ export default function ReminderInvoiceEmail(
       invoiceDueDate={props.invoiceDueDate}
       invoiceAmount={props.invoiceAmount}
       invoiceLink={props.invoiceLink}
+      claimPaidLink={props.claimPaidLink}
+      claimPaidButtonText={t.alreadyPaidButton}
+      alreadyPaidHint={t.alreadyPaidHint}
     />
   );
 }

@@ -47,7 +47,19 @@ export function getBaseUrl(): string {
   return raw.replace(/\/$/, "");
 }
 
-export function getInvoiceUrl(
+/** Signed public HTML share page (summary + PDF + payment claim). */
+export function getInvoiceShareUrl(
+  invoiceId: string,
+  ttlSeconds: number = INVOICE_SHARE_TTL_SECONDS
+): string {
+  const expiresAtUnix = Math.floor(Date.now() / 1000) + ttlSeconds;
+  const sig = hmacPayload(invoiceId, expiresAtUnix);
+  const token = `${expiresAtUnix}.${sig}`;
+  return `${getBaseUrl()}/invoice/${invoiceId}?token=${token}`;
+}
+
+/** Signed PDF download URL (API route). */
+export function getInvoicePdfUrl(
   invoiceId: string,
   ttlSeconds: number = INVOICE_SHARE_TTL_SECONDS
 ): string {
@@ -55,6 +67,14 @@ export function getInvoiceUrl(
   const sig = hmacPayload(invoiceId, expiresAtUnix);
   const token = `${expiresAtUnix}.${sig}`;
   return `${getBaseUrl()}/api/invoice/${invoiceId}?token=${token}`;
+}
+
+/** @deprecated Prefer getInvoiceShareUrl for client-facing links. */
+export function getInvoiceUrl(
+  invoiceId: string,
+  ttlSeconds: number = INVOICE_SHARE_TTL_SECONDS
+): string {
+  return getInvoiceShareUrl(invoiceId, ttlSeconds);
 }
 
 export type InvoiceTokenVerification =

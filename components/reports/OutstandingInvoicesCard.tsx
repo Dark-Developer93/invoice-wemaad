@@ -7,6 +7,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import {
+  getDisplayInvoiceStatus,
+  getInvoiceDueDate,
+  statusBadgeClass,
+} from "@/lib/invoiceStatus";
+import { cn } from "@/lib/utils";
 
 interface OutstandingInvoice {
   id: string;
@@ -15,6 +21,7 @@ interface OutstandingInvoice {
   currency: string;
   date: Date;
   dueDate: number;
+  status?: "PAID" | "PENDING";
   clientName: string | null;
 }
 
@@ -48,9 +55,12 @@ export function OutstandingInvoicesCard({ invoices }: OutstandingInvoicesCardPro
       <CardContent>
         <ul className="divide-y">
           {invoices.map((inv) => {
-            const due = new Date(inv.date);
-            due.setDate(due.getDate() + inv.dueDate);
-            const isOverdue = due < new Date();
+            const due = getInvoiceDueDate(inv);
+            const displayStatus = getDisplayInvoiceStatus({
+              status: inv.status ?? "PENDING",
+              date: inv.date,
+              dueDate: inv.dueDate,
+            });
             const fmt = new Intl.NumberFormat("en-US", {
               style: "currency",
               currency: inv.currency,
@@ -66,7 +76,11 @@ export function OutstandingInvoicesCard({ invoices }: OutstandingInvoicesCardPro
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
                   <span className="font-semibold">{fmt}</span>
-                  {isOverdue && <Badge variant="destructive">Overdue</Badge>}
+                  {displayStatus === "OVERDUE" ? (
+                    <Badge className={cn("rounded-none", statusBadgeClass("OVERDUE"))}>
+                      Overdue
+                    </Badge>
+                  ) : null}
                 </div>
               </li>
             );

@@ -68,9 +68,9 @@ describe("getBaseUrl", () => {
 });
 
 describe("getInvoiceUrl", () => {
-  it("includes the invoiceId in the URL path", () => {
+  it("includes the invoiceId in the public share path", () => {
     const url = getInvoiceUrl("invoice-123");
-    expect(url).toContain("/api/invoice/invoice-123");
+    expect(url).toContain("/invoice/invoice-123");
   });
 
   it("appends an expiring token query parameter", () => {

@@ -115,6 +115,7 @@ export async function InvoiceList({ emptyButton }: { emptyButton?: ReactNode }) 
   const locale = (await getLocale()) as Locale;
   const t = await getTranslations("Invoices");
   const ts = await getTranslations("Status");
+  const tClaim = await getTranslations("Reminders");
 
   return (
     <>
@@ -140,13 +141,20 @@ export async function InvoiceList({ emptyButton }: { emptyButton?: ReactNode }) 
                     <span className="font-medium tabular-nums">
                       #{invoice.invoiceNumber}
                     </span>
-                    <Badge className={cn("rounded-none", statusBadgeClass(displayStatus))}>
-                      {displayStatus === "PAID"
-                        ? ts("paid")
-                        : displayStatus === "OVERDUE"
-                          ? ts("overdue")
-                          : ts("pending")}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-1 justify-end">
+                      <Badge className={cn("rounded-none", statusBadgeClass(displayStatus))}>
+                        {displayStatus === "PAID"
+                          ? ts("paid")
+                          : displayStatus === "OVERDUE"
+                            ? ts("overdue")
+                            : ts("pending")}
+                      </Badge>
+                      {invoice.clientPaymentClaimedAt && invoice.status === "PENDING" ? (
+                        <Badge className="rounded-none bg-orange-600 text-white hover:bg-orange-600">
+                          {tClaim("clientSaysPaid")}
+                        </Badge>
+                      ) : null}
+                    </div>
                   </div>
                   <div className="text-sm text-muted-foreground">
                     {invoice.client?.name || "—"}
@@ -204,18 +212,26 @@ export async function InvoiceList({ emptyButton }: { emptyButton?: ReactNode }) 
                         })}
                       </TableCell>
                       <TableCell>
-                        <Badge
-                          className={cn(
-                            "rounded-none font-normal",
-                            statusBadgeClass(displayStatus)
-                          )}
-                        >
-                          {displayStatus === "PAID"
-                            ? ts("paid")
-                            : displayStatus === "OVERDUE"
-                              ? ts("overdue")
-                              : ts("pending")}
-                        </Badge>
+                        <div className="flex flex-wrap items-center gap-1">
+                          <Badge
+                            className={cn(
+                              "rounded-none font-normal",
+                              statusBadgeClass(displayStatus)
+                            )}
+                          >
+                            {displayStatus === "PAID"
+                              ? ts("paid")
+                              : displayStatus === "OVERDUE"
+                                ? ts("overdue")
+                                : ts("pending")}
+                          </Badge>
+                          {invoice.clientPaymentClaimedAt &&
+                          invoice.status === "PENDING" ? (
+                            <Badge className="rounded-none bg-orange-600 text-white hover:bg-orange-600">
+                              {tClaim("clientSaysPaid")}
+                            </Badge>
+                          ) : null}
+                        </div>
                       </TableCell>
                       <TableCell className="tabular-nums">
                         {formatDate.short(invoice.createdAt, locale)}

@@ -13,6 +13,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import prisma from "@/lib/db";
 import { unstable_cache } from "next/cache";
 import { cacheTags } from "@/lib/cache";
+import {
+  getDisplayInvoiceStatus,
+  statusBadgeClass,
+} from "@/lib/invoiceStatus";
+import { cn } from "@/lib/utils";
 
 // Cached until invalidated by revalidateTag(cacheTags.invoices(userId)) in
 // every invoice-mutating action — no time-based staleness.
@@ -37,7 +42,11 @@ export function getRecentInvoices(userId: string) {
         take: 5,
       });
 
-      return invoices.map((invoice) => ({ ...invoice, total: Number(invoice.total) }));
+      return invoices.map((invoice) => ({
+        ...invoice,
+        total: Number(invoice.total),
+        date: new Date(invoice.date),
+      }));
     },
     ["recent-invoices", userId],
     { tags: [cacheTags.invoices(userId)] }
@@ -49,7 +58,9 @@ interface RecentInvoicesProps {
     id: string;
     total: number;
     currency: string;
-    status: string;
+    status: "PAID" | "PENDING" | string;
+    date: Date;
+    dueDate: number;
     client: {
       name: string | null;
       email: string | null;
@@ -93,10 +104,22 @@ export default function RecentInvoices({
                   })}
                 </p>
                 <Badge
-                  variant={item.status === "PAID" ? "outline" : "secondary"}
-                  className="mt-1"
+                  className={cn(
+                    "mt-1 rounded-none font-normal",
+                    statusBadgeClass(
+                      getDisplayInvoiceStatus({
+                        status: item.status === "PAID" ? "PAID" : "PENDING",
+                        date: item.date,
+                        dueDate: item.dueDate,
+                      })
+                    )
+                  )}
                 >
-                  {item.status}
+                  {getDisplayInvoiceStatus({
+                    status: item.status === "PAID" ? "PAID" : "PENDING",
+                    date: item.date,
+                    dueDate: item.dueDate,
+                  })}
                 </Badge>
               </div>
             </div>

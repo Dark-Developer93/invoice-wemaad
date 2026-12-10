@@ -45,11 +45,13 @@ function isProtectedPath(pathname: string): boolean {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // API, Auth.js/magic-link pages, and Next internals: no locale prefix.
-  // `/auth/verify` must stay unprefixed — that is the URL emailed to users.
+  // API, Auth.js/magic-link, signed invoice share pages, and Next internals:
+  // no locale prefix. `/auth/verify` and `/invoice/[id]` stay unprefixed —
+  // those are the URLs emailed to users.
   if (
     pathname.startsWith("/api/") ||
     pathname.startsWith("/auth/") ||
+    pathname.startsWith("/invoice/") ||
     pathname.startsWith("/_next/") ||
     pathname.includes(".")
   ) {

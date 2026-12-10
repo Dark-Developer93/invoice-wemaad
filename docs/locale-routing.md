@@ -4,7 +4,7 @@
 
 **Locale-prefixed everywhere for UI routes** (`/en/...`, `/ar/...`).
 
-API routes (`/api/...`), Auth.js/magic-link pages (`/auth/verify`, `/auth/error`), sitemap, robots, and hashed/static assets stay unprefixed. Emails must keep linking to `/auth/verify` (see `lib/magicLink.ts`).
+API routes (`/api/...`), Auth.js/magic-link pages (`/auth/verify`, `/auth/error`), signed invoice share pages (`/invoice/[id]`), sitemap, robots, and hashed/static assets stay unprefixed. Emails must keep linking to `/auth/verify` and `/invoice/...` (see `lib/magicLink.ts`, `getInvoiceShareUrl`).
 
 ## Why not cookie-only for the dashboard?
 
