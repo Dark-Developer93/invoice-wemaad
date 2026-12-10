@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
@@ -20,7 +20,7 @@ export async function generateMetadata({
     title: "Privacy Policy",
     description: "How WeMaAd Invoice collects, uses, and protects your information.",
     alternates: {
-      canonical: `/${locale}/privacy`,
+      canonical: `/{locale}/privacy`,
       languages: {
         en: "/en/privacy",
         ar: "/ar/privacy",
@@ -30,13 +30,15 @@ export async function generateMetadata({
   };
 }
 
-const LAST_UPDATED = "August 8, 2026";
-
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mb-8">
-      <h2 className="text-xl font-semibold text-foreground mb-3">{title}</h2>
-      <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">{children}</div>
+      <h2 className="font-display text-xl tracking-tight text-foreground mb-3">
+        {title}
+      </h2>
+      <div className="space-y-3 text-sm leading-relaxed text-muted-foreground">
+        {children}
+      </div>
     </section>
   );
 }
@@ -48,15 +50,21 @@ export default async function PrivacyPolicyPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const t = await getTranslations("Legal");
   const baseUrl = getBaseUrl();
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       <main className="w-full max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         <Navbar />
-        <div className="max-w-3xl mx-auto py-10 md:py-16">
-          <h1 className="text-3xl font-bold text-foreground mb-2">Privacy Policy</h1>
-          <p className="text-sm text-muted-foreground mb-10">Last updated: {LAST_UPDATED}</p>
+        <div className="max-w-3xl mx-auto py-10 md:py-16 animate-fade-up">
+          <h1 className="font-display text-3xl tracking-tight text-foreground mb-2">
+            {t("privacyTitle")}
+          </h1>
+          <div className="press-rule-cyan mb-4" />
+          <p className="text-sm text-muted-foreground mb-10">
+            {t("lastUpdated", { date: t("lastUpdatedDate") })}
+          </p>
 
           <Section title="1. Introduction">
             <p>
@@ -76,7 +84,7 @@ export default async function PrivacyPolicyPage({
           </Section>
 
           <Section title="3. How We Use Your Information">
-            <ul className="list-disc pl-5 space-y-2">
+            <ul className="list-disc ps-5 space-y-2">
               <li>To provide, operate, and maintain the Service — creating and sending invoices, tracking payment status, and running recurring billing.</li>
               <li>To authenticate you and keep your account secure.</li>
               <li>To send you transactional emails: invoice notifications, payment reminders, and account-related notices. We do not send marketing email unless you separately opt in.</li>
@@ -145,7 +153,7 @@ export default async function PrivacyPolicyPage({
             </p>
           </Section>
 
-          <Section title="10. Children's Privacy">
+          <Section title="10. Children&apos;s Privacy">
             <p>
               The Service is intended for business use and is not directed at children. We do
               not knowingly collect personal information from anyone under 16.

@@ -24,7 +24,10 @@ export async function MagicLinkSignInForm({
       {params.callbackUrl ? (
         <input type="hidden" name="callbackUrl" value={params.callbackUrl} />
       ) : null}
-      <Button type="submit" className="w-full rounded-none">
+      <Button
+        type="submit"
+        className="w-full rounded-none uppercase tracking-wider text-xs"
+      >
         {t("confirmSignIn")}
       </Button>
     </form>

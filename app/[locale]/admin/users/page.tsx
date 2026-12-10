@@ -148,7 +148,7 @@ async function AdminUsersContent() {
                             : "—"}
                         </span>
                         {user.isAdmin && (
-                          <Badge variant="outline" className="text-xs text-blue-600 border-blue-600">
+                          <Badge variant="outline" className="text-xs border-foreground/40">
                             Admin
                           </Badge>
                         )}

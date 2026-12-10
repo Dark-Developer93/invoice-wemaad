@@ -29,11 +29,20 @@ const SubmitButton = ({
   return (
     <>
       {isLoading ? (
-        <Button disabled className="w-full" variant={variant}>
+        <Button
+          disabled
+          className="w-full rounded-none uppercase tracking-wider text-xs"
+          variant={variant}
+        >
           <Loader2 className="size-4 me-2 animate-spin" /> {t("pleaseWait")}
         </Button>
       ) : (
-        <Button type="submit" className="w-full" variant={variant} form={form}>
+        <Button
+          type="submit"
+          className="w-full rounded-none uppercase tracking-wider text-xs"
+          variant={variant}
+          form={form}
+        >
           {text}
         </Button>
       )}

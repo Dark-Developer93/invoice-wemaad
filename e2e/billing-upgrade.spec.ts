@@ -28,8 +28,8 @@ test.beforeEach(async () => {
 
 async function requestUpgrade(userPage: Page) {
   await userPage.goto("/dashboard/billing");
-  await userPage.getByRole("button", { name: "Request Upgrade" }).first().click();
-// Server-action form submit refreshes RSC payload; under load the pending
+  await userPage.getByRole("button", { name: /request upgrade/i }).first().click();
+  // Server-action form submit refreshes RSC payload; under load the pending
   // banner can lag — reload once if the first paint misses it.
   const pending = userPage.getByText("pending review");
   try {

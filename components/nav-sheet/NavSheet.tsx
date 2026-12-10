@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Menu } from "lucide-react";
-import Image from "next/image";
+
+import { BrandMark } from "@/components/brand/BrandMark";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { DashboardLinks } from "@/components/dashboard-links/DashboardLinks";
-import Logo from "@/public/logo.png";
 import { usePathname } from "@/i18n/navigation";
 
 export function NavSheet({
@@ -18,6 +19,7 @@ export function NavSheet({
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const tAdmin = useTranslations("Admin");
 
   useEffect(() => {
     setOpen(false);
@@ -35,16 +37,12 @@ export function NavSheet({
         <span className="sr-only">Toggle navigation</span>
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="left" className="w-[280px] p-0">
+        <SheetContent side="left" className="w-[280px] p-0 rounded-none">
           <div className="flex flex-col h-full">
-            <div className="h-14 flex items-center border-b px-4 shrink-0">
-              <Image src={Logo} alt="Logo" className="size-7 shrink-0" />
-              <SheetTitle className="ml-2 font-bold text-lg leading-none">
-                {isAdmin ? (
-                  <><span className="text-blue-600">Admin</span> Panel</>
-                ) : (
-                  <>Invoice<span className="text-blue-600">WeMaAd</span></>
-                )}
+            <div className="h-14 flex items-center gap-3 border-b px-4 shrink-0">
+              <BrandMark href={isAdmin ? "/admin" : "/"} size="sm" />
+              <SheetTitle className="font-display text-sm tracking-tight leading-none">
+                {isAdmin ? tAdmin("panel") : "WeMaAd"}
               </SheetTitle>
             </div>
             <nav className="grid items-start px-2 text-sm font-medium py-4">

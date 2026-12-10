@@ -3,7 +3,10 @@
 import { useActionState } from "react";
 import { useForm } from "@conform-to/react";
 import { parseWithZod } from "@conform-to/zod/v4";
+import { useTranslations } from "next-intl";
 
+import { AuthShell } from "@/components/auth-shell/AuthShell";
+import { BrandMark } from "@/components/brand/BrandMark";
 import {
   Card,
   CardContent,
@@ -18,6 +21,7 @@ import { onboardUser } from "@/app/actions/onboarding";
 import { onboardingSchema } from "@/lib/zodSchemas";
 
 export default function Onboarding() {
+  const t = useTranslations("Onboarding");
   const [lastResult, action, isPending] = useActionState(onboardUser, null);
   const [form, fields] = useForm({
     lastResult,
@@ -31,17 +35,17 @@ export default function Onboarding() {
     shouldValidate: "onBlur",
     shouldRevalidate: "onInput",
   });
+
   return (
-    <div className="min-h-screen w-screen flex items-center justify-center">
-      <div className="absolute inset-0 -z-10 h-full w-full bg-white bg-[linear-gradient(to_right,#f0f0f0_1px,transparent_1px),linear-gradient(to_bottom,#f0f0f0_1px,transparent_1px)] bg-[size:6rem_4rem]">
-        <div className="absolute bottom-0 left-0 right-0 top-0 bg-[radial-gradient(circle_500px_at_50%_200px,#C9EBFF,transparent)]"></div>
-      </div>
-      <Card className="max-w-sm mx-auto">
+    <AuthShell localeMode="prefix">
+      <Card className="max-w-sm w-full rounded-none border-border shadow-none animate-fade-up">
         <CardHeader>
-          <CardTitle className="text-xl">You are almost finished!</CardTitle>
-          <CardDescription>
-            Enter your information to create an account
-          </CardDescription>
+          <BrandMark className="mb-4" href={null} />
+          <div className="press-rule-cyan mb-4" />
+          <CardTitle className="font-display text-2xl tracking-tight">
+            {t("title")}
+          </CardTitle>
+          <CardDescription>{t("description")}</CardDescription>
         </CardHeader>
         <CardContent>
           <form
@@ -53,44 +57,50 @@ export default function Onboarding() {
           >
             <div className="grid grid-cols-2 gap-4">
               <div className="flex flex-col gap-2">
-                <Label>First Name</Label>
+                <Label htmlFor={fields.firstName.id}>{t("firstName")}</Label>
                 <Input
+                  id={fields.firstName.id}
                   name={fields.firstName.name}
                   key={fields.firstName.key}
                   defaultValue={fields.firstName.initialValue}
-                  placeholder="John"
+                  placeholder={t("firstNamePlaceholder")}
+                  className="rounded-none"
                 />
-                <p className="text-red-500 text-sm">
+                <p className="text-destructive text-sm">
                   {fields.firstName.errors}
                 </p>
               </div>
               <div className="grid gap-2">
-                <Label>Last Name</Label>
+                <Label htmlFor={fields.lastName.id}>{t("lastName")}</Label>
                 <Input
+                  id={fields.lastName.id}
                   name={fields.lastName.name}
                   key={fields.lastName.key}
                   defaultValue={fields.lastName.initialValue}
-                  placeholder="Doe"
+                  placeholder={t("lastNamePlaceholder")}
+                  className="rounded-none"
                 />
-                <p className="text-red-500 text-sm">{fields.lastName.errors}</p>
+                <p className="text-destructive text-sm">{fields.lastName.errors}</p>
               </div>
             </div>
 
             <div className="grid gap-2">
-              <Label>Address</Label>
+              <Label htmlFor={fields.address.id}>{t("address")}</Label>
               <Input
+                id={fields.address.id}
                 name={fields.address.name}
                 key={fields.address.key}
                 defaultValue={fields.address.initialValue}
-                placeholder="Chad street 123"
+                placeholder={t("addressPlaceholder")}
+                className="rounded-none"
               />
-              <p className="text-red-500 text-sm">{fields.address.errors}</p>
+              <p className="text-destructive text-sm">{fields.address.errors}</p>
             </div>
 
-            <SubmitButton text="Finish onboarding" isLoading={isPending} />
+            <SubmitButton text={t("submit")} isLoading={isPending} />
           </form>
         </CardContent>
       </Card>
-    </div>
+    </AuthShell>
   );
 }
