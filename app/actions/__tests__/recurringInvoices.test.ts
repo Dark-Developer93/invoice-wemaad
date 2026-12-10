@@ -44,12 +44,10 @@ vi.mock("next/cache", () => ({
 import prisma from "@/lib/db";
 import { getUserUsage } from "@/lib/usage";
 import { sendEmail } from "@/lib/email/index";
-import {
-  processRecurringInvoices,
-  toggleRecurringInvoice,
-  deleteRecurringInvoice,
-} from "../recurringInvoices";
+import { processRecurringInvoices } from "@/lib/processRecurringInvoices";
+import { toggleRecurringInvoice, deleteRecurringInvoice } from "../recurringInvoices";
 import { getRequiredUserId } from "@/lib/session";
+import * as recurringActions from "../recurringInvoices";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -143,6 +141,14 @@ function mockTransactionOnce({
   db.$transaction.mockImplementationOnce(async (fn: (tx: unknown) => Promise<unknown>) => fn(tx));
   return tx;
 }
+
+describe("processRecurringInvoices auth boundary", () => {
+  it("is not exported from the server-actions module (not client-callable)", () => {
+    expect(
+      Object.prototype.hasOwnProperty.call(recurringActions, "processRecurringInvoices")
+    ).toBe(false);
+  });
+});
 
 describe("processRecurringInvoices", () => {
   it("does nothing when no due invoices exist", async () => {
