@@ -41,6 +41,14 @@ const BASELINE_FEATURES = [
   "Automated invoice emails",
 ];
 
+// Features that are not implemented — strip them from PlanConfig.extraFeatures
+// so stale admin/DB marketing copy cannot reintroduce false claims.
+const UNIMPLEMENTED_FEATURE = /team collaboration|api access|multi-?user|14-?day free trial/i;
+
+function publicExtraFeatures(features: string[]): string[] {
+  return features.filter((feature) => !UNIMPLEMENTED_FEATURE.test(feature));
+}
+
 interface CompareRow {
   label: string;
   value: (plan: MarketingPlanData) => string | boolean;
@@ -53,9 +61,6 @@ const COMPARE_ROWS: CompareRow[] = [
   { label: "Recurring invoices", value: (p) => p.recurringInvoices },
   { label: "Analytics & reports", value: (p) => p.analytics },
   { label: "Custom branding", value: (p) => p.customBranding },
-  { label: "Team collaboration", value: (p) => p.teamCollaboration },
-  { label: "API access", value: (p) => p.apiAccess },
-  { label: "Multi-user access", value: (p) => p.multiUser },
 ];
 
 const PricingSection = ({
@@ -93,8 +98,8 @@ const PricingSection = ({
           Choose your plan
         </h2>
         <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-[90vw] md:max-w-2xl mx-auto">
-          Start with our free tier and upgrade as you grow. All plans include
-          14-day free trial.
+          Start with our free tier and upgrade as you grow. Paid plans are
+          activated manually after an upgrade request.
         </p>
       </div>
 
@@ -123,7 +128,7 @@ const PricingSection = ({
           const cardFeatures = [
             `${plan.invoiceLimit ?? "Unlimited"} invoices per month`,
             `${plan.emailLimit ?? "Unlimited"} emails per month`,
-            ...plan.extraFeatures,
+            ...publicExtraFeatures(plan.extraFeatures),
           ];
 
           return (

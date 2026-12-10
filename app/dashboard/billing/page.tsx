@@ -84,9 +84,6 @@ async function BillingContent({ userId }: { userId: string }) {
   if (!currentFeatures.recurringInvoices) lockedFeatures.push("Recurring invoices");
   if (!currentFeatures.analytics) lockedFeatures.push("Analytics & reports");
   if (!currentFeatures.customBranding) lockedFeatures.push("Custom branding");
-  if (!currentFeatures.teamCollaboration) lockedFeatures.push("Team collaboration");
-  if (!currentFeatures.apiAccess) lockedFeatures.push("API access");
-  if (!currentFeatures.multiUser) lockedFeatures.push("Multi-user access");
 
   return (
     <>
@@ -200,14 +197,6 @@ async function BillingContent({ userId }: { userId: string }) {
                       <XCircle className="size-3.5 text-muted-foreground/50" />
                     )}
                     Custom branding
-                  </p>
-                  <p className="flex items-center gap-1">
-                    {planConfig.teamCollaboration ? (
-                      <CheckCircle2 className="size-3.5 text-emerald-500" />
-                    ) : (
-                      <XCircle className="size-3.5 text-muted-foreground/50" />
-                    )}
-                    Team collaboration
                   </p>
                 </CardContent>
                 <CardFooter>

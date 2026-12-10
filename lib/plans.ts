@@ -84,8 +84,6 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
       "Everything in Starter",
       "Advanced analytics",
       "Custom branding",
-      "Team collaboration",
-      "Basic API access",
       "Priority support",
     ],
     popular: true,
@@ -103,8 +101,6 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
     description: "For large organizations",
     extraFeatures: [
       "Everything in Pro",
-      "Multi-user access",
-      "Advanced API access",
       "Full custom branding",
       "Custom integrations",
       "Dedicated support",
