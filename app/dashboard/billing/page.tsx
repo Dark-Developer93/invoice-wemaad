@@ -87,7 +87,7 @@ async function BillingContent({ userId }: { userId: string }) {
   const currentFeatures = planConfigs[currentPlan];
 
   const lockedFeatures: string[] = [];
-  if (!currentFeatures.recurringInvoices) lockedFeatures.push(tp("rowRecurring"));
+if (!currentFeatures.recurringInvoices) lockedFeatures.push(tp("rowRecurring"));
   if (!currentFeatures.analytics) lockedFeatures.push(tp("rowAnalytics"));
   if (!currentFeatures.customBranding) lockedFeatures.push(tp("rowBranding"));
 
@@ -210,7 +210,7 @@ async function BillingContent({ userId }: { userId: string }) {
                     ) : (
                       <XCircle className="size-3.5 text-muted-foreground/50" />
                     )}
-                    {tp("rowBranding")}
+{tp("rowBranding")}
                   </p>
                 </CardContent>
                 <CardFooter>

@@ -1,6 +1,6 @@
 "use server";
 
-import { parseWithZod } from "@conform-to/zod";
+import { parseWithZod } from "@conform-to/zod/v4";
 import { SubmissionResult } from "@conform-to/react";
 
 import { revalidatePath, revalidateTag } from "next/cache";

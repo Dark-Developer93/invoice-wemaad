@@ -18,7 +18,7 @@ export const recurringInvoiceSchema = z
     fromAddress: z.string().min(1, "Your address is required").max(500, "Address is too long"),
     clientId: z.string().min(1, "Client is required"),
     currency: z.enum(["USD", "EUR", "EGP"], {
-      errorMap: () => ({ message: "Invalid currency" }),
+      error: "Invalid currency",
     }),
     dueDate: z.number().min(0, "Due date is required"),
     items: invoiceItemsSchema,

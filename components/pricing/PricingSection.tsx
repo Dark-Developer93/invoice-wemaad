@@ -79,7 +79,7 @@ const PricingSection = ({
   };
 
   return (
-    <section id="pricing" className="relative py-16 md:py-24 border-t border-border">
+<section id="pricing" className="relative py-16 md:py-24 border-t border-border">
       <div className="max-w-2xl mb-10 md:mb-14">
         <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground mb-3">
           {t("eyebrow")}

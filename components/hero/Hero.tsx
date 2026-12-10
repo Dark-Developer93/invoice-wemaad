@@ -40,7 +40,7 @@ export default async function Hero() {
             ? "Professional invoice. Get paid anywhere."
             : "فاتورة احترافية. تُدفع في أي مكان."}
         </p>
-        <p className="max-w-md text-base text-muted-foreground leading-relaxed">
+<p className="max-w-md text-base text-muted-foreground leading-relaxed">
           {t("description")}
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-3">

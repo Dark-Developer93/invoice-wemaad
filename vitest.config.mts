@@ -1,5 +1,8 @@
 import { defineConfig } from "vitest/config";
-import { resolve } from "path";
+import { dirname, resolve } from "path";
+import { fileURLToPath } from "url";
+
+const root = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   // Vitest 4 / Vite 8 uses oxc for transform; esbuild.jsx is ignored.
@@ -16,7 +19,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": resolve(__dirname, "."),
+      "@": resolve(root, "."),
     },
   },
 });
