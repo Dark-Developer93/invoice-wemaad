@@ -78,7 +78,7 @@ test("create, edit, mark as paid, and delete an invoice", { tag: "@smoke" }, asy
   await page.getByRole("menuitem", { name: "Mark as Paid" }).click();
   await expect(page).toHaveURL(/\/paid$/);
   await page.getByRole("button", { name: "Mark as Paid" }).click();
-  await expect(page).toHaveURL(/\/dashboard\/invoices$/);
+  await expect(page).toHaveURL(/\/(en|ar)\/dashboard\/invoices$/);
   await expect(page.getByRole("row").filter({ hasText: clientName }).getByText("PAID")).toBeVisible();
 
   // ── Delete ──────────────────────────────────────────────────────────────
@@ -87,6 +87,6 @@ test("create, edit, mark as paid, and delete an invoice", { tag: "@smoke" }, asy
   await page.getByRole("menuitem", { name: "Delete Invoice" }).click();
   await expect(page).toHaveURL(/\/delete$/);
   await page.getByRole("button", { name: "Delete Invoice" }).click();
-  await expect(page).toHaveURL(/\/dashboard\/invoices$/);
+  await expect(page).toHaveURL(/\/(en|ar)\/dashboard\/invoices$/);
   await expect(page.getByRole("row").filter({ hasText: clientName })).toHaveCount(0);
 });

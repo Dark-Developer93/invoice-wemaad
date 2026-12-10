@@ -1,14 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AlertCircle, ArrowLeft, Mail } from "lucide-react";
-
-export const metadata: Metadata = {
-  title: "Verify Email",
-  description: "Check your email for a magic link to sign in to WeMaAd Invoice.",
-  robots: { index: false, follow: false },
-};
 
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -20,8 +13,24 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
+import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/config";
 
-const Verify = async () => {
+export const metadata: Metadata = {
+  title: "Verify Email",
+  description: "Check your email for a magic link to sign in to WeMaAd Invoice.",
+  robots: { index: false, follow: false },
+};
+
+const Verify = async ({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) => {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale as Locale;
+  setRequestLocale(locale);
+
   const [session, t] = await Promise.all([auth(), getTranslations("Auth")]);
 
   if (session?.user) {

@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ClientForm } from "./clientForm";
-import { Client } from "@/app/dashboard/clients/columns";
+import { Client } from "@/app/[locale]/dashboard/clients/columns";
 import { Plus } from "lucide-react";
 import { useControllableOpenState } from "@/lib/hooks/useControllableOpenState";
 

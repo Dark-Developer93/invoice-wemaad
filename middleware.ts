@@ -1,38 +1,75 @@
+import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
+
+import { routing } from "./i18n/routing";
+
+const intlMiddleware = createMiddleware(routing);
 
 // Auth.js session strategy is "database" (Prisma-backed), which isn't
 // Edge-runtime safe, so middleware can't call auth() directly here. Full
-// session/role validation still happens in app/dashboard/layout.tsx and
-// app/admin/layout.tsx via requireUser()/requireAdmin(). This middleware is
-// a coarse defense-in-depth net: it rejects requests to protected routes
-// that don't even carry a session cookie, so a route that forgets to call
-// its own auth check (as happened with the invoice PDF route) doesn't end
-// up fully unprotected.
-const SESSION_COOKIE_NAMES = ["authjs.session-token", "__Secure-authjs.session-token"];
+// session/role validation still happens in app/[locale]/dashboard/layout.tsx
+// and app/[locale]/admin/layout.tsx via requireUser()/requireAdmin(). This
+// middleware is a coarse defense-in-depth net: it rejects requests to
+// protected routes that don't even carry a session cookie.
+const SESSION_COOKIE_NAMES = [
+  "authjs.session-token",
+  "__Secure-authjs.session-token",
+];
 
 function hasSessionCookie(request: NextRequest): boolean {
   return SESSION_COOKIE_NAMES.some((name) => request.cookies.has(name));
 }
 
+function stripLocalePrefix(pathname: string): string {
+  for (const locale of routing.locales) {
+    if (pathname === `/${locale}`) return "/";
+    if (pathname.startsWith(`/${locale}/`)) {
+      return pathname.slice(locale.length + 1) || "/";
+    }
+  }
+  return pathname;
+}
+
+function isProtectedPath(pathname: string): boolean {
+  const path = stripLocalePrefix(pathname);
+  return (
+    path === "/dashboard" ||
+    path.startsWith("/dashboard/") ||
+    path === "/admin" ||
+    path.startsWith("/admin/") ||
+    path.startsWith("/api/dashboard/") ||
+    path.startsWith("/api/reports/")
+  );
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  if (!hasSessionCookie(request)) {
-    if (pathname.startsWith("/api/")) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  // API + Next internals: no locale prefix handling.
+  if (
+    pathname.startsWith("/api/") ||
+    pathname.startsWith("/_next/") ||
+    pathname.includes(".")
+  ) {
+    if (isProtectedPath(pathname) && !hasSessionCookie(request)) {
+      if (pathname.startsWith("/api/")) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
     }
-    const loginUrl = new URL("/login", request.url);
+    return NextResponse.next();
+  }
+
+  if (isProtectedPath(pathname) && !hasSessionCookie(request)) {
+    const loginUrl = new URL(`/${routing.defaultLocale}/login`, request.url);
+    // Preserve the originally requested path for post-login UX if needed later.
+    loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  return NextResponse.next();
+  return intlMiddleware(request);
 }
 
 export const config = {
-  matcher: [
-    "/dashboard/:path*",
-    "/admin/:path*",
-    "/api/dashboard/:path*",
-    "/api/reports/:path*",
-  ],
+  // Match all pathnames except Next internals and static files with extensions.
+  matcher: ["/((?!_next|.*\\..*).*)"],
 };

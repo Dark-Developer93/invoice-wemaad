@@ -6,7 +6,7 @@ import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { toast } from "sonner";
-import { Client } from "@/app/dashboard/clients/columns";
+import { Client } from "@/app/[locale]/dashboard/clients/columns";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { clientFormSchema } from "@/lib/zodSchemas";
 import { createClient, editClient } from "@/app/actions/clients";

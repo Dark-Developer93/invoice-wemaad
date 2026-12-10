@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Client } from "@/app/dashboard/clients/columns";
+import { Client } from "@/app/[locale]/dashboard/clients/columns";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useControllableOpenState } from "@/lib/hooks/useControllableOpenState";
 

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 
 import {
@@ -17,6 +16,7 @@ import {
   AUTH_CLIENT_NAMESPACES,
   pickMessages,
 } from "@/i18n/pickMessages";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/config";
 import { LoginForm } from "./LoginForm";
 
@@ -27,18 +27,24 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const LoginPage = async () => {
+const LoginPage = async ({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) => {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale as Locale;
+  setRequestLocale(locale);
+
   const session = await auth();
   if (session?.user) {
     redirect("/dashboard");
   }
 
-  const [localeRaw, allMessages, t] = await Promise.all([
-    getLocale(),
+  const [allMessages, t] = await Promise.all([
     getMessages(),
     getTranslations("Auth"),
   ]);
-  const locale = localeRaw as Locale;
   const messages = pickMessages(allMessages, [...AUTH_CLIENT_NAMESPACES]);
 
   return (

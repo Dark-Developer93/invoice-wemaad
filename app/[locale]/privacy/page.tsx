@@ -1,13 +1,34 @@
 import type { Metadata } from "next";
+import { setRequestLocale } from "next-intl/server";
+
 import Navbar from "@/components/navbar/Navbar";
 import Footer from "@/components/footer/Footer";
 import { getBaseUrl } from "@/lib/urls";
+import { routing } from "@/i18n/routing";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "How WeMaAd Invoice collects, uses, and protects your information.",
-  alternates: { canonical: "/privacy" },
-};
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: "Privacy Policy",
+    description: "How WeMaAd Invoice collects, uses, and protects your information.",
+    alternates: {
+      canonical: `/${locale}/privacy`,
+      languages: {
+        en: "/en/privacy",
+        ar: "/ar/privacy",
+        "x-default": "/en/privacy",
+      },
+    },
+  };
+}
 
 const LAST_UPDATED = "August 8, 2026";
 
@@ -20,7 +41,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export default async function PrivacyPolicyPage() {
+export default async function PrivacyPolicyPage({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   const baseUrl = getBaseUrl();
 
   return (

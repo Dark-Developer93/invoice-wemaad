@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { Check } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { useClientSession } from "@/components/auth-session/useClientSession";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { planPriceEgp } from "@/lib/plans";
 

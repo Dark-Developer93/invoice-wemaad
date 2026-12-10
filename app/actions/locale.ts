@@ -30,5 +30,7 @@ export async function setLocalePreference(locale: string) {
   }
 
   revalidatePath("/", "layout");
+  revalidatePath("/en", "layout");
+  revalidatePath("/ar", "layout");
   return { success: true as const, locale: nextLocale };
 }

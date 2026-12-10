@@ -63,6 +63,7 @@ test("editing a plan's marketing tagline updates the public homepage", async ({ 
   const publicCtx = await page.context().browser()!.newContext();
   const publicPage = await publicCtx.newPage();
   await publicPage.goto("/");
+  await expect(publicPage).toHaveURL(/\/(en|ar)(\/)?$/);
   await expect(publicPage.getByText(tagline)).toBeVisible();
   await publicCtx.close();
 });

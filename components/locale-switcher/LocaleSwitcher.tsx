@@ -1,10 +1,10 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
 import { setLocalePreference } from "@/app/actions/locale";
+import { usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
 
@@ -12,13 +12,14 @@ export function LocaleSwitcher({ className }: { className?: string }) {
   const t = useTranslations("LocaleSwitcher");
   const locale = useLocale() as Locale;
   const router = useRouter();
+  const pathname = usePathname();
   const [pending, startTransition] = useTransition();
 
   function switchTo(next: Locale) {
     if (next === locale || pending) return;
     startTransition(async () => {
       await setLocalePreference(next);
-      router.refresh();
+      router.replace(pathname, { locale: next });
     });
   }
 
@@ -26,7 +27,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
     <div
       className={cn(
         "inline-flex items-center border border-border text-xs uppercase tracking-wider",
-        className
+        className,
       )}
       role="group"
       aria-label={t("label")}
@@ -39,7 +40,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
           "px-2.5 py-1.5 transition-colors",
           locale === "en"
             ? "bg-primary text-primary-foreground"
-            : "hover:bg-muted"
+            : "hover:bg-muted",
         )}
       >
         EN
@@ -52,7 +53,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
           "px-2.5 py-1.5 transition-colors border-s border-border",
           locale === "ar"
             ? "bg-primary text-primary-foreground"
-            : "hover:bg-muted"
+            : "hover:bg-muted",
         )}
       >
         ع

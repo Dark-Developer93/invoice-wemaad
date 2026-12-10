@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getMessages, setRequestLocale } from "next-intl/server";
 
 import Features from "@/components/features/Features";
 import Hero from "@/components/hero/Hero";
@@ -15,21 +15,35 @@ import {
   MARKETING_CLIENT_NAMESPACES,
   pickMessages,
 } from "@/i18n/pickMessages";
+import { routing } from "@/i18n/routing";
 import type { Locale } from "@/i18n/config";
 
 const SITE_URL = getBaseUrl();
 
-export const metadata: Metadata = {
-  title: "WeMaAd Invoice – Professional Invoicing & Billing Software",
-  description:
-    "Create, send, and track professional invoices in English or Arabic. WeMaAd Invoice helps freelancers and small businesses manage clients, automate recurring billing, and get paid faster.",
-  alternates: {
-    canonical: "/",
-  },
-  other: {
-    "og:updated_time": new Date().toISOString(),
-  },
-};
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  return {
+    title: "WeMaAd Invoice – Professional Invoicing & Billing Software",
+    description:
+      "Create, send, and track professional invoices in English or Arabic. WeMaAd Invoice helps freelancers and small businesses manage clients, automate recurring billing, and get paid faster.",
+    alternates: {
+      canonical: `/${locale}`,
+      languages: {
+        en: "/en",
+        ar: "/ar",
+        "x-default": "/en",
+      },
+    },
+  };
+}
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -83,8 +97,15 @@ const jsonLd = {
   ],
 };
 
-const Home = async () => {
-  const locale = (await getLocale()) as Locale;
+const Home = async ({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) => {
+  const { locale: rawLocale } = await params;
+  const locale = rawLocale as Locale;
+  setRequestLocale(locale);
+
   const allMessages = await getMessages();
   const messages = pickMessages(allMessages, [...MARKETING_CLIENT_NAMESPACES]);
 
