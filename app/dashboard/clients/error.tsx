@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 export default function ClientsError({
@@ -10,17 +11,18 @@ export default function ClientsError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useTranslations("Errors");
   useEffect(() => {
     console.error(error);
   }, [error]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-      <h2 className="text-xl font-semibold">Something went wrong</h2>
+      <h2 className="text-xl font-semibold">{t("somethingWrong")}</h2>
       <p className="text-muted-foreground text-sm max-w-sm text-center">
-        An unexpected error occurred loading your clients. Please try again.
+        {t("unexpected")}
       </p>
-      <Button onClick={reset}>Try again</Button>
+      <Button onClick={reset}>{t("tryAgain")}</Button>
     </div>
   );
 }

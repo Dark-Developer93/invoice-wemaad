@@ -1,13 +1,19 @@
 import { Currency } from "@/types";
+import { localeTag, type Locale } from "@/i18n/config";
 
-interface iAppProps {
+interface FormatCurrencyProps {
   amount: number;
   currency: Currency;
+  locale?: Locale;
 }
 
-export function formatCurrency({ amount, currency }: iAppProps) {
-  return new Intl.NumberFormat("en-US", {
+export function formatCurrency({
+  amount,
+  currency,
+  locale = "en",
+}: FormatCurrencyProps) {
+  return new Intl.NumberFormat(localeTag(locale), {
     style: "currency",
-    currency: currency,
+    currency,
   }).format(amount);
 }

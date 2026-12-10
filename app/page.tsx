@@ -15,7 +15,7 @@ const SITE_URL = getBaseUrl();
 export const metadata: Metadata = {
   title: "WeMaAd Invoice – Professional Invoicing & Billing Software",
   description:
-    "Create, send, and track professional invoices in minutes. WeMaAd Invoice helps freelancers and small businesses manage clients, automate recurring billing, and get paid faster.",
+    "Create, send, and track professional invoices in English or Arabic. WeMaAd Invoice helps freelancers and small businesses manage clients, automate recurring billing, and get paid faster.",
   alternates: {
     canonical: "/",
   },
@@ -33,13 +33,8 @@ const jsonLd = {
       url: SITE_URL,
       name: "WeMaAd Invoice",
       description:
-        "Professional invoicing and billing software for freelancers and small businesses.",
-      inLanguage: "en-US",
-      potentialAction: {
-        "@type": "SearchAction",
-        target: `${SITE_URL}/dashboard/invoices?q={search_term_string}`,
-        "query-input": "required name=search_term_string",
-      },
+        "Professional invoicing and billing software for freelancers and small businesses — English and Arabic.",
+      inLanguage: ["en-US", "ar-EG"],
     },
     {
       "@type": "SoftwareApplication",
@@ -49,14 +44,14 @@ const jsonLd = {
       applicationCategory: "BusinessApplication",
       operatingSystem: "Web",
       description:
-        "Create, send, and track professional invoices. Manage clients, automate recurring billing, and get paid faster.",
+        "Create, send, and track professional invoices in English or Arabic.",
       featureList: [
         "Invoice creation and management",
         "Client management",
         "Recurring invoices",
         "Financial reports and analytics",
         "Email invoice delivery",
-        "PDF export",
+        "PDF export (English & Arabic)",
       ],
       offers: {
         "@type": "Offer",
@@ -93,23 +88,27 @@ const Home = async () => {
   }));
 
   return (
-    <div className="min-h-screen relative">
+    <div className="min-h-screen bg-background">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="absolute inset-0 -z-10 h-full w-full bg-background dark:bg-background bg-[linear-gradient(to_right,#f0f0f0_1px,transparent_1px),linear-gradient(to_bottom,#f0f0f0_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#1f1f1f_1px,transparent_1px),linear-gradient(to_bottom,#1f1f1f_1px,transparent_1px)] bg-[size:6rem_4rem]">
-        <div className="absolute bottom-0 left-0 right-0 top-0 bg-[radial-gradient(circle_800px_at_50%_400px,#C9EBFF,transparent)] dark:bg-[radial-gradient(circle_800px_at_50%_400px,#1a3c4d,transparent)]"></div>
-      </div>
-
       <main className="relative w-full max-w-7xl mx-auto px-4 md:px-6 lg:px-8">
         <Navbar />
         <div className="max-w-full overflow-x-hidden">
-          <section id="hero"><Hero /></section>
-          <section id="features"><Features /></section>
-          <section id="pricing"><PricingSection plans={plans} isAuthenticated={isAuthenticated} /></section>
-          <section id="contact"><ContactSection /></section>
+          <section id="hero">
+            <Hero />
+          </section>
+          <section id="features">
+            <Features />
+          </section>
+          <section id="pricing">
+            <PricingSection plans={plans} isAuthenticated={isAuthenticated} />
+          </section>
+          <section id="contact">
+            <ContactSection />
+          </section>
         </div>
       </main>
 

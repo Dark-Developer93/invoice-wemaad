@@ -29,9 +29,9 @@ test.beforeEach(async () => {
 async function requestUpgrade(userPage: Page) {
   await userPage.goto("/dashboard/billing");
   await userPage.getByRole("button", { name: "Request Upgrade" }).first().click();
-  // Server-action form submit refreshes RSC payload; under load the pending
+// Server-action form submit refreshes RSC payload; under load the pending
   // banner can lag — reload once if the first paint misses it.
-  const pending = userPage.getByText("pending admin review");
+  const pending = userPage.getByText("pending review");
   try {
     await expect(pending).toBeVisible({ timeout: 10_000 });
   } catch {
@@ -70,7 +70,7 @@ test.describe("admin review of upgrade requests", () => {
     const verifyCtx = await browser.newContext({ storageState: "e2e/.auth/user.json" });
     const verifyPage = await verifyCtx.newPage();
     await verifyPage.goto("/dashboard/billing");
-    await expect(verifyPage.getByText("pending admin review")).toHaveCount(0);
+    await expect(verifyPage.getByText("pending review")).toHaveCount(0);
     await verifyCtx.close();
   });
 

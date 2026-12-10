@@ -4,6 +4,7 @@ import NextAuth from "next-auth";
 import Nodemailer from "next-auth/providers/nodemailer";
 import { render } from "@react-email/render";
 import WelcomeEmail from "./email/templates/welcomeEmail";
+import { getEmailMessages, resolveEmailLocale } from "./email/getEmailMessages";
 
 import prisma from "@/lib/db";
 import { checkRateLimit } from "@/lib/rateLimit";
@@ -68,8 +69,15 @@ const {
         const { createTransport } = await import("nodemailer");
         const transport = createTransport(server);
 
-        const html = await render(WelcomeEmail({ url }));
-        const text = `Sign in to InvoiceWeMaAd\n${url}\n\n`;
+        // Returning users get their saved locale; new sign-ups fall back to "en".
+        const existingUser = await prisma.user
+          .findUnique({ where: { email }, select: { locale: true } })
+          .catch(() => null);
+        const locale = resolveEmailLocale(existingUser?.locale);
+        const t = getEmailMessages(locale);
+
+        const html = await render(WelcomeEmail({ url, locale }));
+        const text = `${t.magicLinkSubject}\n${url}\n\n`;
 
         try {
           await transport.sendMail({
@@ -78,7 +86,7 @@ const {
               name: "InvoiceWeMaAd",
               address: from!,
             },
-            subject: "Sign in to InvoiceWeMaAd",
+            subject: t.magicLinkSubject,
             text,
             html,
           });

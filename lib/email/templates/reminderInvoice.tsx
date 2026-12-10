@@ -1,21 +1,28 @@
+import { type Locale } from "@/i18n/config";
 import { InvoiceEmailProps } from "@/types";
 import { InvoiceEmailTemplate } from "../components/InvoiceEmailTemplate";
+import { getEmailMessages } from "../getEmailMessages";
 
-export default function ReminderInvoiceEmail(props: InvoiceEmailProps) {
+export default function ReminderInvoiceEmail(
+  props: InvoiceEmailProps & { locale?: Locale },
+) {
+  const locale = props.locale ?? "en";
+  const t = getEmailMessages(locale);
   return (
     <InvoiceEmailTemplate
-      title="Invoice Reminder - InvoiceWeMaAd"
-      previewText={`Payment Reminder for Invoice #${props.invoiceNumber}`}
-      badge={{ label: "Payment Reminder", background: "#ffe4e6", color: "#be123c" }}
-      heading="Invoice Payment Reminder"
+      locale={locale}
+      title={t.reminderSubject}
+      previewText={`${t.reminderHeading} #${props.invoiceNumber}`}
+      badge={{ label: t.reminderHeading, background: "#ffe4e6", color: "#be123c" }}
+      heading={t.reminderHeading}
       notice={{
-        text: `This is a friendly reminder that payment for invoice #${props.invoiceNumber} is due soon.`,
+        text: t.reminderGreeting,
         background: "#ffe4e6",
         borderColor: "#be123c",
       }}
-      detailsHeading="Invoice Information"
-      bodyText="Please ensure timely payment to avoid any late fees. You can view and pay your invoice by clicking the button below:"
-      buttonText="View Invoice"
+      detailsHeading={t.invoiceDetails}
+      bodyText={t.reminderBody}
+      buttonText={t.viewInvoice}
       clientName={props.clientName}
       invoiceNumber={props.invoiceNumber}
       invoiceDueDate={props.invoiceDueDate}

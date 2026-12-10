@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   ColumnDef,
   ColumnFiltersState,
@@ -41,6 +42,8 @@ export function DataTable<TData, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {
+  const t = useTranslations("Clients");
+  const tc = useTranslations("Common");
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
@@ -75,7 +78,7 @@ export function DataTable<TData, TValue>({
     <div>
       <div className="flex items-center py-4 gap-2">
         <Input
-          placeholder="Filter clients..."
+          placeholder={t("searchPlaceholder")}
           value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
           onChange={(event) =>
             table.getColumn("name")?.setFilterValue(event.target.value)
@@ -84,8 +87,8 @@ export function DataTable<TData, TValue>({
         />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" className="ml-auto">
-              Columns <ChevronDown className="ml-2 h-4 w-4" />
+            <Button variant="outline" className="ms-auto">
+              {tc("columns")} <ChevronDown className="ms-2 h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -136,7 +139,7 @@ export function DataTable<TData, TValue>({
             );
           })
         ) : (
-          <p className="text-center text-muted-foreground py-8">No clients found.</p>
+          <p className="text-center text-muted-foreground py-8">{t("emptyTitle")}</p>
         )}
       </div>
 
@@ -184,7 +187,7 @@ export function DataTable<TData, TValue>({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No clients found.
+                  {t("emptyTitle")}
                 </TableCell>
               </TableRow>
             )}
@@ -198,7 +201,7 @@ export function DataTable<TData, TValue>({
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
-          Previous
+          {tc("previous")}
         </Button>
         <Button
           variant="outline"
@@ -206,7 +209,7 @@ export function DataTable<TData, TValue>({
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >
-          Next
+          {tc("next")}
         </Button>
       </div>
     </div>

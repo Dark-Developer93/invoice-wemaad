@@ -18,9 +18,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ReactNode } from "react";
 import { unstable_cache } from "next/cache";
 import { cacheTags } from "@/lib/cache";
+import { getLocale, getTranslations } from "next-intl/server";
+import {
+  getDisplayInvoiceStatus,
+  statusBadgeClass,
+} from "@/lib/invoiceStatus";
+import { cn } from "@/lib/utils";
+import type { Locale } from "@/i18n/config";
+import { formatDate } from "@/lib/formatDate";
 
-// Cached until invalidated by revalidateTag(cacheTags.invoices(userId)) in
-// every invoice-mutating action — no time-based staleness.
 async function getData(userId: string) {
   const data = await unstable_cache(
     () =>
@@ -46,10 +52,6 @@ async function getData(userId: string) {
     { tags: [cacheTags.invoices(userId)] }
   )();
 
-  // unstable_cache serializes its return value, so Date fields come back as
-  // ISO strings on a cache hit — normalize back to Date so callers always
-  // get the same shape regardless of cache hit/miss (new Date() is a no-op
-  // on an already-real Date).
   return data.map((invoice) => ({
     ...invoice,
     date: new Date(invoice.date),
@@ -61,13 +63,12 @@ async function getData(userId: string) {
 function InvoiceListSkeleton() {
   return (
     <>
-      {/* Mobile skeleton */}
       <div className="md:hidden space-y-3">
         {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="rounded-lg border p-4 flex flex-col gap-3">
+          <div key={i} className="border p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-5 w-16 rounded-full" />
+              <Skeleton className="h-5 w-16" />
             </div>
             <Skeleton className="h-4 w-32" />
             <div className="flex items-center justify-between">
@@ -78,8 +79,7 @@ function InvoiceListSkeleton() {
         ))}
       </div>
 
-      {/* Desktop skeleton */}
-      <div className="hidden md:block rounded-md border">
+      <div className="hidden md:block border">
         <div className="border-b">
           <div className="grid grid-cols-6 p-4">
             <Skeleton className="h-4 w-24" />
@@ -87,7 +87,7 @@ function InvoiceListSkeleton() {
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-4 w-24" />
             <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-4 w-24 ml-auto" />
+            <Skeleton className="h-4 w-24 ms-auto" />
           </div>
         </div>
         {Array.from({ length: 5 }).map((_, i) => (
@@ -98,7 +98,7 @@ function InvoiceListSkeleton() {
               <Skeleton className="h-4 w-24" />
               <Skeleton className="h-4 w-16" />
               <Skeleton className="h-4 w-28" />
-              <Skeleton className="h-8 w-20 ml-auto" />
+              <Skeleton className="h-8 w-20 ms-auto" />
             </div>
           </div>
         ))}
@@ -112,89 +112,120 @@ export { InvoiceListSkeleton };
 export async function InvoiceList({ emptyButton }: { emptyButton?: ReactNode }) {
   const session = await requireUser();
   const data = await getData(session.user?.id as string);
+  const locale = (await getLocale()) as Locale;
+  const t = await getTranslations("Invoices");
+  const ts = await getTranslations("Status");
+
   return (
     <>
       {data.length === 0 ? (
         <EmptyState
-          title="No invoices found"
-          description="Create an invoice to get started"
+          title={t("emptyTitle")}
+          description={t("emptyDescription")}
           button={emptyButton}
-          buttontext="Create invoice"
+          buttontext={t("create")}
           href="/dashboard/invoices"
         />
       ) : (
         <>
-          {/* Mobile: card list */}
           <div className="md:hidden space-y-3">
-            {data.map((invoice) => (
-              <div
-                key={invoice.id}
-                className="rounded-lg border bg-card p-4 flex flex-col gap-2"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-medium">#{invoice.invoiceNumber}</span>
-                  <Badge>{invoice.status}</Badge>
+            {data.map((invoice) => {
+              const displayStatus = getDisplayInvoiceStatus(invoice);
+              return (
+                <div
+                  key={invoice.id}
+                  className="border bg-card p-4 flex flex-col gap-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium tabular-nums">
+                      #{invoice.invoiceNumber}
+                    </span>
+                    <Badge className={cn("rounded-none", statusBadgeClass(displayStatus))}>
+                      {displayStatus === "PAID"
+                        ? ts("paid")
+                        : displayStatus === "OVERDUE"
+                          ? ts("overdue")
+                          : ts("pending")}
+                    </Badge>
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    {invoice.client?.name || "—"}
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="tabular-nums">
+                      {formatCurrency({
+                        amount: calculateInvoiceTotal(
+                          parseInvoiceItems(invoice.items)
+                        ),
+                        currency: invoice.currency as Currency,
+                        locale,
+                      })}
+                    </span>
+                    <span className="text-xs text-muted-foreground tabular-nums">
+                      {formatDate.short(invoice.createdAt, locale)}
+                    </span>
+                  </div>
+                  <div className="flex justify-end pt-1">
+                    <InvoiceActions invoice={invoice} />
+                  </div>
                 </div>
-                <div className="text-sm text-muted-foreground">
-                  {invoice.client?.name || "—"}
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span>
-                    {formatCurrency({
-                      amount: calculateInvoiceTotal(parseInvoiceItems(invoice.items)),
-                      currency: invoice.currency as Currency,
-                    })}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {new Intl.DateTimeFormat("en-US", {
-                      dateStyle: "medium",
-                    }).format(invoice.createdAt)}
-                  </span>
-                </div>
-                <div className="flex justify-end pt-1">
-                  <InvoiceActions invoice={invoice} />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
-          {/* Desktop: table */}
           <div className="hidden md:block overflow-x-auto -mx-1">
             <Table className="min-w-[540px]">
               <TableHeader>
                 <TableRow>
-                  <TableHead>Invoice ID</TableHead>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  <TableHead>{t("invoiceNo")}</TableHead>
+                  <TableHead>{t("customer")}</TableHead>
+                  <TableHead>{t("amount")}</TableHead>
+                  <TableHead>{t("status")}</TableHead>
+                  <TableHead>{t("date")}</TableHead>
+                  <TableHead className="text-end">{t("actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {data.map((invoice) => (
-                  <TableRow key={invoice.id}>
-                    <TableCell>#{invoice.invoiceNumber}</TableCell>
-                    <TableCell>{invoice.client?.name || "—"}</TableCell>
-                    <TableCell>
-                      {formatCurrency({
-                        amount: calculateInvoiceTotal(parseInvoiceItems(invoice.items)),
-                        currency: invoice.currency as Currency,
-                      })}
-                    </TableCell>
-                    <TableCell>
-                      <Badge>{invoice.status}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      {new Intl.DateTimeFormat("en-US", {
-                        dateStyle: "medium",
-                      }).format(invoice.createdAt)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <InvoiceActions invoice={invoice} />
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {data.map((invoice) => {
+                  const displayStatus = getDisplayInvoiceStatus(invoice);
+                  return (
+                    <TableRow key={invoice.id}>
+                      <TableCell className="tabular-nums">
+                        #{invoice.invoiceNumber}
+                      </TableCell>
+                      <TableCell>{invoice.client?.name || "—"}</TableCell>
+                      <TableCell className="tabular-nums">
+                        {formatCurrency({
+                          amount: calculateInvoiceTotal(
+                            parseInvoiceItems(invoice.items)
+                          ),
+                          currency: invoice.currency as Currency,
+                          locale,
+                        })}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          className={cn(
+                            "rounded-none font-normal",
+                            statusBadgeClass(displayStatus)
+                          )}
+                        >
+                          {displayStatus === "PAID"
+                            ? ts("paid")
+                            : displayStatus === "OVERDUE"
+                              ? ts("overdue")
+                              : ts("pending")}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="tabular-nums">
+                        {formatDate.short(invoice.createdAt, locale)}
+                      </TableCell>
+                      <TableCell className="text-end">
+                        <InvoiceActions invoice={invoice} />
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>

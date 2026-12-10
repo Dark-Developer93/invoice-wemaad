@@ -9,6 +9,20 @@ export const PLAN_NAMES: Record<PlanType, string> = {
   BUSINESS: "Business",
 };
 
+/**
+ * Approximate EGP/USD rate for marketing hints only.
+ * USD amounts always come from PlanConfig (or DEFAULT_PLAN_CONFIG fallback);
+ * EGP is derived so admin price edits stay consistent on the pricing page.
+ */
+export const EGP_PER_USD = 50;
+
+/** Derive approximate EGP from a PlanConfig USD price (null = custom / contact sales). */
+export function planPriceEgp(usd: number | null): number | null {
+  if (usd === null) return null;
+  if (usd === 0) return 0;
+  return Math.round(usd * EGP_PER_USD);
+}
+
 export interface PlanConfigData {
   price: number | null;
   invoiceLimit: number | null;
@@ -33,7 +47,7 @@ export interface PlanConfigData {
 export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
   FREE: {
     price: 0,
-    invoiceLimit: 5,
+    invoiceLimit: 10,
     emailLimit: 20,
     recurringInvoices: false,
     analytics: false,
@@ -41,12 +55,12 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
     teamCollaboration: false,
     apiAccess: false,
     multiUser: false,
-    description: "Perfect for freelancers just starting out",
+    description: "For freelancers getting started",
     extraFeatures: [
       "Client management",
       "PDF generation & secure sharing",
-      "Automated invoice emails",
-      "Basic invoice templates",
+      "Invoice email delivery",
+      "English & Arabic invoices",
     ],
     popular: false,
   },
@@ -60,32 +74,30 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
     teamCollaboration: false,
     apiAccess: false,
     multiUser: false,
-    description: "Great for growing businesses",
+    description: "For growing solo businesses",
     extraFeatures: [
       "Everything in Free",
-      "Recurring invoices automation",
+      "Recurring invoice automation",
       "Financial reports & analytics",
       "Priority email support",
     ],
     popular: false,
   },
   PRO: {
-    price: 29,
+    price: 19,
     invoiceLimit: 100,
     emailLimit: 500,
     recurringInvoices: true,
     analytics: true,
     customBranding: true,
-    teamCollaboration: true,
-    apiAccess: true,
+    teamCollaboration: false,
+    apiAccess: false,
     multiUser: false,
-    description: "For established businesses",
+    description: "For established freelancers & studios",
     extraFeatures: [
       "Everything in Starter",
-      "Advanced analytics",
-      "Custom branding",
-      "Team collaboration",
-      "Basic API access",
+      "Company logo on PDF",
+      "Higher invoice & email limits",
       "Priority support",
     ],
     popular: true,
@@ -97,19 +109,24 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
     recurringInvoices: true,
     analytics: true,
     customBranding: true,
-    teamCollaboration: true,
-    apiAccess: true,
-    multiUser: true,
-    description: "For large organizations",
+    teamCollaboration: false,
+    apiAccess: false,
+    multiUser: false,
+    description: "Custom limits for larger workloads",
     extraFeatures: [
       "Everything in Pro",
-      "Multi-user access",
-      "Advanced API access",
-      "Full custom branding",
-      "Custom integrations",
-      "Dedicated support",
-      "SLA guarantee",
+      "Custom invoice & email limits",
+      "Dedicated onboarding help",
+      "Priority support",
     ],
     popular: false,
   },
+};
+
+/** Fallback EGP hints derived from DEFAULT_PLAN_CONFIG USD — prefer planPriceEgp(dbPrice). */
+export const PLAN_PRICE_EGP: Record<PlanType, number | null> = {
+  FREE: planPriceEgp(DEFAULT_PLAN_CONFIG.FREE.price),
+  STARTER: planPriceEgp(DEFAULT_PLAN_CONFIG.STARTER.price),
+  PRO: planPriceEgp(DEFAULT_PLAN_CONFIG.PRO.price),
+  BUSINESS: planPriceEgp(DEFAULT_PLAN_CONFIG.BUSINESS.price),
 };

@@ -1,29 +1,42 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
-
+import { Barlow, Playfair_Display, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { getLocale, getMessages } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
 import NextTopLoader from "nextjs-toploader";
+
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { getBaseUrl } from "@/lib/urls";
+import { localeDirection, type Locale } from "@/i18n/config";
 import "./globals.css";
 
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
+const barlow = Barlow({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
 });
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const plexArabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-arabic",
+  display: "swap",
 });
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#F2EDE3" },
+    { media: "(prefers-color-scheme: dark)", color: "#151921" },
   ],
 };
 
@@ -34,16 +47,15 @@ export const metadata: Metadata = {
     template: "%s | WeMaAd Invoice",
   },
   description:
-    "Create, send, and track professional invoices in minutes. WeMaAd Invoice helps freelancers and small businesses manage clients, automate recurring billing, and get paid faster.",
+    "Create, send, and track professional invoices in English or Arabic. WeMaAd Invoice helps freelancers and small businesses manage clients, automate recurring billing, and get paid faster.",
   keywords: [
     "invoice software",
     "online invoicing",
     "billing software",
+    "Arabic invoices",
+    "EGP invoicing",
     "invoice generator",
     "recurring invoices",
-    "freelance invoicing",
-    "small business billing",
-    "client management",
     "WeMaAd Invoice",
   ],
   authors: [{ name: "WeMaAd" }],
@@ -63,11 +75,12 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
+    alternateLocale: ["ar_EG"],
     url: getBaseUrl(),
     siteName: "WeMaAd Invoice",
     title: "WeMaAd Invoice – Professional Invoicing & Billing Software",
     description:
-      "Create, send, and track professional invoices in minutes. Manage clients, automate recurring billing, and get paid faster.",
+      "Create, send, and track professional invoices in English or Arabic. Manage clients, automate recurring billing, and get paid faster.",
     images: [
       {
         url: "/hero.png",
@@ -81,15 +94,19 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "WeMaAd Invoice – Professional Invoicing & Billing Software",
     description:
-      "Create, send, and track professional invoices in minutes. Manage clients, automate recurring billing, and get paid faster.",
+      "Create, send, and track professional invoices in English or Arabic.",
     images: ["/hero.png"],
   },
+  // File-based icons: app/icon.svg, app/favicon.ico, app/apple-icon.png
+  // (Next.js App Router metadata file conventions). Manifest via app/manifest.ts.
   icons: {
     icon: [
-      { url: "/favicon.ico" },
-      { url: "/logo.svg", type: "image/svg+xml" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: "/logo.png",
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
   },
   manifest: "/manifest.webmanifest",
   other: {
@@ -98,26 +115,32 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = (await getLocale()) as Locale;
+  const messages = await getMessages();
+  const dir = localeDirection(locale);
+
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={locale} dir={dir} suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${barlow.variable} ${playfair.variable} ${plexArabic.variable} font-sans antialiased`}
       >
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <NextTopLoader showSpinner={false} />
-          {children}
-          <Toaster richColors closeButton theme="system" />
-        </ThemeProvider>
+        <NextIntlClientProvider messages={messages}>
+          <ThemeProvider
+            attribute="class"
+            defaultTheme="light"
+            enableSystem
+            disableTransitionOnChange
+          >
+            <NextTopLoader color="#1BD8EB" showSpinner={false} />
+            {children}
+            <Toaster richColors closeButton theme="system" />
+          </ThemeProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

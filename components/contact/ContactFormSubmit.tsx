@@ -8,9 +8,13 @@ export function ContactFormSubmit() {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" disabled={pending}>
-      {pending ? "Sending..." : "Send Message"}
-      {pending && <Loader2 className="w-4 h-4 animate-spin-fast" />}
+    <Button
+      type="submit"
+      disabled={pending}
+      className="rounded-none uppercase tracking-wider text-xs"
+    >
+      {pending ? "Sending..." : "Send message"}
+      {pending && <Loader2 className="w-4 h-4 ms-2 animate-spin" />}
     </Button>
   );
 }

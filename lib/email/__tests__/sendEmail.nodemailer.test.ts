@@ -78,7 +78,7 @@ describe("sendEmail with nodemailer 10 mock transport", () => {
     expect(sendMail).toHaveBeenCalledWith(
       expect.objectContaining({
         to: "client@example.com",
-        subject: expect.stringContaining("Contact Form"),
+        subject: expect.stringContaining("contact form"),
         html: "<html>mock</html>",
         from: expect.objectContaining({
           name: "InvoiceWeMaAd",

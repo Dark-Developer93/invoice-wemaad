@@ -1,105 +1,110 @@
-import ColoredButton from "@/components/ui/ColoredButton";
-import Image from "next/image";
 import Link from "next/link";
-import HeroImage from "@/public/hero.png";
+import { getTranslations, getLocale } from "next-intl/server";
+
 import { Button } from "@/components/ui/button";
+import { HeroInvoiceCard } from "@/components/hero/HeroInvoiceCard";
+import type { Locale } from "@/i18n/config";
 
-const Hero = () => {
+export default async function Hero() {
+  const t = await getTranslations("Hero");
+  const ti = await getTranslations("HeroInvoice");
+  const locale = (await getLocale()) as Locale;
+
+  const labels = {
+    invoice: ti("invoice"),
+    billTo: ti("billTo"),
+    invoiceNo: ti("invoiceNo"),
+    date: ti("date"),
+    due: ti("due"),
+    description: ti("description"),
+    qty: ti("qty"),
+    rate: ti("rate"),
+    amount: ti("amount"),
+    total: ti("total"),
+    paid: ti("paid"),
+  };
+
   return (
-    <section className="relative flex flex-col items-center justify-center py-8 px-4 md:py-12 lg:py-20">
-      <div className="text-center w-full max-w-[90vw] md:max-w-none">
-        <span className="inline-block text-sm text-primary font-medium tracking-tight bg-primary/10 px-4 py-2 rounded-full">
-          Streamline Your Invoicing Process
-        </span>
-        <h1 className="mt-6 md:mt-8 text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-semibold tracking-tighter text-foreground">
-          Professional Invoicing{" "}
-          <span className="block mt-1 md:-mt-2 bg-gradient-to-l from-blue-500 via-teal-500 to-green-500 text-transparent bg-clip-text">
-            made simple
-          </span>
+    <section className="relative grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center py-10 md:py-16 lg:py-20">
+      <div className="animate-fade-up">
+        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl leading-[1.08] tracking-tight text-foreground max-w-xl">
+          {t("headline")}
         </h1>
-
-        <p className="max-w-[90vw] sm:max-w-xl mx-auto mt-4 text-base lg:text-lg text-muted-foreground px-4 md:px-0">
-          Create, send, and track invoices with ease. Automated email reminders
-          ensure you get paid on time, every time.
+        <div className="press-rule-cyan mt-4 mb-5" />
+        <p
+          className="font-display text-xl sm:text-2xl text-foreground/80 mb-4"
+          dir={locale === "ar" ? "ltr" : "rtl"}
+          lang={locale === "ar" ? "en" : "ar"}
+        >
+          {locale === "ar"
+            ? "Professional invoice. Get paid anywhere."
+            : "فاتورة احترافية. تُدفع في أي مكان."}
         </p>
-
-        <div className="mt-7 mb-8 md:mb-12 flex items-center justify-center gap-4">
-          <Link href="/login">
-            <ColoredButton>Get Started Free</ColoredButton>
-          </Link>
-          <Link href="/#pricing">
-            <Button variant="outline" className="h-[44px] w-[171px] rounded-xl">
-              View Pricing
-            </Button>
-          </Link>
+<p className="max-w-md text-base text-muted-foreground leading-relaxed">
+          {t("description")}
+        </p>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <Button asChild size="lg" className="rounded-none uppercase tracking-wider px-8 h-12">
+            <Link href="/login">{t("cta")}</Link>
+          </Button>
+          <Button
+            asChild
+            variant="outline"
+            size="lg"
+            className="rounded-none uppercase tracking-wider px-8 h-12 border-foreground/30"
+          >
+            <Link href="/#pricing">{t("secondaryCta")}</Link>
+          </Button>
         </div>
       </div>
 
-      <div className="relative w-full px-4 md:px-8 lg:px-12 py-8 md:py-12">
-        <svg
-          className="absolute inset-0 -mt-12 md:-mt-24 blur-3xl"
-          style={{ zIndex: -1 }}
-          fill="none"
-          viewBox="0 0 400 400"
-          height="100%"
-          width="100%"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <g clipPath="url(#clip0_10_20)">
-            <g filter="url(#filter0_f_10_20)">
-              <path
-                d="M128.6 0H0V322.2L106.2 134.75L128.6 0Z"
-                fill="#03FFE0"
-              ></path>
-              <path
-                d="M0 322.2V400H240H320L106.2 134.75L0 322.2Z"
-                fill="#7C87F8"
-              ></path>
-              <path
-                d="M320 400H400V78.75L106.2 134.75L320 400Z"
-                fill="#4C65E4"
-              ></path>
-              <path
-                d="M400 0H128.6L106.2 134.75L400 78.75V0Z"
-                fill="#043AFF"
-              ></path>
-            </g>
-          </g>
-          <defs>
-            <filter
-              colorInterpolationFilters="sRGB"
-              filterUnits="userSpaceOnUse"
-              height="720.666"
-              id="filter0_f_10_20"
-              width="720.666"
-              x="-160.333"
-              y="-160.333"
-            >
-              <feFlood floodOpacity="0" result="BackgroundImageFix"></feFlood>
-              <feBlend
-                in="SourceGraphic"
-                in2="BackgroundImageFix"
-                mode="normal"
-                result="shape"
-              ></feBlend>
-              <feGaussianBlur
-                result="effect1_foregroundBlur_10_20"
-                stdDeviation="80.1666"
-              ></feGaussianBlur>
-            </filter>
-          </defs>
-        </svg>
-        <div className="max-w-[95vw] mx-auto">
-          <Image
-            src={HeroImage}
-            alt="Hero image"
-            className="relative object-contain w-full border rounded-lg lg:rounded-2xl shadow-2xl dark:border-border"
-            priority
-          />
-        </div>
+      <div className="relative min-h-[340px] sm:min-h-[400px] flex items-center justify-center animate-slide-in [animation-delay:120ms]">
+        <div className="absolute inset-0 opacity-[0.35] bg-[radial-gradient(circle_at_70%_40%,hsl(var(--brand-tint)),transparent_55%)] pointer-events-none" />
+        <HeroInvoiceCard
+          dir="ltr"
+          brand="WeMaAd"
+          labels={labels}
+          client="Nile Studio"
+          address="12 Kasr El Nil St, Cairo"
+          invoiceNo="WM-2026-058"
+          date="10 Mar 2026"
+          due="24 Mar 2026"
+          items={[
+            { description: "Brand identity", qty: "1", rate: "8,000", amount: "8,000" },
+            { description: "Landing page", qty: "1", rate: "10,000", amount: "10,000" },
+          ]}
+          total="EGP 18,000.00"
+          className="z-20 -rotate-2 translate-x-[-8%] sm:translate-x-[-12%]"
+        />
+        <HeroInvoiceCard
+          dir="rtl"
+          brand="وي ماد"
+          labels={{
+            invoice: "فاتورة",
+            billTo: "فاتورة إلى",
+            invoiceNo: "رقم",
+            date: "التاريخ",
+            due: "الاستحقاق",
+            description: "الوصف",
+            qty: "كمية",
+            rate: "سعر",
+            amount: "مبلغ",
+            total: "الإجمالي",
+            paid: "مدفوعة",
+          }}
+          client="استوديو النيل"
+          address="١٢ قصر النيل، القاهرة"
+          invoiceNo="WM-2026-058"
+          date="١٠ مارس ٢٠٢٦"
+          due="٢٤ مارس ٢٠٢٦"
+          items={[
+            { description: "هوية بصرية", qty: "1", rate: "8,000", amount: "8,000" },
+            { description: "صفحة هبوط", qty: "1", rate: "10,000", amount: "10,000" },
+          ]}
+          total="١٨٬٠٠٠٫٠٠ ج.م"
+          className="absolute z-10 rotate-3 translate-x-[18%] sm:translate-x-[22%] opacity-95 scale-[0.96]"
+        />
       </div>
     </section>
   );
-};
-
-export default Hero;
+}

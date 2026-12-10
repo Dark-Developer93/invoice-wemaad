@@ -1,5 +1,8 @@
 import { Text } from "@react-email/components";
 
+import { type Locale } from "@/i18n/config";
+import { formatEmailMessage, getEmailMessages } from "../getEmailMessages";
+
 const footer = {
   marginTop: "48px",
   textAlign: "center" as const,
@@ -13,13 +16,14 @@ const footerText = {
   fontSize: "14px",
 };
 
-export function EmailFooter() {
+export function EmailFooter({ locale = "en" }: { locale?: Locale }) {
+  const t = getEmailMessages(locale);
   return (
     <div style={footer}>
       <Text style={footerText}>
-        © {new Date().getFullYear()} InvoiceWeMaAd. All rights reserved.
+        {formatEmailMessage(t.footerRights, { year: new Date().getFullYear() })}
       </Text>
-      <Text style={footerText}>Making invoicing super easy!</Text>
+      <Text style={footerText}>{t.footerTagline}</Text>
     </div>
   );
 }

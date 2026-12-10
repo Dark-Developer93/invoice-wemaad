@@ -20,6 +20,13 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { CurrencySelect } from "@/components/ui/currency-select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useInvoiceForm } from "./InvoiceFormContext";
 
 export function InvoiceMetaSection() {
@@ -49,8 +56,8 @@ export function InvoiceMetaSection() {
         />
       </div>
 
-      {/* Invoice number, currency, date */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+      {/* Invoice number, currency, date, language */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <FormField
           control={form.control}
           name="invoiceNumber"
@@ -58,12 +65,12 @@ export function InvoiceMetaSection() {
             <FormItem>
               <FormLabel>Invoice No.</FormLabel>
               <div className="flex">
-                <span className="px-3 border border-r-0 rounded-l-md bg-muted flex items-center text-sm">
+                <span className="px-3 border border-e-0 rounded-s-sm bg-muted flex items-center text-sm">
                   #
                 </span>
                 <FormControl>
                   <Input
-                    className="rounded-l-none"
+                    className="rounded-s-none"
                     placeholder="5"
                     type="number"
                     min="1"
@@ -95,6 +102,28 @@ export function InvoiceMetaSection() {
 
         <FormField
           control={form.control}
+          name="language"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>PDF / email language</FormLabel>
+              <Select value={field.value} onValueChange={field.onChange}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Language" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="en">English</SelectItem>
+                  <SelectItem value="ar">العربية</SelectItem>
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
           name="date"
           render={({ field }) => (
             <FormItem>
@@ -104,9 +133,9 @@ export function InvoiceMetaSection() {
                   <FormControl>
                     <Button
                       variant="outline"
-                      className="w-full text-left justify-start"
+                      className="w-full text-start justify-start"
                     >
-                      <CalendarIcon className="mr-2 size-4" />
+                      <CalendarIcon className="me-2 size-4" />
                       {field.value ? (
                         format(new Date(field.value), "PPP")
                       ) : (

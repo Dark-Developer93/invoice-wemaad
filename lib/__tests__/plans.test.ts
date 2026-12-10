@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { DEFAULT_PLAN_CONFIG, PLAN_ORDER, type PlanType } from "../plans";
+import {
+  DEFAULT_PLAN_CONFIG,
+  PLAN_ORDER,
+  PLAN_PRICE_EGP,
+  planPriceEgp,
+  type PlanType,
+} from "../plans";
 
 const ALL_PLANS: PlanType[] = ["FREE", "STARTER", "PRO", "BUSINESS"];
 
@@ -13,7 +19,7 @@ describe("DEFAULT_PLAN_CONFIG limits", () => {
   });
 
   it("FREE plan has the tightest limits", () => {
-    expect(DEFAULT_PLAN_CONFIG.FREE.invoiceLimit).toBe(5);
+    expect(DEFAULT_PLAN_CONFIG.FREE.invoiceLimit).toBe(10);
     expect(DEFAULT_PLAN_CONFIG.FREE.emailLimit).toBe(20);
   });
 
@@ -60,21 +66,19 @@ describe("DEFAULT_PLAN_CONFIG features", () => {
     expect(DEFAULT_PLAN_CONFIG.BUSINESS.analytics).toBe(true);
   });
 
-  it("multiUser is exclusive to BUSINESS", () => {
-    expect(DEFAULT_PLAN_CONFIG.FREE.multiUser).toBe(false);
-    expect(DEFAULT_PLAN_CONFIG.STARTER.multiUser).toBe(false);
-    expect(DEFAULT_PLAN_CONFIG.PRO.multiUser).toBe(false);
-    expect(DEFAULT_PLAN_CONFIG.BUSINESS.multiUser).toBe(true);
+  it("unimplemented team/API/multi-user flags stay off (not marketed)", () => {
+    for (const plan of ALL_PLANS) {
+      expect(DEFAULT_PLAN_CONFIG[plan].teamCollaboration).toBe(false);
+      expect(DEFAULT_PLAN_CONFIG[plan].apiAccess).toBe(false);
+      expect(DEFAULT_PLAN_CONFIG[plan].multiUser).toBe(false);
+    }
   });
 
-  it("BUSINESS plan has every boolean feature enabled", () => {
+  it("BUSINESS plan enables the features that exist", () => {
     const f = DEFAULT_PLAN_CONFIG.BUSINESS;
     expect(f.recurringInvoices).toBe(true);
     expect(f.analytics).toBe(true);
     expect(f.customBranding).toBe(true);
-    expect(f.teamCollaboration).toBe(true);
-    expect(f.apiAccess).toBe(true);
-    expect(f.multiUser).toBe(true);
   });
 });
 
@@ -97,6 +101,10 @@ describe("DEFAULT_PLAN_CONFIG price", () => {
     expect(DEFAULT_PLAN_CONFIG.FREE.price).toBe(0);
   });
 
+  it("PRO is $19", () => {
+    expect(DEFAULT_PLAN_CONFIG.PRO.price).toBe(19);
+  });
+
   it("BUSINESS plan has no fixed price (custom/enterprise)", () => {
     expect(DEFAULT_PLAN_CONFIG.BUSINESS.price).toBeNull();
   });
@@ -105,4 +113,12 @@ describe("DEFAULT_PLAN_CONFIG price", () => {
     expect(DEFAULT_PLAN_CONFIG.STARTER.price!).toBeGreaterThan(DEFAULT_PLAN_CONFIG.FREE.price!);
     expect(DEFAULT_PLAN_CONFIG.PRO.price!).toBeGreaterThan(DEFAULT_PLAN_CONFIG.STARTER.price!);
   });
+
+  it("derives EGP marketing hints from DEFAULT_PLAN_CONFIG USD prices", () => {
+    expect(PLAN_PRICE_EGP.STARTER).toBe(planPriceEgp(DEFAULT_PLAN_CONFIG.STARTER.price));
+    expect(PLAN_PRICE_EGP.PRO).toBe(planPriceEgp(DEFAULT_PLAN_CONFIG.PRO.price));
+    expect(planPriceEgp(25)).toBe(1250);
+    expect(planPriceEgp(null)).toBeNull();
+  });
 });
+

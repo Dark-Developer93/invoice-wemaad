@@ -43,7 +43,7 @@ describe("getUserUsage", () => {
     expect(result.plan).toBe("FREE");
     expect(result.invoicesThisMonth).toBe(3);
     expect(result.emailsThisMonth).toBe(7);
-    expect(result.invoiceLimit).toBe(5);
+    expect(result.invoiceLimit).toBe(10);
     expect(result.emailLimit).toBe(20);
   });
 
