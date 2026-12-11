@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { auth } from "@/lib/auth";
+import { requireWorkspace } from "@/lib/team/workspace";
 import prisma from "@/lib/db";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,6 @@ import { InvoiceDialog } from "@/components/invoice-dialog/InvoiceDialog";
 import { ViewInvoiceDialog } from "@/components/invoice-dialog/ViewInvoiceDialog";
 import { parseInvoiceItems } from "@/lib/invoiceItems";
 import { Link } from "@/i18n/navigation";
-import { redirectLocalized } from "@/lib/i18nRedirect";
 
 export const metadata: Metadata = {
   title: "Client Details",
@@ -23,17 +22,14 @@ type Params = Promise<{ clientId: string }>;
 
 async function ClientDetailPage({ params }: { params: Params }) {
   const { clientId } = await params;
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    return redirectLocalized("/login");
-  }
+  const workspace = await requireWorkspace("client:read");
+  const ownerId = workspace.ownerId;
 
   const [client, allClients] = await Promise.all([
     prisma.client.findUnique({
       where: {
         id: clientId,
-        userId: session.user.id,
+        userId: ownerId,
       },
       include: {
         addresses: true,
@@ -48,7 +44,7 @@ async function ClientDetailPage({ params }: { params: Params }) {
       },
     }),
     prisma.client.findMany({
-      where: { userId: session.user.id },
+      where: { userId: ownerId },
       include: {
         addresses: {
           select: {

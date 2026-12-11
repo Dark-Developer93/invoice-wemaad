@@ -63,10 +63,21 @@ model User {
   isAdmin  Boolean @default(false)
   isActive Boolean @default(true)
 
+  // Active workspace for multi-team users. Lazily provisioned personal team
+  // is created on first dashboard/action access — see lib/team/workspace.ts.
+  activeTeamId String?
+  activeTeam   Team? @relation("ActiveTeam", fields: [activeTeamId], references: [id], onDelete: SetNull)
+
+  ownedTeams       Team[]       @relation("OwnedTeams")
+  teamMemberships  TeamMember[]
+  teamInvitesSent  TeamInvite[] @relation("TeamInvitesSent")
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   reminderLogs ReminderLog[]
+
+  @@index([activeTeamId])
 }
 
 model Account {
@@ -398,7 +409,82 @@ model PlanConfig {
   extraFeatures String[] @default([])
   popular       Boolean  @default(false) // "Most Popular" badge
 
+  // Max active members + pending invites for a team on this plan.
+  // null = unlimited. Existing rows may be null until an admin sets a
+  // value — readers coalesce to DEFAULT_PLAN_CONFIG.seatLimit in code.
+  // Migrations must never UPDATE existing PlanConfig rows.
+  seatLimit Int?
+
   updatedAt DateTime @updatedAt
+}
+
+enum TeamRole {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum TeamInviteStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+  EXPIRED
+}
+
+// Workspace for invoices/clients. Existing single-user accounts get a
+// personal team (isPersonal=true) owned by them; data stays keyed by
+// User.id (ownerId) so legacy queries remain valid.
+model Team {
+  id         String   @id @default(cuid())
+  name       String   @db.VarChar(200)
+  ownerId    String
+  isPersonal Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  owner     User         @relation("OwnedTeams", fields: [ownerId], references: [id], onDelete: Cascade)
+  members   TeamMember[]
+  invites   TeamInvite[]
+  activeFor User[]       @relation("ActiveTeam")
+
+  @@index([ownerId])
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  teamId    String
+  userId    String
+  role      TeamRole
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@index([userId])
+  @@index([teamId])
+}
+
+model TeamInvite {
+  id          String           @id @default(cuid())
+  teamId      String
+  email       String
+  role        TeamRole
+  token       String           @unique @default(cuid())
+  status      TeamInviteStatus @default(PENDING)
+  expiresAt   DateTime
+  invitedById String
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  team      Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  invitedBy User @relation("TeamInvitesSent", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@index([teamId, status])
+  @@index([email, status])
+  @@index([token])
 }
 
 enum RecurrenceInterval {

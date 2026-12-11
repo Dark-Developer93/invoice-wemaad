@@ -34,6 +34,14 @@ export interface SystemAlertEmailProps {
   href?: string;
 }
 
+export interface TeamInviteEmailProps {
+  inviterName: string;
+  teamName: string;
+  role: "ADMIN" | "MEMBER" | "VIEWER";
+  inviteUrl: string;
+  expiresInDays: number;
+}
+
 export interface ClientPaymentClaimEmailProps {
   issuerName?: string;
   clientName: string;

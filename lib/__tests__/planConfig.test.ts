@@ -27,6 +27,7 @@ const ROW_FREE = {
   price: 0,
   invoiceLimit: 10,
   emailLimit: 20,
+  seatLimit: null,
   recurringInvoices: false,
   analytics: false,
   customBranding: false,
@@ -43,6 +44,7 @@ const ROW_STARTER = {
   price: 15, // deliberately different from DEFAULT_PLAN_CONFIG to prove the DB value wins
   invoiceLimit: 25,
   emailLimit: 50,
+  seatLimit: null,
   recurringInvoices: true,
   analytics: true,
   customBranding: false,
@@ -94,5 +96,14 @@ describe("getPlanConfig", () => {
 
     expect(config.price).toBe(15);
     expect(config.recurringInvoices).toBe(true);
+  });
+
+  it("coalesces null seatLimit from DB to DEFAULT_PLAN_CONFIG without updating rows", async () => {
+    db.planConfig.findMany.mockResolvedValue([ROW_FREE]);
+
+    const config = await getPlanConfig("FREE");
+
+    expect(ROW_FREE.seatLimit).toBeNull();
+    expect(config.seatLimit).toBe(1);
   });
 });

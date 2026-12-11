@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { requireUser } from "@/lib/session";
+import { requireWorkspace, workspaceCan } from "@/lib/team/workspace";
 import { getUserUsage } from "@/lib/usage";
 import { PLAN_NAMES, PlanType, PLAN_ORDER } from "@/lib/plans";
 import { getPlanConfigs } from "@/lib/planConfig";
@@ -67,7 +67,7 @@ function UsageBar({
   );
 }
 
-async function BillingContent({ userId }: { userId: string }) {
+async function BillingContent({ userId, canManageBilling }: { userId: string; canManageBilling: boolean }) {
   const [usage, userData, pendingRequest, planConfigs, t, tp, locale] = await Promise.all([
     getUserUsage(userId),
     prisma.user.findUnique({
@@ -228,7 +228,7 @@ if (!currentFeatures.recurringInvoices) lockedFeatures.push(tp("rowRecurring"));
                     <Button variant="outline" className="w-full" asChild>
                       <Link href="/#contact">{tp("contactSales")}</Link>
                     </Button>
-                  ) : (
+                  ) : canManageBilling ? (
                     <form
                       action={async () => {
                         "use server";
@@ -244,6 +244,10 @@ if (!currentFeatures.recurringInvoices) lockedFeatures.push(tp("rowRecurring"));
                         {isUpgrade ? t("requestUpgrade") : t("requestDowngrade")}
                       </Button>
                     </form>
+                  ) : (
+                    <Button variant="outline" className="w-full" disabled>
+                      {t("ownerOnlyBilling")}
+                    </Button>
                   )}
                 </CardFooter>
               </Card>
@@ -314,7 +318,11 @@ function BillingContentSkeleton() {
 }
 
 export default async function BillingPage() {
-  const [session, t] = await Promise.all([requireUser(), getTranslations("Billing")]);
+  const [workspace, t] = await Promise.all([
+    requireWorkspace("team:read"),
+    getTranslations("Billing"),
+  ]);
+  const canManageBilling = workspaceCan(workspace, "team:manage_billing");
 
   return (
     <div className="flex flex-col gap-6 p-4">
@@ -325,7 +333,7 @@ export default async function BillingPage() {
         </p>
       </div>
       <Suspense fallback={<BillingContentSkeleton />}>
-        <BillingContent userId={session.user!.id!} />
+        <BillingContent userId={workspace.ownerId} canManageBilling={canManageBilling} />
       </Suspense>
     </div>
   );

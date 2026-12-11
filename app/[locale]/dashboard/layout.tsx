@@ -32,6 +32,9 @@ import {
 import type { Locale } from "@/i18n/config";
 import { Link } from "@/i18n/navigation";
 import { redirectLocalized } from "@/lib/i18nRedirect";
+import { getMyTeams } from "@/app/actions/team";
+import { TeamSwitcher } from "@/components/team-switcher/TeamSwitcher";
+import { ensurePersonalTeam, loadWorkspace } from "@/lib/team/access";
 
 export const dynamic = "force-dynamic";
 
@@ -42,19 +45,32 @@ export default async function DashboardLayout({
 }) {
   await connection();
   const userId = await getRequiredUserId();
-  const [userData, localeRaw, allMessages, t] = await Promise.all([
-    getCachedUserProfile(userId),
-    getLocale(),
-    getMessages(),
-    getTranslations("Dashboard"),
-  ]);
+  // Ensure legacy accounts have a personal team before any dashboard query.
+  await ensurePersonalTeam(userId);
+  const workspace = await loadWorkspace(userId);
+  const [userData, ownerData, localeRaw, allMessages, t, teamsData] =
+    await Promise.all([
+      getCachedUserProfile(userId),
+      // Company branding + default template follow the workspace owner so
+      // members creating invoices inherit the team's logo/accent/template.
+      workspace.ownerId === userId
+        ? Promise.resolve(null)
+        : getCachedUserProfile(workspace.ownerId),
+      getLocale(),
+      getMessages(),
+      getTranslations("Dashboard"),
+      getMyTeams(),
+    ]);
   const locale = localeRaw as Locale;
 
   if (!userData?.firstName || !userData.lastName || !userData.address) {
     return redirectLocalized("/onboarding");
   }
 
-  const planConfig = await getPlanConfig((userData.plan ?? "FREE") as PlanType);
+  const brandingSource = ownerData ?? userData;
+  const planConfig = await getPlanConfig(
+    (brandingSource.plan ?? "FREE") as PlanType,
+  );
   const messages = pickMessages(allMessages, [...DASHBOARD_CLIENT_NAMESPACES]);
 
   return (
@@ -78,6 +94,11 @@ export default async function DashboardLayout({
             <NavSheet isAdmin={userData?.isAdmin} className="md:hidden" />
 
             <div className="flex items-center ms-auto gap-2">
+              <TeamSwitcher
+                teams={teamsData.teams}
+                activeTeamId={teamsData.activeTeamId}
+                className="hidden sm:inline-flex"
+              />
               <LocaleSwitcher />
               <ThemeToggle />
               <NotificationBell />
@@ -120,13 +141,13 @@ export default async function DashboardLayout({
                 lastName: userData?.lastName ?? "",
                 address: userData?.address ?? "",
                 email: userData?.email ?? "",
-                companyName: userData?.companyName ?? "",
-                companyEmail: userData?.companyEmail ?? "",
-                companyAddress: userData?.companyAddress ?? "",
+                companyName: brandingSource?.companyName ?? "",
+                companyEmail: brandingSource?.companyEmail ?? "",
+                companyAddress: brandingSource?.companyAddress ?? "",
                 defaultInvoiceTemplate:
-                  userData?.defaultInvoiceTemplate ?? "CLASSIC",
-                companyLogoUrl: userData?.companyLogoUrl ?? "",
-                brandAccentColor: userData?.brandAccentColor ?? null,
+                  brandingSource?.defaultInvoiceTemplate ?? "CLASSIC",
+                companyLogoUrl: brandingSource?.companyLogoUrl ?? "",
+                brandAccentColor: brandingSource?.brandAccentColor ?? null,
                 customBranding: planConfig.customBranding,
               }}
             >

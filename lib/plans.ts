@@ -27,6 +27,8 @@ export interface PlanConfigData {
   price: number | null;
   invoiceLimit: number | null;
   emailLimit: number | null;
+  /** Max active members + pending invites; null = unlimited. */
+  seatLimit: number | null;
   recurringInvoices: boolean;
   analytics: boolean;
   customBranding: boolean;
@@ -49,6 +51,7 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
     price: 0,
     invoiceLimit: 10,
     emailLimit: 20,
+    seatLimit: 1,
     recurringInvoices: false,
     analytics: false,
     customBranding: false,
@@ -70,6 +73,7 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
     price: 9,
     invoiceLimit: 25,
     emailLimit: 50,
+    seatLimit: 1,
     recurringInvoices: true,
     analytics: true,
     customBranding: false,
@@ -89,10 +93,11 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
     price: 19,
     invoiceLimit: 100,
     emailLimit: 500,
+    seatLimit: 5,
     recurringInvoices: true,
     analytics: true,
     customBranding: true,
-    teamCollaboration: false,
+    teamCollaboration: true,
     apiAccess: false,
     multiUser: false,
     description: "For established freelancers & studios",
@@ -101,7 +106,8 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
       "Company logo & brand accent color",
       "Higher invoice & email limits",
       "Advanced analytics (coming soon)",
-      "Team collaboration (coming soon)",
+      "Team collaboration",
+      "Up to 5 seats",
       "Basic API access (coming soon)",
       "Priority support",
     ],
@@ -111,18 +117,20 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
     price: null,
     invoiceLimit: null,
     emailLimit: null,
+    seatLimit: null,
     recurringInvoices: true,
     analytics: true,
     customBranding: true,
-    teamCollaboration: false,
+    teamCollaboration: true,
     apiAccess: false,
-    multiUser: false,
+    multiUser: true,
     description: "Custom limits for larger workloads",
     extraFeatures: [
       "Everything in Pro",
       "Custom invoice & email limits",
       "Dedicated onboarding help",
-      "Multi-user access (coming soon)",
+      "Multi-user access",
+      "Unlimited seats",
       "Advanced API access (coming soon)",
       "Full custom branding",
       "Custom integrations (coming soon)",
@@ -132,6 +140,28 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
     popular: false,
   },
 };
+
+/** True when the plan's seat limit allows inviting teammates. */
+export function planAllowsTeamSeats(config: Pick<PlanConfigData, "seatLimit">): boolean {
+  return config.seatLimit === null || config.seatLimit > 1;
+}
+
+/**
+ * Strip obsolete "(coming soon)" markers for team features that have shipped,
+ * without mutating PlanConfig DB rows. Used when rendering marketing extras.
+ */
+export function normalizePlanExtraFeatures(
+  features: string[],
+  config: Pick<PlanConfigData, "seatLimit" | "teamCollaboration" | "multiUser">,
+): string[] {
+  const allowsTeams = planAllowsTeamSeats(config) || config.teamCollaboration || config.multiUser;
+  return features.map((feature) => {
+    if (!allowsTeams) return feature;
+    if (feature === "Team collaboration (coming soon)") return "Team collaboration";
+    if (feature === "Multi-user access (coming soon)") return "Multi-user access";
+    return feature;
+  });
+}
 
 /** Fallback EGP hints derived from DEFAULT_PLAN_CONFIG USD — prefer planPriceEgp(dbPrice). */
 export const PLAN_PRICE_EGP: Record<PlanType, number | null> = {

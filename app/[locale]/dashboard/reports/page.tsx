@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { subMonths, format } from "date-fns";
 import { unstable_cache } from "next/cache";
-import { requireUser } from "@/lib/session";
+import { requireWorkspace } from "@/lib/team/workspace";
 import prisma from "@/lib/db";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -179,19 +179,17 @@ function ReportsContentSkeleton() {
 }
 
 export default async function ReportsPage() {
-  const session = await requireUser();
-  const usage = await getUserUsage(session.user!.id!);
+  const workspace = await requireWorkspace("invoice:read");
+  const usage = await getUserUsage(workspace.ownerId);
   const planConfig = await getPlanConfig(usage.plan);
-
   if (!planConfig.analytics) {
     return (
       <UpgradePrompt
         title="Reports"
-        description="Financial insights and analytics"
+        description="Financial insights and analytics for your workspace."
         message={
           <>
             Reports are available on the <strong>Starter</strong> plan and above.
-            Upgrade to unlock financial insights.
           </>
         }
       />
@@ -212,7 +210,7 @@ export default async function ReportsPage() {
         </Button>
       </div>
       <Suspense fallback={<ReportsContentSkeleton />}>
-        <ReportsContent userId={session.user!.id!} />
+        <ReportsContent userId={workspace.ownerId} />
       </Suspense>
     </div>
   );

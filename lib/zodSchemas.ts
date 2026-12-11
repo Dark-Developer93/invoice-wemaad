@@ -7,6 +7,15 @@ export {
   invoiceAutoRemindSchema,
 } from "@/lib/schemas/reminders";
 export {
+  inviteTeamMemberSchema,
+  updateTeamMemberRoleSchema,
+  teamIdSchema,
+  inviteIdSchema,
+  memberIdSchema,
+  updateTeamSettingsSchema,
+  teamInviteRoleSchema,
+} from "@/lib/schemas/team";
+export {
   brandAccentColorSchema,
   companyLogoSchema,
   companyLogoUrlFieldSchema,

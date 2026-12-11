@@ -8,8 +8,8 @@ import {
 } from "@/components/ui/table";
 import { InvoiceActions } from "@/components/invoice-actions/InvoiceActions";
 import prisma from "@/lib/db";
-import { requireUser } from "@/lib/session";
 import { formatCurrency } from "@/lib/formatCurrency";
+import { requireWorkspace } from "@/lib/team/workspace";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/empty-state/EmptyState";
 import { Currency } from "@/types";
@@ -133,9 +133,9 @@ function InvoiceListSkeleton() {
 export { InvoiceListSkeleton };
 
 export async function InvoiceList({ emptyButton }: { emptyButton?: ReactNode }) {
-  const session = await requireUser();
+  const workspace = await requireWorkspace("invoice:read");
   const [data, localeRaw, t, ts, tClaim] = await Promise.all([
-    getData(session.user?.id as string),
+    getData(workspace.ownerId),
     getLocale(),
     getTranslations("Invoices"),
     getTranslations("Status"),

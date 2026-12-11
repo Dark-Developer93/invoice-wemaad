@@ -7,6 +7,12 @@ vi.mock("@/lib/session", () => ({
   getRequiredUserId: vi.fn(),
 }));
 
+vi.mock("@/lib/team/workspace", () => ({
+  requireWorkspace: vi.fn(),
+  getWorkspace: vi.fn(),
+  workspaceCan: vi.fn(() => true),
+}));
+
 vi.mock("@/lib/db", () => ({
   default: {
     invoice: { create: vi.fn(), update: vi.fn(), delete: vi.fn() },
@@ -48,6 +54,7 @@ vi.mock("next/cache", () => ({
 
 import prisma from "@/lib/db";
 import { getRequiredUserId } from "@/lib/session";
+import { requireWorkspace } from "@/lib/team/workspace";
 import { getUserUsage } from "@/lib/usage";
 import { sendEmail } from "@/lib/email/index";
 import { createInvoice, deleteInvoice, markAsPaid } from "../invoices";
@@ -62,6 +69,7 @@ const db = prisma as unknown as {
 };
 
 const mockGetRequiredUserId = vi.mocked(getRequiredUserId);
+const mockRequireWorkspace = vi.mocked(requireWorkspace);
 const mockGetUserUsage = vi.mocked(getUserUsage);
 const mockSendEmail = vi.mocked(sendEmail);
 
@@ -110,6 +118,15 @@ const AT_LIMIT_USAGE = {
 beforeEach(() => {
   vi.clearAllMocks();
   mockGetRequiredUserId.mockResolvedValue("user-1");
+  mockRequireWorkspace.mockResolvedValue({
+  userId: "user-1",
+  teamId: "team-1",
+  teamName: "Personal",
+  ownerId: "user-1",
+  role: "OWNER",
+  isPersonal: true,
+  ownerPlan: "BUSINESS",
+} as never);
   db.notification.create.mockResolvedValue({});
   db.$transaction.mockImplementation(async (fn: (tx: unknown) => Promise<unknown>) =>
     fn({ $executeRaw: vi.fn().mockResolvedValue(undefined), invoice: db.invoice })

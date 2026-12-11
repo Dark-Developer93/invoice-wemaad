@@ -57,9 +57,16 @@ export const DASHBOARD_CLIENT_NAMESPACES = [
   "Profile",
   "Branding",
   "Admin",
+  "Team",
   "InvoiceAmounts",
   "InvoiceTemplates",
   "ShareInvoice",
+] as const;
+
+export const INVITE_CLIENT_NAMESPACES = [
+  "LocaleSwitcher",
+  "Common",
+  "Team",
 ] as const;
 
 /** Public signed invoice share page (`/invoice/[id]`). */

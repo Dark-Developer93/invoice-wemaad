@@ -11,18 +11,19 @@ import { normalizeLogoForStorage } from "@/lib/normalizeLogo";
 import { getPlanConfig } from "@/lib/planConfig";
 import type { PlanType } from "@/lib/plans";
 import { brandAccentColorSchema, companyLogoSchema } from "@/lib/zodSchemas";
-import { getRequiredUserId } from "@/lib/session";
+import { requireWorkspace } from "@/lib/team/workspace";
+import { TeamPermissionError } from "@/lib/team/permissions";
 
 type ActionResult =
   | { status: "success" }
   | { status: "error"; error: Record<string, string[]> };
 
-async function requireCustomBranding(userId: string): Promise<
+async function requireCustomBranding(ownerId: string): Promise<
   | { ok: true }
   | { ok: false; result: ActionResult }
 > {
   const user = await prisma.user.findUnique({
-    where: { id: userId },
+    where: { id: ownerId },
     select: { plan: true },
   });
   if (!user) {
@@ -46,12 +47,37 @@ async function requireCustomBranding(userId: string): Promise<
   return { ok: true };
 }
 
+async function requireBrandingWorkspace(): Promise<
+  | { ok: true; ownerId: string }
+  | { ok: false; result: ActionResult }
+> {
+  try {
+    // Company logo / accent belong to the workspace owner (billing account).
+    const workspace = await requireWorkspace("team:manage_settings");
+    return { ok: true, ownerId: workspace.ownerId };
+  } catch (error) {
+    if (error instanceof TeamPermissionError) {
+      return {
+        ok: false,
+        result: {
+          status: "error",
+          error: { "": ["Only the team owner can manage branding."] },
+        },
+      };
+    }
+    throw error;
+  }
+}
+
 export async function uploadCompanyLogo(
   _prev: SubmissionResult<string[]> | null | undefined,
   formData: FormData
 ): Promise<ActionResult> {
-  const userId = await getRequiredUserId();
-  const gate = await requireCustomBranding(userId);
+  const access = await requireBrandingWorkspace();
+  if (!access.ok) return access.result;
+  const { ownerId } = access;
+
+  const gate = await requireCustomBranding(ownerId);
   if (!gate.ok) return gate.result;
 
   const parsed = companyLogoSchema.safeParse({
@@ -67,7 +93,7 @@ export async function uploadCompanyLogo(
   const dataUrl = parsed.data.companyLogoUrl;
   if (dataUrl === "") {
     await prisma.user.update({
-      where: { id: userId },
+      where: { id: ownerId },
       data: { companyLogoUrl: null },
     });
     return { status: "success" };
@@ -88,7 +114,7 @@ export async function uploadCompanyLogo(
   }
 
   await prisma.user.update({
-    where: { id: userId },
+    where: { id: ownerId },
     data: { companyLogoUrl: normalized.dataUrl },
   });
 
@@ -96,12 +122,15 @@ export async function uploadCompanyLogo(
 }
 
 export async function removeCompanyLogo(): Promise<ActionResult> {
-  const userId = await getRequiredUserId();
-  const gate = await requireCustomBranding(userId);
+  const access = await requireBrandingWorkspace();
+  if (!access.ok) return access.result;
+  const { ownerId } = access;
+
+  const gate = await requireCustomBranding(ownerId);
   if (!gate.ok) return gate.result;
 
   await prisma.user.update({
-    where: { id: userId },
+    where: { id: ownerId },
     data: { companyLogoUrl: null },
   });
 
@@ -112,8 +141,11 @@ export async function updateBrandAccentColor(
   _prev: SubmissionResult<string[]> | null | undefined,
   formData: FormData
 ): Promise<ActionResult> {
-  const userId = await getRequiredUserId();
-  const gate = await requireCustomBranding(userId);
+  const access = await requireBrandingWorkspace();
+  if (!access.ok) return access.result;
+  const { ownerId } = access;
+
+  const gate = await requireCustomBranding(ownerId);
   if (!gate.ok) return gate.result;
 
   const parsed = brandAccentColorSchema.safeParse({
@@ -127,7 +159,7 @@ export async function updateBrandAccentColor(
   }
 
   await prisma.user.update({
-    where: { id: userId },
+    where: { id: ownerId },
     data: { brandAccentColor: parsed.data.brandAccentColor },
   });
 

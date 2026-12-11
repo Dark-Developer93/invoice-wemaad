@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 import { PlusIcon, RefreshCw } from "lucide-react";
 import { unstable_cache } from "next/cache";
-import { auth } from "@/lib/auth";
 import prisma from "@/lib/db";
+import { requireWorkspace, workspaceCan } from "@/lib/team/workspace";
 import { cacheTags } from "@/lib/cache";
-import { redirectLocalized } from "@/lib/i18nRedirect";
 
 import {
   Card,
@@ -104,15 +103,16 @@ function RecurringInvoiceListSkeleton() {
 }
 
 export default async function RecurringInvoicesPage() {
-  const session = await auth();
-  if (!session?.user?.id) return redirectLocalized("/login");
+  const workspace = await requireWorkspace("recurring:read");
+  const canWrite = workspaceCan(workspace, "recurring:write");
+  const ownerId = workspace.ownerId;
 
   const [usage, clients] = await Promise.all([
-    getUserUsage(session.user.id),
+    getUserUsage(ownerId),
     unstable_cache(
-      () => prisma.client.findMany({ where: { userId: session.user!.id } }),
-      ["clients-for-recurring-picker", session.user.id],
-      { tags: [cacheTags.clients(session.user.id)] }
+      () => prisma.client.findMany({ where: { userId: ownerId } }),
+      ["clients-for-recurring-picker", ownerId],
+      { tags: [cacheTags.clients(ownerId)] }
     )(),
   ]);
 
@@ -144,6 +144,7 @@ export default async function RecurringInvoicesPage() {
               Invoice templates that generate automatically on a schedule.
             </CardDescription>
           </div>
+          {canWrite ? (
           <div className="shrink-0">
             <RecurringInvoiceDialog
               clients={clients}
@@ -154,11 +155,12 @@ export default async function RecurringInvoicesPage() {
               }
             />
           </div>
+          ) : null}
         </div>
       </CardHeader>
       <CardContent>
         <Suspense fallback={<RecurringInvoiceListSkeleton />}>
-          <RecurringInvoiceListContent userId={session.user.id} />
+          <RecurringInvoiceListContent userId={ownerId} />
         </Suspense>
       </CardContent>
     </Card>

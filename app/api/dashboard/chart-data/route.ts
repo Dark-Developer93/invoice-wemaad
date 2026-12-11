@@ -6,6 +6,8 @@ import {
   getDashboardChartData,
   type ChartStatusFilter,
 } from "@/lib/dashboardChartData";
+import { getWorkspaceForUser } from "@/lib/team/access";
+import { hasTeamPermission } from "@/lib/team/permissions";
 
 const CHART_RANGE_DEFAULT = 30;
 const CHART_RANGE_MIN = 1;
@@ -17,7 +19,12 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const usage = await getUserUsage(session.user.id);
+  const workspace = await getWorkspaceForUser(session.user.id);
+  if (!hasTeamPermission(workspace.role, "dashboard:read")) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const usage = await getUserUsage(workspace.ownerId);
   const planConfig = await getPlanConfig(usage.plan);
   if (!planConfig.analytics) {
     return NextResponse.json(
@@ -40,7 +47,7 @@ export async function GET(request: Request) {
     : undefined;
 
   try {
-    const data = await getDashboardChartData(session.user.id, range, statusFilter);
+    const data = await getDashboardChartData(workspace.ownerId, range, statusFilter);
     return NextResponse.json(data);
   } catch (error) {
     console.error("Failed to fetch chart data:", error);
