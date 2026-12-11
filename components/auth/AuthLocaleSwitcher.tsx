@@ -5,12 +5,15 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
 import { setLocalePreference } from "@/app/actions/locale";
+import { LOCALE_COOKIE, type Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
-import type { Locale } from "@/i18n/config";
 
 /**
  * Cookie-only locale switcher for unprefixed `/auth/*` pages.
  * next-intl's router would invent `/{locale}/auth/...` paths that do not exist.
+ *
+ * Sets the cookie client-side immediately so `router.refresh()` picks up the
+ * new locale without waiting on a blocking server action round-trip.
  */
 export function AuthLocaleSwitcher({ className }: { className?: string }) {
   const t = useTranslations("LocaleSwitcher");
@@ -20,10 +23,12 @@ export function AuthLocaleSwitcher({ className }: { className?: string }) {
 
   function switchTo(next: Locale) {
     if (next === locale || pending) return;
-    startTransition(async () => {
-      await setLocalePreference(next);
+    const maxAge = 60 * 60 * 24 * 365;
+    document.cookie = `${LOCALE_COOKIE}=${next};path=/;max-age=${maxAge};samesite=lax`;
+    startTransition(() => {
       router.refresh();
     });
+    void setLocalePreference(next);
   }
 
   return (

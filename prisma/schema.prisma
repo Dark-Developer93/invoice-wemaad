@@ -145,6 +145,7 @@ model Client {
   userId    String?
 
   @@unique([userId, email])
+  @@index([userId])
 }
 
 model Address {
@@ -162,6 +163,8 @@ model Address {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([clientId])
 }
 
 model ContactPerson {

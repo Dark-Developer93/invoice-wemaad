@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { ReactNode } from "react";
 import { useControllableOpenState } from "@/lib/hooks/useControllableOpenState";
 import { Prisma, Client } from "@prisma/client";
@@ -11,7 +12,12 @@ import {
   DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { InvoiceForm } from "../invoice-form/InvoiceForm";
+import { Skeleton } from "@/components/ui/skeleton";
+
+const InvoiceForm = dynamic(
+  () => import("../invoice-form/InvoiceForm").then((m) => m.InvoiceForm),
+  { loading: () => <Skeleton className="h-80 w-full" /> },
+);
 
 interface InvoiceDialogProps {
   trigger?: ReactNode;
@@ -94,14 +100,16 @@ export function InvoiceDialog({
               : "Modify the existing invoice details."}
           </DialogDescription>
         </DialogHeader>
-        <InvoiceForm
-          mode={mode}
-          clients={clients}
-          defaultClientId={defaultClientId}
-          data={invoice}
-          onSuccess={handleSuccess}
-          onClose={() => setOpen(false)}
-        />
+        {open ? (
+          <InvoiceForm
+            mode={mode}
+            clients={clients}
+            defaultClientId={defaultClientId}
+            data={invoice}
+            onSuccess={handleSuccess}
+            onClose={() => setOpen(false)}
+          />
+        ) : null}
       </DialogContent>
     </Dialog>
   );

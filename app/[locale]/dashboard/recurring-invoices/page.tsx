@@ -35,7 +35,15 @@ function getRecurringInvoices(userId: string) {
     () =>
       prisma.recurringInvoice.findMany({
         where: { userId },
-        include: { client: true },
+        include: {
+          client: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+        },
         orderBy: { createdAt: "desc" },
       }),
     ["recurring-invoices-list", userId],

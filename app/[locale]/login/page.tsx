@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { connection } from "next/server";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
 
 import { AuthShell } from "@/components/auth-shell/AuthShell";
 import { BrandMark } from "@/components/brand/BrandMark";
+import { LoginAuthRedirect } from "@/components/auth-session/LoginAuthRedirect";
 import {
   Card,
   CardContent,
@@ -12,16 +12,20 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { auth } from "@/lib/auth";
 import {
   AUTH_CLIENT_NAMESPACES,
   pickMessages,
 } from "@/i18n/pickMessages";
-import { redirectLocalized } from "@/lib/i18nRedirect";
+import { routing } from "@/i18n/routing";
 import type { Locale } from "@/i18n/config";
 import { LoginForm } from "./LoginForm";
 
-export const dynamic = "force-dynamic";
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export const dynamic = "force-static";
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Login",
@@ -38,21 +42,16 @@ const LoginPage = async ({
   const { locale: rawLocale } = await params;
   const locale = rawLocale as Locale;
   setRequestLocale(locale);
-  await connection();
-
-  const session = await auth();
-  if (session?.user) {
-    return redirectLocalized("/dashboard");
-  }
 
   const [allMessages, t] = await Promise.all([
-    getMessages(),
-    getTranslations("Auth"),
+    getMessages({ locale }),
+    getTranslations({ locale, namespace: "Auth" }),
   ]);
   const messages = pickMessages(allMessages, [...AUTH_CLIENT_NAMESPACES]);
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
+      <LoginAuthRedirect />
       <AuthShell localeMode="prefix">
         <Card className="max-w-sm w-full rounded-none border-border shadow-none animate-fade-up">
           <CardHeader>

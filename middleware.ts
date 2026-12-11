@@ -1,6 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { NextRequest, NextResponse } from "next/server";
 
+import { LOCALE_COOKIE } from "./i18n/config";
 import { routing } from "./i18n/routing";
 
 const intlMiddleware = createMiddleware(routing);
@@ -72,7 +73,33 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(loginUrl);
   }
 
-  return intlMiddleware(request);
+  const response = intlMiddleware(request);
+  return stripAutomaticLocaleCookie(response);
+}
+
+/**
+ * Drop automatic NEXT_LOCALE Set-Cookie writes from next-intl middleware.
+ * A Set-Cookie on the response makes Vercel treat the HTML as uncacheable;
+ * locale preference is written only on explicit switches.
+ */
+function stripAutomaticLocaleCookie(
+  response: NextResponse,
+): NextResponse {
+  const getSetCookie = response.headers.getSetCookie?.bind(response.headers);
+  const setCookies = getSetCookie ? getSetCookie() : [];
+  if (setCookies.length === 0) return response;
+
+  const prefix = `${LOCALE_COOKIE}=`.toLowerCase();
+  const kept = setCookies.filter(
+    (cookie) => !cookie.toLowerCase().startsWith(prefix),
+  );
+  if (kept.length === setCookies.length) return response;
+
+  response.headers.delete("set-cookie");
+  for (const cookie of kept) {
+    response.headers.append("set-cookie", cookie);
+  }
+  return response;
 }
 
 export const config = {

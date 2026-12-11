@@ -17,10 +17,12 @@ export function LocaleSwitcher({ className }: { className?: string }) {
 
   function switchTo(next: Locale) {
     if (next === locale || pending) return;
-    startTransition(async () => {
-      await setLocalePreference(next);
+    // Navigate first so dir/lang swap feels instant; persist preference in
+    // the background (cookie + optional user row) without blocking the UI.
+    startTransition(() => {
       router.replace(pathname, { locale: next });
     });
+    void setLocalePreference(next);
   }
 
   return (
