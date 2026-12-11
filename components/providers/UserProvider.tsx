@@ -2,6 +2,8 @@
 
 import { createContext, useContext, ReactNode } from "react";
 
+import type { InvoiceTemplateId } from "@/lib/invoiceTemplates";
+
 export interface UserContextValue {
   firstName: string;
   lastName: string;
@@ -10,6 +12,7 @@ export interface UserContextValue {
   companyName: string;
   companyEmail: string;
   companyAddress: string;
+  defaultInvoiceTemplate: InvoiceTemplateId;
   companyLogoUrl: string;
   brandAccentColor: string | null;
   customBranding: boolean;

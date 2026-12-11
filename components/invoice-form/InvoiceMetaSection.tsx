@@ -27,6 +27,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { TemplatePicker } from "@/components/invoice-template/TemplatePicker";
+import type { InvoiceTemplateId } from "@/lib/invoiceTemplates";
 import { useInvoiceForm } from "./InvoiceFormContext";
 
 export function InvoiceMetaSection() {
@@ -162,6 +164,22 @@ export function InvoiceMetaSection() {
           )}
         />
       </div>
+
+      <FormField
+        control={form.control}
+        name="template"
+        render={({ field }) => (
+          <FormItem className="mb-6">
+            <FormControl>
+              <TemplatePicker
+                value={(field.value as InvoiceTemplateId) || "CLASSIC"}
+                onChange={field.onChange}
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
     </>
   );
 }

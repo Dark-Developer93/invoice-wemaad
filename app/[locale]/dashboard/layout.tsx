@@ -123,6 +123,8 @@ export default async function DashboardLayout({
                 companyName: userData?.companyName ?? "",
                 companyEmail: userData?.companyEmail ?? "",
                 companyAddress: userData?.companyAddress ?? "",
+                defaultInvoiceTemplate:
+                  userData?.defaultInvoiceTemplate ?? "CLASSIC",
                 companyLogoUrl: userData?.companyLogoUrl ?? "",
                 brandAccentColor: userData?.brandAccentColor ?? null,
                 customBranding: planConfig.customBranding,

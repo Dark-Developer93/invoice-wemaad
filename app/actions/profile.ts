@@ -49,6 +49,7 @@ export async function updateProfile(
         bankSwiftCode: parsed.data.bankSwiftCode,
         bankIBAN: parsed.data.bankIBAN,
         bankAddress: parsed.data.bankAddress,
+        defaultInvoiceTemplate: parsed.data.defaultInvoiceTemplate,
       },
     });
 

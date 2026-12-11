@@ -25,6 +25,8 @@ const PLAN_DEFAULTS = [
       "PDF generation & secure sharing",
       "Invoice email delivery",
       "English & Arabic invoices",
+      "Tax/VAT & discounts",
+      "3 invoice templates (Classic, Modern, Minimal)",
     ],
     popular: false,
   },

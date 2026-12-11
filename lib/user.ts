@@ -17,6 +17,7 @@ export const getCachedUserProfile = cache(async (userId: string) => {
       companyName: true,
       companyEmail: true,
       companyAddress: true,
+      defaultInvoiceTemplate: true,
       companyLogoUrl: true,
       brandAccentColor: true,
       isAdmin: true,

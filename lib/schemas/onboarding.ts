@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { companyLogoUrlFieldSchema } from "@/lib/schemas/branding";
 import { isValidHexColor, normalizeHexColor } from "@/lib/branding";
+import { INVOICE_TEMPLATES } from "@/lib/invoiceTemplates";
 
 export const onboardingSchema = z.object({
   firstName: z.string().min(1, "First name is required").max(100, "First name is too long"),
@@ -51,4 +52,5 @@ export const onboardingSchema = z.object({
     ])
     .optional(),
   bankAddress: z.string().max(500, "Bank address is too long").optional(),
+  defaultInvoiceTemplate: z.enum(INVOICE_TEMPLATES).default("CLASSIC"),
 });
