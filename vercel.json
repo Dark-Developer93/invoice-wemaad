@@ -3,6 +3,14 @@
   "git": {
     "deploymentEnabled": false
   },
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "invoice-wemaad.vercel.app" }],
+      "destination": "https://invoice.wemaad.net/:path*",
+      "permanent": true
+    }
+  ],
   "crons": [
     {
       "path": "/api/cron/recurring-invoices",
