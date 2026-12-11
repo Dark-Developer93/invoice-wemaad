@@ -24,6 +24,11 @@ import {
   getDisplayInvoiceStatus,
   getInvoiceDueDate,
 } from "@/lib/invoiceStatus";
+import {
+  accentForBranding,
+  isPdfSafeLogoSrc,
+  WEMAAD_ACCENT,
+} from "@/lib/branding";
 
 Font.register({
   family: "NotoNaskhArabic",
@@ -99,7 +104,7 @@ const LABELS = {
   },
 } as const;
 
-function createStyles(isAr: boolean) {
+function createStyles(isAr: boolean, accentColor: string = WEMAAD_ACCENT) {
   const row = isAr ? ("row-reverse" as const) : ("row" as const);
   const alignStart = isAr ? ("flex-end" as const) : ("flex-start" as const);
   const alignEnd = isAr ? ("flex-start" as const) : ("flex-end" as const);
@@ -116,7 +121,7 @@ function createStyles(isAr: boolean) {
     },
     topRule: {
       height: 2,
-      backgroundColor: "#1BD8EB",
+      backgroundColor: accentColor,
       marginBottom: 20,
     },
     header: {
@@ -353,7 +358,11 @@ export function InvoicePDF({
   const taxRate = Number(invoice.taxRate ?? 0);
   const discountValue = Number(invoice.discountValue ?? 0);
   const taxLineLabel = invoice.taxLabel?.trim() || L.tax;
-  const styles = createStyles(isAr);
+  const accentColor = accentForBranding(
+    showCustomBranding,
+    invoice.User?.brandAccentColor
+  );
+  const styles = createStyles(isAr, accentColor);
   const t = (value: string | null | undefined) => pdfText(value, language);
 
   const invoiceDate = new Intl.DateTimeFormat(isAr ? "ar-EG" : "en-US", {
@@ -380,7 +389,10 @@ export function InvoicePDF({
 
   const brandName =
     invoice.User?.companyName || (isAr ? "وي ماد" : "WeMaAd");
-  const showLogo = showCustomBranding && Boolean(invoice.User?.companyLogoUrl);
+  const logoSrc = invoice.User?.companyLogoUrl ?? null;
+  // Only embed PDF-safe rasters — SVG/WebP data URLs must not crash pdfkit.
+  const showLogo =
+    showCustomBranding && isPdfSafeLogoSrc(logoSrc);
   const showStamp = showCustomBranding && Boolean(invoice.User?.stampsUrl);
 
   return (

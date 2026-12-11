@@ -35,6 +35,8 @@ interface ProfileFormProps {
   companyAddress?: string;
   companyTaxId?: string;
   companyLogoUrl?: string;
+  brandAccentColor?: string | null;
+  customBranding?: boolean;
   stampsUrl?: string;
   bankName?: string;
   bankAccountName?: string;
@@ -54,6 +56,8 @@ export function ProfileForm({
   companyAddress = "",
   companyTaxId = "",
   companyLogoUrl = "",
+  brandAccentColor = null,
+  customBranding = false,
   stampsUrl = "",
   bankName = "",
   bankAccountName = "",
@@ -75,6 +79,7 @@ export function ProfileForm({
       companyAddress,
       companyTaxId,
       companyLogoUrl,
+      brandAccentColor: brandAccentColor ?? "",
       stampsUrl,
       bankName,
       bankAccountName,
@@ -134,7 +139,12 @@ export function ProfileForm({
               </TabsContent>
 
               <TabsContent value="company" className="space-y-4">
-                <CompanyTab form={form} />
+                <CompanyTab
+                  form={form}
+                  companyLogoUrl={companyLogoUrl}
+                  brandAccentColor={brandAccentColor}
+                  customBranding={customBranding}
+                />
               </TabsContent>
 
               <TabsContent value="bank" className="space-y-4">

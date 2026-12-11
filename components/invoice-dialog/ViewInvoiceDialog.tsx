@@ -27,6 +27,8 @@ import {
 import { ClientSaysPaidBadge } from "@/components/payment-claim/ClientSaysPaidBadge";
 import { InvoiceAmountBreakdown } from "@/components/invoice-totals/InvoiceAmountBreakdown";
 import { updateInvoiceAutoRemind } from "@/app/actions/reminders";
+import { useUser } from "@/components/providers/UserProvider";
+import { accentForBranding } from "@/lib/branding";
 import { toFormData } from "@/lib/toFormData";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
@@ -99,6 +101,12 @@ export function ViewInvoiceDialog({
   const router = useRouter();
   const [optOut, setOptOut] = useState(!!invoice.autoRemindDisabled);
   const [pending, startTransition] = useTransition();
+  const user = useUser();
+  const accent = accentForBranding(
+    user.customBranding,
+    user.brandAccentColor
+  );
+  const showLogo = user.customBranding && Boolean(user.companyLogoUrl);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -107,7 +115,9 @@ export function ViewInvoiceDialog({
           {trigger}
         </DialogTrigger>
       )}
-      <DialogContent className="w-full max-w-none sm:max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="w-full max-w-none sm:max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+        <div className="h-[3px] w-full" style={{ backgroundColor: accent }} />
+        <div className="p-6">
         <DialogHeader>
           <DialogTitle>Invoice Details</DialogTitle>
           <DialogDescription>
@@ -116,8 +126,16 @@ export function ViewInvoiceDialog({
         </DialogHeader>
 
         <div className="mt-4">
-          <div className="flex items-center justify-between mb-6">
-            <div>
+          <div className="flex items-center justify-between mb-6 gap-4">
+            <div className="min-w-0">
+              {showLogo ? (
+                // eslint-disable-next-line @next/next/no-img-element -- user logo data URL / URL
+                <img
+                  src={user.companyLogoUrl}
+                  alt=""
+                  className="mb-3 max-h-12 max-w-[10rem] object-contain"
+                />
+              ) : null}
               <h2 className="text-2xl font-bold">{invoice.invoiceName}</h2>
               <div className="text-sm text-muted-foreground mt-1">
                 #{invoice.invoiceNumber}
@@ -335,6 +353,7 @@ export function ViewInvoiceDialog({
               </div>
             )}
           </div>
+        </div>
         </div>
       </DialogContent>
     </Dialog>

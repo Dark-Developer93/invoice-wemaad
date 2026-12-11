@@ -7,113 +7,127 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { onboardingSchema } from "@/lib/zodSchemas";
+import { BrandingPanel } from "@/components/branding/BrandingPanel";
 
 type ProfileFormValues = z.infer<typeof onboardingSchema>;
 
 interface CompanyTabProps {
   form: UseFormReturn<ProfileFormValues>;
+  companyLogoUrl: string;
+  brandAccentColor: string | null;
+  customBranding: boolean;
 }
 
-export function CompanyTab({ form }: CompanyTabProps) {
+export function CompanyTab({
+  form,
+  companyLogoUrl,
+  brandAccentColor,
+  customBranding,
+}: CompanyTabProps) {
   const t = useTranslations("Profile");
+  const companyName = form.watch("companyName") || "";
 
   return (
-    <Card>
-      <CardContent className="pt-6">
-        <div className="grid gap-4">
-          <FormField
-            control={form.control}
-            name="companyName"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Company Name</FormLabel>
-                <FormControl>
-                  <Input placeholder="Your Company Name" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+    <div className="space-y-6">
+      <Card>
+        <CardContent className="pt-6">
+          <div className="grid gap-4">
+            <FormField
+              control={form.control}
+              name="companyName"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("companyName")}</FormLabel>
+                  <FormControl>
+                    <Input placeholder={t("companyNamePlaceholder")} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name="companyEmail"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Company Email</FormLabel>
-                <FormControl>
-                  <Input placeholder="company@example.com" type="email" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <FormField
+              control={form.control}
+              name="companyEmail"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("companyEmail")}</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder={t("companyEmailPlaceholder")}
+                      type="email"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name="companyAddress"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Company Address</FormLabel>
-                <FormControl>
-                  <Input placeholder="Company Address" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <FormField
+              control={form.control}
+              name="companyAddress"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("companyAddress")}</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder={t("companyAddressPlaceholder")}
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name="companyTaxId"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Company Tax ID</FormLabel>
-                <FormControl>
-                  <Input placeholder="Tax ID Number" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <FormField
+              control={form.control}
+              name="companyTaxId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("companyTaxId")}</FormLabel>
+                  <FormControl>
+                    <Input placeholder={t("companyTaxIdPlaceholder")} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-          <FormField
-            control={form.control}
-            name="companyLogoUrl"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Company Logo URL</FormLabel>
-                <FormControl>
-                  <Input placeholder="https://example.com/logo.png" {...field} />
-                </FormControl>
-                <FormDescription>{t("logoProNote")}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+            <FormField
+              control={form.control}
+              name="stampsUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("stampsUrl")}</FormLabel>
+                  <FormControl>
+                    <Input placeholder={t("stampsUrlPlaceholder")} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+        </CardContent>
+      </Card>
 
-          <FormField
-            control={form.control}
-            name="stampsUrl"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Stamps URL</FormLabel>
-                <FormControl>
-                  <Input placeholder="https://example.com/stamps.png" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
+      <Card>
+        <CardContent className="pt-6">
+          <BrandingPanel
+            companyName={companyName}
+            companyLogoUrl={companyLogoUrl}
+            brandAccentColor={brandAccentColor}
+            customBranding={customBranding}
           />
-        </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

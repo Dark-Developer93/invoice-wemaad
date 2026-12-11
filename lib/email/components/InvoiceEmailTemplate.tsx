@@ -35,6 +35,9 @@ type InvoiceEmailTemplateProps = {
   claimPaidButtonText?: string;
   alreadyPaidHint?: string;
   locale?: Locale;
+  brandAccentColor?: string;
+  companyLogoUrl?: string;
+  companyName?: string;
 };
 
 export function InvoiceEmailTemplate({
@@ -56,12 +59,24 @@ export function InvoiceEmailTemplate({
   claimPaidButtonText,
   alreadyPaidHint,
   locale = "en",
+  brandAccentColor,
+  companyLogoUrl,
+  companyName,
 }: InvoiceEmailTemplateProps) {
   const t = getEmailMessages(locale);
+  const noticeBorder = brandAccentColor ?? notice.borderColor;
   const noticeStyle = noticeBox(locale, {
     background: notice.background,
-    borderColor: notice.borderColor,
+    borderColor: noticeBorder,
   });
+
+  const primaryButton = brandAccentColor
+    ? {
+        ...button,
+        backgroundColor: brandAccentColor,
+        border: `2px solid ${brandAccentColor}`,
+      }
+    : button;
 
   const secondaryButton = {
     ...button,
@@ -78,6 +93,9 @@ export function InvoiceEmailTemplate({
       badgeLabel={badge.label}
       badgeBackground={badge.background}
       badgeColor={badge.color}
+      brandAccentColor={brandAccentColor}
+      companyLogoUrl={companyLogoUrl}
+      companyName={companyName}
     >
       <Heading as="h2" className="cp-text" style={localizedHeading(locale)}>
         {heading}
@@ -107,7 +125,7 @@ export function InvoiceEmailTemplate({
       </Text>
 
       <div style={buttonContainer}>
-        <Link href={invoiceLink} className="cp-btn" style={button}>
+        <Link href={invoiceLink} className="cp-btn" style={primaryButton}>
           {buttonText}
         </Link>
       </div>

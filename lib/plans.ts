@@ -98,7 +98,7 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
     description: "For established freelancers & studios",
     extraFeatures: [
       "Everything in Starter",
-      "Company logo on PDF",
+      "Company logo & brand accent color",
       "Higher invoice & email limits",
       "Advanced analytics (coming soon)",
       "Team collaboration (coming soon)",
