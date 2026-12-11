@@ -3,7 +3,11 @@ import { Prisma } from "@prisma/client";
 import { revalidateTag } from "next/cache";
 
 import { dispatchInvoiceEmail } from "@/lib/email/invoice";
-import { calculateInvoiceTotal, parseInvoiceItems } from "@/lib/invoiceItems";
+import {
+  calculateInvoiceTotals,
+  parseInvoiceItems,
+  taxDiscountFromRecord,
+} from "@/lib/invoiceItems";
 import prisma from "@/lib/db";
 import { cacheTags } from "@/lib/cache";
 import { getUserUsage, isEmailLimitOk, type UserUsage } from "@/lib/usage";
@@ -54,7 +58,8 @@ export async function processRecurringInvoices(): Promise<ProcessRecurringInvoic
       const nextRunAt = computeNextRunAt(recurring.nextRunAt, recurring.interval);
       const expired = !!recurring.endDate && nextRunAt > recurring.endDate;
       const items = parseInvoiceItems(recurring.items);
-      const total = calculateInvoiceTotal(items);
+      const taxDiscount = taxDiscountFromRecord(recurring);
+      const totals = calculateInvoiceTotals({ items, ...taxDiscount });
 
       const invoice = await prisma.$transaction(async (tx) => {
         await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
@@ -74,7 +79,7 @@ export async function processRecurringInvoices(): Promise<ProcessRecurringInvoic
         const created = await tx.invoice.create({
           data: {
             invoiceName: recurring.invoiceName,
-            total,
+            total: totals.total,
             status: "PENDING",
             date: now,
             dueDate: recurring.dueDate,
@@ -85,6 +90,10 @@ export async function processRecurringInvoices(): Promise<ProcessRecurringInvoic
             invoiceNumber,
             invoiceNote: recurring.invoiceNote,
             items: items as Prisma.InputJsonValue,
+            taxRate: recurring.taxRate,
+            taxLabel: recurring.taxLabel,
+            discountType: recurring.discountType,
+            discountValue: recurring.discountValue,
             clientId: recurring.clientId,
             userId,
             recurringInvoiceId: recurring.id,
@@ -124,10 +133,15 @@ export async function processRecurringInvoices(): Promise<ProcessRecurringInvoic
             logType: "recurringInvoice",
             invoiceNumber: invoice.invoiceNumber,
             invoiceDueDate: now,
-            total,
+            total: totals.total,
             currency: recurring.currency,
             invoiceId: invoice.id,
             notificationHref: "/dashboard/recurring-invoices",
+            items,
+            taxRate: taxDiscount.taxRate,
+            taxLabel: recurring.taxLabel,
+            discountType: taxDiscount.discountType,
+            discountValue: taxDiscount.discountValue,
           }).catch(() => {
             /* email is best-effort; failure creates an in-app notification */
           });

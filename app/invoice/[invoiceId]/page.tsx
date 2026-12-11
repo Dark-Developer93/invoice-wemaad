@@ -10,8 +10,10 @@ import {
   getInvoiceDueDate,
   statusBadgeClass,
 } from "@/lib/invoiceStatus";
+import { InvoiceAmountBreakdown } from "@/components/invoice-totals/InvoiceAmountBreakdown";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { formatDate } from "@/lib/formatDate";
+import { parseInvoiceItems } from "@/lib/invoiceItems";
 import { getInvoicePdfUrl, verifyInvoiceToken } from "@/lib/urls";
 import { createActionToken } from "@/lib/actionTokens";
 import { cn } from "@/lib/utils";
@@ -35,6 +37,7 @@ export default async function PublicInvoiceSharePage({
   const token = sp.token ?? "";
   const verification = verifyInvoiceToken(invoiceId, token);
   const t = await getTranslations("ShareInvoice");
+  const ti = await getTranslations("InvoiceAmounts");
   const ts = await getTranslations("Status");
 
   if (!verification.valid) {
@@ -135,6 +138,25 @@ export default async function PublicInvoiceSharePage({
           </dd>
         </div>
       </dl>
+
+      <div className="mt-8 flex justify-end border-t border-border pt-6">
+        <InvoiceAmountBreakdown
+          className="sm:w-1/2"
+          items={parseInvoiceItems(invoice.items)}
+          currency={invoice.currency as Currency}
+          taxRate={invoice.taxRate}
+          taxLabel={invoice.taxLabel}
+          discountType={invoice.discountType}
+          discountValue={invoice.discountValue}
+          locale={locale}
+          labels={{
+            subtotal: ti("subtotal"),
+            discount: ti("discount"),
+            tax: ti("tax"),
+            total: ti("totalWithCurrency", { currency: invoice.currency }),
+          }}
+        />
+      </div>
 
       <div className="mt-8">
         <Link

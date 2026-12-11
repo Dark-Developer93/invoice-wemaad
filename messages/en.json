@@ -332,6 +332,22 @@
     "resumeSuccess": "Reminders resumed",
     "actionFailed": "Something went wrong"
   },
+  "InvoiceAmounts": {
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "tax": "Tax",
+    "taxVat": "Tax / VAT",
+    "taxRate": "Tax / VAT rate (%)",
+    "taxLabel": "Tax label",
+    "taxLabelPlaceholder": "VAT, Tax, …",
+    "discountType": "Discount type",
+    "discountValue": "Discount value",
+    "discountNone": "None",
+    "discountPercentage": "Percentage (%)",
+    "discountFixed": "Fixed amount",
+    "total": "Total",
+    "totalWithCurrency": "Total ({currency})"
+  },
   "ShareInvoice": {
     "title": "Invoice",
     "from": "From",
@@ -403,6 +419,9 @@
     "invoiceNumber": "Invoice number",
     "dueDate": "Due date",
     "totalAmount": "Total amount",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "tax": "Tax",
     "viewInvoice": "View invoice",
     "footerTagline": "Making invoicing clear and reliable.",
     "footerSite": "wemaad.net",

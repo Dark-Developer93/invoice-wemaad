@@ -29,6 +29,7 @@ type InvoiceEmailTemplateProps = {
   invoiceDueDate: string;
   invoiceAmount: string;
   invoiceLink: string;
+  amountBreakdown?: Array<{ label: string; value: string }>;
   /** Secondary CTA — client reports they already paid. */
   claimPaidLink?: string;
   claimPaidButtonText?: string;
@@ -50,6 +51,7 @@ export function InvoiceEmailTemplate({
   invoiceDueDate,
   invoiceAmount,
   invoiceLink,
+  amountBreakdown,
   claimPaidLink,
   claimPaidButtonText,
   alreadyPaidHint,
@@ -96,6 +98,7 @@ export function InvoiceEmailTemplate({
         invoiceNumber={invoiceNumber}
         invoiceDueDate={invoiceDueDate}
         invoiceAmount={invoiceAmount}
+        amountBreakdown={amountBreakdown}
         heading={detailsHeading}
       />
 

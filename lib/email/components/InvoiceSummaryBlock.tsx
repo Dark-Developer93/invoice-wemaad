@@ -7,12 +7,19 @@ import { BidiIsolate } from "./BidiIsolate";
 import { details, h3, text } from "./emailStyles";
 import { emailTokens } from "./emailTokens";
 
+type BreakdownLine = {
+  label: string;
+  value: string;
+};
+
 type InvoiceSummaryBlockProps = {
   locale?: Locale;
   invoiceNumber: string;
   invoiceDueDate: string;
   invoiceAmount: string;
   heading?: string;
+  /** Optional amount lines above the grand total (subtotal / discount / tax). */
+  amountBreakdown?: BreakdownLine[];
 };
 
 export function InvoiceSummaryBlock({
@@ -21,6 +28,7 @@ export function InvoiceSummaryBlock({
   invoiceDueDate,
   invoiceAmount,
   heading,
+  amountBreakdown,
 }: InvoiceSummaryBlockProps) {
   const t = getEmailMessages(locale);
   const rtl = localeDirection(locale) === "rtl";
@@ -40,6 +48,21 @@ export function InvoiceSummaryBlock({
     fontSize: "16px",
     fontWeight: 600,
     textAlign: align,
+  };
+  const lineLabelStyle = {
+    ...text,
+    margin: 0,
+    fontSize: "13px",
+    color: emailTokens.inkMuted,
+    textAlign: align,
+  };
+  const lineValueStyle = {
+    ...text,
+    margin: 0,
+    fontSize: "13px",
+    fontWeight: 600,
+    fontVariantNumeric: "tabular-nums" as const,
+    textAlign: rtl ? ("left" as const) : ("right" as const),
   };
 
   return (
@@ -79,11 +102,36 @@ export function InvoiceSummaryBlock({
               }}
             >
               <Text style={labelStyle}>{t.totalAmount}</Text>
+              {amountBreakdown && amountBreakdown.length > 0 ? (
+                <table
+                  role="presentation"
+                  width="100%"
+                  cellPadding={0}
+                  cellSpacing={0}
+                  style={{ borderCollapse: "collapse", width: "100%", marginBottom: "8px" }}
+                >
+                  <tbody>
+                    {amountBreakdown.map((line) => (
+                      <tr key={`${line.label}-${line.value}`}>
+                        <td style={{ padding: "2px 0" }}>
+                          <Text style={lineLabelStyle}>{line.label}</Text>
+                        </td>
+                        <td style={{ padding: "2px 0" }}>
+                          <Text style={lineValueStyle}>
+                            <BidiIsolate>{line.value}</BidiIsolate>
+                          </Text>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : null}
               <Text
                 style={{
                   ...valueStyle,
                   fontSize: "22px",
                   fontVariantNumeric: "tabular-nums",
+                  marginBottom: "14px",
                 }}
               >
                 <BidiIsolate>{invoiceAmount}</BidiIsolate>

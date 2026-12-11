@@ -61,6 +61,7 @@ export const DEFAULT_PLAN_CONFIG: Record<PlanType, PlanConfigData> = {
       "PDF generation & secure sharing",
       "Invoice email delivery",
       "English & Arabic invoices",
+      "Tax/VAT & discounts",
       "Basic invoice templates (coming soon)",
     ],
     popular: false,

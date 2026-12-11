@@ -17,7 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { formatDate } from "@/lib/formatDate";
 import { Currency } from "@/types";
-import { calculateInvoiceTotal, InvoiceItem } from "@/lib/invoiceItems";
+import { InvoiceItem } from "@/lib/invoiceItems";
 import { useControllableOpenState } from "@/lib/hooks/useControllableOpenState";
 import {
   getDisplayInvoiceStatus,
@@ -25,6 +25,7 @@ import {
   statusBadgeClass,
 } from "@/lib/invoiceStatus";
 import { ClientSaysPaidBadge } from "@/components/payment-claim/ClientSaysPaidBadge";
+import { InvoiceAmountBreakdown } from "@/components/invoice-totals/InvoiceAmountBreakdown";
 import { updateInvoiceAutoRemind } from "@/app/actions/reminders";
 import { toFormData } from "@/lib/toFormData";
 import { cn } from "@/lib/utils";
@@ -45,6 +46,10 @@ interface ViewInvoiceDialogProps {
     invoiceNumber: number;
     invoiceNote: string | null;
     items: InvoiceItem[];
+    taxRate?: unknown;
+    taxLabel?: string | null;
+    discountType?: unknown;
+    discountValue?: unknown;
     autoRemindDisabled?: boolean;
     lastReminderAt?: Date | string | null;
     clientPaymentClaimedAt?: Date | string | null;
@@ -86,9 +91,9 @@ export function ViewInvoiceDialog({
 }: ViewInvoiceDialogProps) {
   const [open, setOpen] = useControllableOpenState(openProp, onOpenChange);
   const dueDate = getInvoiceDueDate(invoice);
-  const total = calculateInvoiceTotal(invoice.items);
   const displayStatus = getDisplayInvoiceStatus(invoice);
   const t = useTranslations("Reminders");
+  const ti = useTranslations("InvoiceAmounts");
   const ts = useTranslations("Status");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -282,26 +287,22 @@ export function ViewInvoiceDialog({
               ))}
 
               <div className="flex justify-end">
-                <div className="w-full sm:w-1/2 md:w-1/3">
-                  <div className="flex justify-between py-2">
-                    <span>Subtotal</span>
-                    <span>
-                      {formatCurrency({
-                        amount: total,
-                        currency: invoice.currency as Currency,
-                      })}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-2 border-t">
-                    <span>Total ({invoice.currency})</span>
-                    <span className="font-medium">
-                      {formatCurrency({
-                        amount: total,
-                        currency: invoice.currency as Currency,
-                      })}
-                    </span>
-                  </div>
-                </div>
+                <InvoiceAmountBreakdown
+                  className="sm:w-1/2 md:w-1/3"
+                  items={invoice.items}
+                  currency={invoice.currency as Currency}
+                  taxRate={invoice.taxRate}
+                  taxLabel={invoice.taxLabel}
+                  discountType={invoice.discountType}
+                  discountValue={invoice.discountValue}
+                  locale={locale}
+                  labels={{
+                    subtotal: ti("subtotal"),
+                    discount: ti("discount"),
+                    tax: ti("tax"),
+                    total: ti("totalWithCurrency", { currency: invoice.currency }),
+                  }}
+                />
               </div>
             </CardContent>
           </Card>

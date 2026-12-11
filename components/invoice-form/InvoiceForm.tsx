@@ -10,7 +10,12 @@ import { Form } from "@/components/ui/form";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { createInvoice, editInvoice } from "@/app/actions/invoices";
 import { invoiceSchema } from "@/lib/zodSchemas";
-import { calculateInvoiceTotal, InvoiceItem, parseInvoiceItems } from "@/lib/invoiceItems";
+import {
+  calculateInvoiceTotals,
+  InvoiceItem,
+  parseInvoiceItems,
+  taxDiscountFromRecord,
+} from "@/lib/invoiceItems";
 import { Currency } from "@/types";
 import { toFormData } from "@/lib/toFormData";
 import { useRouter } from "next/navigation";
@@ -88,6 +93,13 @@ export function InvoiceForm({
         mode === "edit"
           ? (data?.status as "PAID" | "PENDING") || "PENDING"
           : "PENDING",
+      taxRate: mode === "edit" ? Number(data?.taxRate ?? 0) : 0,
+      taxLabel: mode === "edit" ? data?.taxLabel || "" : "",
+      discountType:
+        mode === "edit"
+          ? ((data?.discountType as InvoiceFormValues["discountType"]) || "NONE")
+          : "NONE",
+      discountValue: mode === "edit" ? Number(data?.discountValue ?? 0) : 0,
     },
   });
 
@@ -99,7 +111,21 @@ export function InvoiceForm({
 
   const currency = form.watch("currency") as Currency;
   const watchedItems = form.watch("items");
-  const total = useMemo(() => calculateInvoiceTotal(watchedItems ?? []), [watchedItems]);
+  const watchedTaxRate = form.watch("taxRate");
+  const watchedDiscountType = form.watch("discountType");
+  const watchedDiscountValue = form.watch("discountValue");
+  const total = useMemo(
+    () =>
+      calculateInvoiceTotals({
+        items: watchedItems ?? [],
+        ...taxDiscountFromRecord({
+          taxRate: watchedTaxRate,
+          discountType: watchedDiscountType,
+          discountValue: watchedDiscountValue,
+        }),
+      }).total,
+    [watchedItems, watchedTaxRate, watchedDiscountType, watchedDiscountValue]
+  );
 
   useEffect(() => {
     form.setValue("total", total, { shouldValidate: false });

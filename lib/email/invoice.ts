@@ -1,7 +1,13 @@
 import { revalidateTag } from "next/cache";
 import { sendEmail } from "@/lib/email/index";
+import { buildInvoiceEmailAmountBreakdown } from "@/lib/email/invoiceAmountBreakdown";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { formatDate } from "@/lib/formatDate";
+import {
+  calculateInvoiceTotals,
+  type DiscountType,
+  type InvoiceItem,
+} from "@/lib/invoiceItems";
 import { logEmailSent } from "@/lib/usage";
 import { getInvoiceShareUrl } from "@/lib/urls";
 import { createActionToken } from "@/lib/actionTokens";
@@ -42,6 +48,11 @@ export async function dispatchInvoiceEmail({
   notificationHref = "/dashboard/invoices",
   claimPaidLink,
   invoiceLinkOverride,
+  items,
+  taxRate,
+  taxLabel,
+  discountType,
+  discountValue,
 }: {
   userId: string;
   clientName: string;
@@ -58,6 +69,11 @@ export async function dispatchInvoiceEmail({
   notificationHref?: string;
   claimPaidLink?: string;
   invoiceLinkOverride?: string;
+  items?: Array<Pick<InvoiceItem, "quantity" | "rate">>;
+  taxRate?: number | null;
+  taxLabel?: string | null;
+  discountType?: DiscountType | null;
+  discountValue?: number | null;
 }) {
   try {
     const locale = await resolveInvoiceEmailLocale(userId, language);
@@ -68,6 +84,25 @@ export async function dispatchInvoiceEmail({
       const claimToken = createActionToken(invoiceId, "payment_claim");
       resolvedClaimLink = `${shareUrl}&claimToken=${encodeURIComponent(claimToken)}`;
     }
+
+    const amountBreakdown =
+      items && items.length > 0
+        ? buildInvoiceEmailAmountBreakdown({
+            items,
+            taxRate,
+            taxLabel,
+            discountType,
+            discountValue,
+            currency,
+            locale,
+            totals: calculateInvoiceTotals({
+              items,
+              taxRate,
+              discountType,
+              discountValue,
+            }),
+          })
+        : [];
 
     await sendEmail({
       to: contactEmail,
@@ -83,6 +118,7 @@ export async function dispatchInvoiceEmail({
           locale,
         }),
         invoiceLink: shareUrl,
+        ...(amountBreakdown.length > 0 ? { amountBreakdown } : {}),
         ...(resolvedClaimLink ? { claimPaidLink: resolvedClaimLink } : {}),
       },
     });

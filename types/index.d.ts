@@ -1,5 +1,10 @@
 export type Currency = "USD" | "EUR" | "EGP";
 
+export interface InvoiceEmailAmountLine {
+  label: string;
+  value: string;
+}
+
 export interface InvoiceEmailProps {
   clientName: string;
   invoiceNumber: string;
@@ -8,6 +13,8 @@ export interface InvoiceEmailProps {
   invoiceLink: string;
   /** Optional "I've already paid" link (reminders / share). */
   claimPaidLink?: string;
+  /** Optional subtotal / discount / tax lines above the grand total. */
+  amountBreakdown?: InvoiceEmailAmountLine[];
 }
 
 export interface ContactFormEmailProps {

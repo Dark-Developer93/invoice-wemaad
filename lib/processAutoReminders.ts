@@ -4,6 +4,10 @@ import { addDays } from "date-fns";
 import { dispatchInvoiceEmail } from "@/lib/email/invoice";
 import prisma from "@/lib/db";
 import { cacheTags } from "@/lib/cache";
+import {
+  parseInvoiceItems,
+  taxDiscountFromRecord,
+} from "@/lib/invoiceItems";
 import { getUserUsage, isEmailLimitOk, type UserUsage } from "@/lib/usage";
 import {
   canAutoRemindInvoice,
@@ -152,6 +156,9 @@ export async function processAutoReminders(
         emailUsage.emailsThisMonth++;
         emailUsageCache.set(issuer.id, emailUsage);
 
+        const items = parseInvoiceItems(invoice.items);
+        const taxDiscount = taxDiscountFromRecord(invoice);
+
         await dispatchInvoiceEmail({
           userId: issuer.id,
           clientName: invoice.client.name,
@@ -166,6 +173,11 @@ export async function processAutoReminders(
           language: invoice.language,
           claimPaidLink: claimUrl,
           invoiceLinkOverride: shareUrl,
+          items,
+          taxRate: taxDiscount.taxRate,
+          taxLabel: invoice.taxLabel,
+          discountType: taxDiscount.discountType,
+          discountValue: taxDiscount.discountValue,
         });
 
         result.processed++;

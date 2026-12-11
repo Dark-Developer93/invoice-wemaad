@@ -96,6 +96,7 @@ describe("DEFAULT_PLAN_CONFIG features", () => {
     for (const phrase of comingSoon) {
       expect(allExtras).toContain(phrase);
     }
+    expect(DEFAULT_PLAN_CONFIG.FREE.extraFeatures).toContain("Tax/VAT & discounts");
     expect(DEFAULT_PLAN_CONFIG.STARTER.extraFeatures).toContain("Priority email support");
     expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Priority support");
     expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Company logo on PDF");

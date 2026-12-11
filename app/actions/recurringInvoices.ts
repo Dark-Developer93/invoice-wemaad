@@ -9,7 +9,7 @@ import { getRequiredUserId } from "@/lib/session";
 import { recurringInvoiceSchema } from "@/lib/zodSchemas";
 import { getPlanConfig } from "@/lib/planConfig";
 import { getUserUsage } from "@/lib/usage";
-import { calculateInvoiceTotal } from "@/lib/invoiceItems";
+import { calculateInvoiceTotals } from "@/lib/invoiceItems";
 import prisma from "@/lib/db";
 import { cacheTags } from "@/lib/cache";
 import { computeNextRunAt } from "@/lib/processRecurringInvoices";
@@ -34,9 +34,16 @@ export async function createRecurringInvoice(
     return submission.reply();
   }
 
-  const { interval, startDate, endDate, note, clientId, ...rest } = submission.value;
+  const { interval, startDate, endDate, note, clientId, taxLabel, ...rest } =
+    submission.value;
   const start = new Date(startDate);
   const nextRunAt = start <= new Date() ? computeNextRunAt(start, interval) : start;
+  const totals = calculateInvoiceTotals({
+    items: rest.items,
+    taxRate: rest.taxRate,
+    discountType: rest.discountType,
+    discountValue: rest.discountValue,
+  });
 
   try {
     await prisma.recurringInvoice.create({
@@ -49,7 +56,8 @@ export async function createRecurringInvoice(
         clientId,
         userId,
         ...rest,
-        total: calculateInvoiceTotal(rest.items),
+        taxLabel: taxLabel?.trim() || null,
+        total: totals.total,
       },
     });
   } catch (error) {

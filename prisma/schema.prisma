@@ -209,6 +209,12 @@ enum PlanType {
   BUSINESS
 }
 
+enum DiscountType {
+  NONE
+  PERCENTAGE
+  FIXED
+}
+
 model Invoice {
   id String @id @default(uuid())
 
@@ -223,6 +229,14 @@ model Invoice {
   currency      String
   invoiceNumber Int
   invoiceNote   String?
+
+  // Tax/VAT: rate is a percentage (e.g. 14 = 14%). Label is optional display text.
+  taxRate  Decimal @default(0) @db.Decimal(5, 2)
+  taxLabel String? @db.VarChar(50)
+
+  // Discount applied to subtotal before tax. NONE keeps discountValue unused.
+  discountType  DiscountType @default(NONE)
+  discountValue Decimal      @default(0) @db.Decimal(12, 2)
 
   // PDF / email language for this invoice: "en" | "ar"
   language String @default("en")
@@ -399,6 +413,11 @@ model RecurringInvoice {
   fromEmail              String
   fromAddress            String
   invoiceNote            String?
+
+  taxRate       Decimal      @default(0) @db.Decimal(5, 2)
+  taxLabel      String?      @db.VarChar(50)
+  discountType  DiscountType @default(NONE)
+  discountValue Decimal      @default(0) @db.Decimal(12, 2)
 
   client   Client? @relation(fields: [clientId], references: [id])
   clientId String?

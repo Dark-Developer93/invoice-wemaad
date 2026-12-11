@@ -14,7 +14,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { formatCurrency } from "@/lib/formatCurrency";
-import { calculateInvoiceTotal, InvoiceItem } from "@/lib/invoiceItems";
+import { InvoiceItem } from "@/lib/invoiceItems";
 import { Currency } from "@/types";
 
 interface InvoiceItemsFieldArrayProps<TFieldValues extends FieldValues & { items: InvoiceItem[] }> {
@@ -33,7 +33,6 @@ export function InvoiceItemsFieldArray<TFieldValues extends FieldValues & { item
     name: "items" as ArrayPath<TFieldValues>,
   });
   const items = (useWatch({ control, name: "items" as Path<TFieldValues> }) ?? []) as InvoiceItem[];
-  const total = calculateInvoiceTotal(items);
 
   return (
     <>
@@ -161,22 +160,6 @@ export function InvoiceItemsFieldArray<TFieldValues extends FieldValues & { item
           <Plus className="size-4 mr-2" />
           Add Item
         </Button>
-      </div>
-
-      {/* Totals */}
-      <div className="flex justify-end mb-6">
-        <div className="w-full sm:w-1/2 md:w-1/3">
-          <div className="flex justify-between py-2 text-sm">
-            <span>Subtotal</span>
-            <span>{formatCurrency({ amount: total, currency })}</span>
-          </div>
-          <div className="flex justify-between py-2 border-t text-sm">
-            <span>Total ({currency})</span>
-            <span className="font-medium underline underline-offset-2">
-              {formatCurrency({ amount: total, currency })}
-            </span>
-          </div>
-        </div>
       </div>
     </>
   );

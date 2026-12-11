@@ -13,7 +13,11 @@ import {
 import { formatCurrency } from "@/lib/formatCurrency";
 import { Currency } from "@/types";
 import { InvoiceWithRelations } from "@/lib/invoicePdf";
-import { calculateInvoiceTotal, parseInvoiceItems } from "@/lib/invoiceItems";
+import {
+  calculateInvoiceTotals,
+  parseInvoiceItems,
+  taxDiscountFromRecord,
+} from "@/lib/invoiceItems";
 import { pdfText } from "@/lib/pdfArabic";
 import type { Locale } from "@/i18n/config";
 import {
@@ -54,6 +58,9 @@ const LABELS = {
     qty: "Qty",
     rate: "Rate",
     amount: "Amount",
+    subtotal: "Subtotal",
+    discount: "Discount",
+    tax: "Tax",
     total: "Total",
     payment: "Payment details",
     bankName: "Bank",
@@ -78,6 +85,9 @@ const LABELS = {
     qty: "الكمية",
     rate: "السعر",
     amount: "المبلغ",
+    subtotal: "المجموع الفرعي",
+    discount: "الخصم",
+    tax: "الضريبة",
     total: "الإجمالي",
     payment: "تفاصيل الدفع",
     bankName: "البنك",
@@ -225,19 +235,45 @@ function createStyles(isAr: boolean) {
       textTransform: isAr ? "none" : "uppercase",
       color: "#5C5A55",
     },
-    totalRow: {
-      flexDirection: row,
-      justifyContent: alignEnd,
+    totalsBlock: {
       marginTop: 10,
       paddingTop: 8,
       borderTopWidth: 1,
       borderColor: "#0C0F16",
+      alignItems: alignEnd,
+    },
+    totalsInner: {
+      width: 220,
+    },
+    totalLine: {
+      flexDirection: row,
+      justifyContent: "space-between",
+      marginBottom: 4,
     },
     totalLabel: {
-      fontSize: 10,
-      marginHorizontal: 12,
+      fontSize: 9,
       letterSpacing: isAr ? 0 : 1,
       textTransform: isAr ? "none" : "uppercase",
+      color: "#5C5A55",
+    },
+    totalValue: {
+      fontSize: 10,
+      textAlign: textAlignEnd,
+      width: 100,
+    },
+    totalRow: {
+      flexDirection: row,
+      justifyContent: "space-between",
+      marginTop: 4,
+      paddingTop: 6,
+      borderTopWidth: 0.5,
+      borderColor: "#0C0F16",
+    },
+    totalAmountLabel: {
+      fontSize: 10,
+      letterSpacing: isAr ? 0 : 1,
+      textTransform: isAr ? "none" : "uppercase",
+      fontWeight: 700,
     },
     totalAmount: {
       fontSize: 11,
@@ -311,6 +347,12 @@ export function InvoicePDF({
   const language = (invoice.language === "ar" ? "ar" : "en") as Locale;
   const isAr = language === "ar";
   const L = LABELS[language];
+  const items = parseInvoiceItems(invoice.items);
+  const taxDiscount = taxDiscountFromRecord(invoice);
+  const totals = calculateInvoiceTotals({ items, ...taxDiscount });
+  const taxRate = Number(invoice.taxRate ?? 0);
+  const discountValue = Number(invoice.discountValue ?? 0);
+  const taxLineLabel = invoice.taxLabel?.trim() || L.tax;
   const styles = createStyles(isAr);
   const t = (value: string | null | undefined) => pdfText(value, language);
 
@@ -433,7 +475,7 @@ export function InvoicePDF({
             <Text style={[styles.th, styles.colRate]}>{t(L.rate)}</Text>
             <Text style={[styles.th, styles.colAmount]}>{t(L.amount)}</Text>
           </View>
-          {parseInvoiceItems(invoice.items).map((item, index) => (
+          {items.map((item, index) => (
             <View key={index} style={styles.tableRow}>
               <Text style={[styles.sectionLine, styles.colDesc]}>
                 {t(item.description)}
@@ -457,15 +499,62 @@ export function InvoicePDF({
               </Text>
             </View>
           ))}
-          <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>{t(L.total)}</Text>
-            <Text style={styles.totalAmount}>
-              {formatCurrency({
-                amount: calculateInvoiceTotal(parseInvoiceItems(invoice.items)),
-                currency: invoice.currency as Currency,
-                locale: language,
-              })}
-            </Text>
+          <View style={styles.totalsBlock}>
+            <View style={styles.totalsInner}>
+              <View style={styles.totalLine}>
+                <Text style={styles.totalLabel}>{t(L.subtotal)}</Text>
+                <Text style={styles.totalValue}>
+                  {formatCurrency({
+                    amount: totals.subtotal,
+                    currency: invoice.currency as Currency,
+                    locale: language,
+                  })}
+                </Text>
+              </View>
+              {totals.discountAmount > 0 ? (
+                <View style={styles.totalLine}>
+                  <Text style={styles.totalLabel}>
+                    {t(L.discount)}
+                    {invoice.discountType === "PERCENTAGE"
+                      ? ` (${discountValue}%)`
+                      : ""}
+                  </Text>
+                  <Text style={styles.totalValue}>
+                    -
+                    {formatCurrency({
+                      amount: totals.discountAmount,
+                      currency: invoice.currency as Currency,
+                      locale: language,
+                    })}
+                  </Text>
+                </View>
+              ) : null}
+              {totals.taxAmount > 0 ? (
+                <View style={styles.totalLine}>
+                  <Text style={styles.totalLabel}>
+                    {t(taxLineLabel)}
+                    {taxRate > 0 ? ` (${taxRate}%)` : ""}
+                  </Text>
+                  <Text style={styles.totalValue}>
+                    {formatCurrency({
+                      amount: totals.taxAmount,
+                      currency: invoice.currency as Currency,
+                      locale: language,
+                    })}
+                  </Text>
+                </View>
+              ) : null}
+              <View style={styles.totalRow}>
+                <Text style={styles.totalAmountLabel}>{t(L.total)}</Text>
+                <Text style={styles.totalAmount}>
+                  {formatCurrency({
+                    amount: totals.total,
+                    currency: invoice.currency as Currency,
+                    locale: language,
+                  })}
+                </Text>
+              </View>
+            </View>
           </View>
         </View>
 
