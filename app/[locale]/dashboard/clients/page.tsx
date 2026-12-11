@@ -3,7 +3,7 @@ import { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import prisma from "@/lib/db";
-import { requireUser } from "@/lib/session";
+import { requireWorkspace, workspaceCan } from "@/lib/team/workspace";
 import { DataTable } from "./data-table";
 import { columns } from "./columns";
 import { ClientDialog } from "@/components/client-form/clientDialog";
@@ -84,7 +84,7 @@ async function getClients(userId: string) {
   }));
 }
 
-async function ClientsTable({ userId }: { userId: string }) {
+async function ClientsTable({ userId, canWrite }: { userId: string; canWrite: boolean }) {
   const [clients, t] = await Promise.all([
     getClients(userId),
     getTranslations("Clients"),
@@ -95,7 +95,7 @@ async function ClientsTable({ userId }: { userId: string }) {
       <EmptyState
         title={t("emptyTitle")}
         description={t("emptyDescription")}
-        button={<ClientDialog />}
+        button={canWrite ? <ClientDialog /> : undefined}
       />
     );
   }
@@ -140,7 +140,8 @@ function ClientsTableSkeleton() {
 }
 
 export default async function ClientsPage() {
-  const session = await requireUser();
+  const workspace = await requireWorkspace("client:read");
+  const canWrite = workspaceCan(workspace, "client:write");
   const t = await getTranslations("Clients");
 
   return (
@@ -152,10 +153,10 @@ export default async function ClientsPage() {
             {t("description")}
           </p>
         </div>
-        <ClientDialog />
+        {canWrite ? <ClientDialog /> : null}
       </div>
       <Suspense fallback={<ClientsTableSkeleton />}>
-        <ClientsTable userId={session.user!.id!} />
+        <ClientsTable userId={workspace.ownerId} canWrite={canWrite} />
       </Suspense>
     </div>
   );

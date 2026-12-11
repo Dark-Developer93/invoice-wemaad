@@ -293,6 +293,7 @@ const planConfigSchema = z.object({
   price: z.coerce.number().int().min(0).max(MAX_PRICE_VALUE).nullable(),
   invoiceLimit: z.coerce.number().int().min(1).max(MAX_LIMIT_VALUE).nullable(),
   emailLimit: z.coerce.number().int().min(1).max(MAX_LIMIT_VALUE).nullable(),
+  seatLimit: z.coerce.number().int().min(1).max(MAX_LIMIT_VALUE).nullable(),
   recurringInvoices: z.boolean(),
   analytics: z.boolean(),
   customBranding: z.boolean(),

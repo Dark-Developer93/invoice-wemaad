@@ -6,6 +6,7 @@ import {
   ContactFormEmailProps,
   SystemAlertEmailProps,
   ClientPaymentClaimEmailProps,
+  TeamInviteEmailProps,
 } from "@/types";
 import { env } from "@/lib/env";
 import { defaultLocale, type Locale } from "@/i18n/config";
@@ -44,13 +45,15 @@ const EMAIL_SUBJECT_KEYS = {
   contactForm: "contactSubject",
   systemAlert: "systemAlertSubject",
   clientPaymentClaim: "clientClaimSubject",
+  teamInvite: "teamInviteSubject",
 } as const satisfies Record<
   | "newInvoice"
   | "updatedInvoice"
   | "reminderInvoice"
   | "contactForm"
   | "systemAlert"
-  | "clientPaymentClaim",
+  | "clientPaymentClaim"
+  | "teamInvite",
   EmailMessageKey
 >;
 
@@ -82,11 +85,19 @@ type ClientPaymentClaimSendEmailProps = {
   locale?: Locale;
 };
 
+type TeamInviteSendEmailProps = {
+  to: string;
+  templateName: "teamInvite";
+  variables: TeamInviteEmailProps;
+  locale?: Locale;
+};
+
 export type SendEmailProps =
   | InvoiceSendEmailProps
   | ContactFormSendEmailProps
   | SystemAlertSendEmailProps
-  | ClientPaymentClaimSendEmailProps;
+  | ClientPaymentClaimSendEmailProps
+  | TeamInviteSendEmailProps;
 
 export async function sendEmail(props: SendEmailProps) {
   const { to, templateName } = props;
@@ -137,6 +148,11 @@ export async function sendEmail(props: SendEmailProps) {
       emailHtml = await render(
         ClientPaymentClaimEmail({ ...props.variables, locale })
       );
+      break;
+    }
+    case "teamInvite": {
+      const { default: TeamInviteEmail } = await import("./templates/teamInvite");
+      emailHtml = await render(TeamInviteEmail({ ...props.variables, locale }));
       break;
     }
     default: {

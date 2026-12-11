@@ -12,7 +12,7 @@ import { buttonVariants } from "@/components/ui/button";
 import SubmitButton from "@/components/submit-button/SubmitButton";
 import { deleteClient } from "@/app/actions/clients";
 import prisma from "@/lib/db";
-import { requireUser } from "@/lib/session";
+import { requireWorkspace } from "@/lib/team/workspace";
 import { Link } from "@/i18n/navigation";
 import { redirectLocalized } from "@/lib/i18nRedirect";
 
@@ -41,9 +41,9 @@ export default async function DeleteClientRoute({
 }: {
   params: Params;
 }) {
-  const session = await requireUser();
+  const workspace = await requireWorkspace("client:write");
   const { clientId } = await params;
-  await Authorize(clientId, session.user?.id as string);
+  await Authorize(clientId, workspace.ownerId);
   return (
     <div className="flex flex-1 justify-center items-center">
       <Card className="max-w-[500px]">

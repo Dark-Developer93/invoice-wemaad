@@ -43,3 +43,14 @@ export async function requireInvoiceOwnership(invoiceId: string, userId: string)
     return redirectLocalized("/dashboard/invoices");
   }
 }
+
+/**
+ * Prefer requireWorkspace("invoice:read") + ownerId for team-aware checks.
+ * Kept for call sites that already resolved the workspace owner id.
+ */
+export async function requireWorkspaceInvoiceAccess(
+  invoiceId: string,
+  ownerId: string,
+): Promise<void> {
+  return requireInvoiceOwnership(invoiceId, ownerId);
+}

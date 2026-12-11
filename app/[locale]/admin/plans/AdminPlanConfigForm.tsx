@@ -26,6 +26,7 @@ function toFormState(config: PlanConfigData) {
     price: config.price === null ? "" : String(config.price),
     invoiceLimit: config.invoiceLimit === null ? "" : String(config.invoiceLimit),
     emailLimit: config.emailLimit === null ? "" : String(config.emailLimit),
+    seatLimit: config.seatLimit === null ? "" : String(config.seatLimit),
     recurringInvoices: config.recurringInvoices,
     analytics: config.analytics,
     customBranding: config.customBranding,
@@ -54,6 +55,7 @@ export function AdminPlanConfigForm({
     const price = form.price.trim() === "" ? null : Number(form.price);
     const invoiceLimit = form.invoiceLimit.trim() === "" ? null : Number(form.invoiceLimit);
     const emailLimit = form.emailLimit.trim() === "" ? null : Number(form.emailLimit);
+    const seatLimit = form.seatLimit.trim() === "" ? null : Number(form.seatLimit);
     const extraFeatures = form.extraFeatures
       .split("\n")
       .map((line) => line.trim())
@@ -71,6 +73,10 @@ export function AdminPlanConfigForm({
       toast.error("Email limit must be a positive number, or blank for unlimited.");
       return;
     }
+    if (seatLimit !== null && (Number.isNaN(seatLimit) || seatLimit < 1)) {
+      toast.error("Seat limit must be a positive number, or blank for unlimited.");
+      return;
+    }
 
     startTransition(async () => {
       try {
@@ -78,6 +84,7 @@ export function AdminPlanConfigForm({
           price,
           invoiceLimit,
           emailLimit,
+          seatLimit,
           recurringInvoices: form.recurringInvoices,
           analytics: form.analytics,
           customBranding: form.customBranding,
@@ -103,7 +110,7 @@ export function AdminPlanConfigForm({
         <CardDescription>Leave price/limits blank for custom pricing or unlimited.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="space-y-1.5">
             <Label htmlFor={`${plan}-price`}>Price ($/mo)</Label>
             <Input
@@ -135,6 +142,17 @@ export function AdminPlanConfigForm({
               placeholder="Unlimited"
               value={form.emailLimit}
               onChange={(e) => setForm((f) => ({ ...f, emailLimit: e.target.value }))}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor={`${plan}-seats`}>Seats</Label>
+            <Input
+              id={`${plan}-seats`}
+              type="number"
+              min={1}
+              placeholder="Unlimited"
+              value={form.seatLimit}
+              onChange={(e) => setForm((f) => ({ ...f, seatLimit: e.target.value }))}
             />
           </div>
         </div>

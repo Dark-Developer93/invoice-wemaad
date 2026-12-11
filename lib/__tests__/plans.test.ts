@@ -3,6 +3,8 @@ import {
   DEFAULT_PLAN_CONFIG,
   PLAN_ORDER,
   PLAN_PRICE_EGP,
+  normalizePlanExtraFeatures,
+  planAllowsTeamSeats,
   planPriceEgp,
   type PlanType,
 } from "../plans";
@@ -15,12 +17,14 @@ describe("DEFAULT_PLAN_CONFIG limits", () => {
       expect(DEFAULT_PLAN_CONFIG[plan]).toBeDefined();
       expect(DEFAULT_PLAN_CONFIG[plan]).toHaveProperty("invoiceLimit");
       expect(DEFAULT_PLAN_CONFIG[plan]).toHaveProperty("emailLimit");
+      expect(DEFAULT_PLAN_CONFIG[plan]).toHaveProperty("seatLimit");
     }
   });
 
   it("FREE plan has the tightest limits", () => {
     expect(DEFAULT_PLAN_CONFIG.FREE.invoiceLimit).toBe(10);
     expect(DEFAULT_PLAN_CONFIG.FREE.emailLimit).toBe(20);
+    expect(DEFAULT_PLAN_CONFIG.FREE.seatLimit).toBe(1);
   });
 
   it("limits increase as the plan upgrades", () => {
@@ -35,6 +39,7 @@ describe("DEFAULT_PLAN_CONFIG limits", () => {
   it("BUSINESS plan has no limits (unlimited)", () => {
     expect(DEFAULT_PLAN_CONFIG.BUSINESS.invoiceLimit).toBeNull();
     expect(DEFAULT_PLAN_CONFIG.BUSINESS.emailLimit).toBeNull();
+    expect(DEFAULT_PLAN_CONFIG.BUSINESS.seatLimit).toBeNull();
   });
 });
 
@@ -66,11 +71,20 @@ describe("DEFAULT_PLAN_CONFIG features", () => {
     expect(DEFAULT_PLAN_CONFIG.BUSINESS.analytics).toBe(true);
   });
 
-  it("unimplemented team/API/multi-user flags stay off until built", () => {
+  it("enables team collaboration on PRO and multi-user on BUSINESS", () => {
+    expect(DEFAULT_PLAN_CONFIG.FREE.teamCollaboration).toBe(false);
+    expect(DEFAULT_PLAN_CONFIG.STARTER.teamCollaboration).toBe(false);
+    expect(DEFAULT_PLAN_CONFIG.PRO.teamCollaboration).toBe(true);
+    expect(DEFAULT_PLAN_CONFIG.PRO.seatLimit).toBe(5);
+    expect(DEFAULT_PLAN_CONFIG.BUSINESS.teamCollaboration).toBe(true);
+    expect(DEFAULT_PLAN_CONFIG.BUSINESS.multiUser).toBe(true);
+    expect(planAllowsTeamSeats(DEFAULT_PLAN_CONFIG.PRO)).toBe(true);
+    expect(planAllowsTeamSeats(DEFAULT_PLAN_CONFIG.FREE)).toBe(false);
+  });
+
+  it("keeps unimplemented API flags off", () => {
     for (const plan of ALL_PLANS) {
-      expect(DEFAULT_PLAN_CONFIG[plan].teamCollaboration).toBe(false);
       expect(DEFAULT_PLAN_CONFIG[plan].apiAccess).toBe(false);
-      expect(DEFAULT_PLAN_CONFIG[plan].multiUser).toBe(false);
     }
   });
 
@@ -81,13 +95,11 @@ describe("DEFAULT_PLAN_CONFIG features", () => {
     expect(f.customBranding).toBe(true);
   });
 
-  it("marks unbuilt marketing extras as coming soon and keeps support/branding copy", () => {
+  it("marks remaining unbuilt marketing extras as coming soon and ships team copy", () => {
     const comingSoon = [
       "Basic invoice templates (coming soon)",
       "Advanced analytics (coming soon)",
-      "Team collaboration (coming soon)",
       "Basic API access (coming soon)",
-      "Multi-user access (coming soon)",
       "Advanced API access (coming soon)",
       "Custom integrations (coming soon)",
       "SLA guarantee (coming soon)",
@@ -96,12 +108,27 @@ describe("DEFAULT_PLAN_CONFIG features", () => {
     for (const phrase of comingSoon) {
       expect(allExtras).toContain(phrase);
     }
+    expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Team collaboration");
+    expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).not.toContain(
+      "Team collaboration (coming soon)",
+    );
+    expect(DEFAULT_PLAN_CONFIG.BUSINESS.extraFeatures).toContain("Multi-user access");
+    expect(DEFAULT_PLAN_CONFIG.BUSINESS.extraFeatures).not.toContain(
+      "Multi-user access (coming soon)",
+    );
     expect(DEFAULT_PLAN_CONFIG.FREE.extraFeatures).toContain("Tax/VAT & discounts");
     expect(DEFAULT_PLAN_CONFIG.STARTER.extraFeatures).toContain("Priority email support");
     expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Priority support");
     expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Company logo on PDF");
     expect(DEFAULT_PLAN_CONFIG.BUSINESS.extraFeatures).toContain("Full custom branding");
     expect(DEFAULT_PLAN_CONFIG.BUSINESS.extraFeatures).toContain("Dedicated support");
+  });
+
+  it("normalizes stale coming-soon team strings without mutating source arrays", () => {
+    const stale = ["Team collaboration (coming soon)", "Multi-user access (coming soon)"];
+    const normalized = normalizePlanExtraFeatures(stale, DEFAULT_PLAN_CONFIG.PRO);
+    expect(normalized).toEqual(["Team collaboration", "Multi-user access"]);
+    expect(stale[0]).toContain("coming soon");
   });
 });
 
@@ -144,4 +171,3 @@ describe("DEFAULT_PLAN_CONFIG price", () => {
     expect(planPriceEgp(null)).toBeNull();
   });
 });
-

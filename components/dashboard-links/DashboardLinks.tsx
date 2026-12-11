@@ -12,6 +12,7 @@ import {
   Activity,
   LineChart,
   Tag,
+  UsersRound,
 } from "lucide-react";
 
 import { Link, usePathname } from "@/i18n/navigation";
@@ -33,6 +34,7 @@ export function DashboardLinks({ isAdmin }: { isAdmin?: boolean }) {
       icon: RefreshCw,
     },
     { id: 5, name: t("reports"), href: "/dashboard/reports", icon: BarChart2 },
+    { id: 6, name: t("team"), href: "/dashboard/team", icon: UsersRound },
   ];
 
   const adminLinks = [

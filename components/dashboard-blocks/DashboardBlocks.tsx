@@ -3,10 +3,10 @@ import { unstable_cache } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import prisma from "@/lib/db";
-import { requireUser } from "@/lib/session";
 import { formatCurrency } from "@/lib/formatCurrency";
 import { cacheTags } from "@/lib/cache";
 import { getDisplayInvoiceStatus } from "@/lib/invoiceStatus";
+import { requireWorkspace } from "@/lib/team/workspace";
 
 // Cached until invalidated by revalidateTag(cacheTags.invoices(userId)) in
 // every invoice-mutating action — no time-based staleness.
@@ -66,9 +66,9 @@ function getDashboardMetrics(userId: string) {
 }
 
 export async function DashboardBlocks() {
-  const session = await requireUser();
+  const workspace = await requireWorkspace("dashboard:read");
   const { totalRevenue, invoiceCount, paidCount, pendingCount, overdueCount } =
-    await getDashboardMetrics(session.user?.id as string);
+    await getDashboardMetrics(workspace.ownerId);
   const t = await getTranslations("Status");
 
   return (

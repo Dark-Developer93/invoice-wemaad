@@ -4,6 +4,10 @@ vi.mock("@/lib/session", () => ({
   requireAdmin: vi.fn(),
 }));
 
+vi.mock("@/lib/team/workspace", () => ({
+  requireWorkspace: vi.fn(),
+}));
+
 vi.mock("@/lib/processRecurringInvoices", () => ({
   processRecurringInvoices: vi.fn(),
 }));

@@ -30,6 +30,10 @@ vi.mock("@/lib/session", () => ({
   getRequiredUserId: vi.fn(),
 }));
 
+vi.mock("@/lib/team/workspace", () => ({
+  requireWorkspace: vi.fn(),
+}));
+
 vi.mock("next/navigation", () => ({
   redirect: vi.fn(),
 }));
@@ -50,6 +54,7 @@ import {
   deleteRecurringInvoice,
 } from "../recurringInvoices";
 import { getRequiredUserId } from "@/lib/session";
+import { requireWorkspace } from "@/lib/team/workspace";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -67,6 +72,7 @@ const db = prisma as unknown as {
 const mockGetUserUsage = vi.mocked(getUserUsage);
 const mockSendEmail = vi.mocked(sendEmail);
 const mockGetRequiredUserId = vi.mocked(getRequiredUserId);
+const mockRequireWorkspace = vi.mocked(requireWorkspace);
 
 const UNLIMITED_USAGE = {
   plan: "BUSINESS" as const,
@@ -118,6 +124,15 @@ beforeEach(() => {
   vi.clearAllMocks();
   db.notification.create.mockResolvedValue({});
   mockGetRequiredUserId.mockResolvedValue("user-1");
+  mockRequireWorkspace.mockResolvedValue({
+  userId: "user-1",
+  teamId: "team-1",
+  teamName: "Personal",
+  ownerId: "user-1",
+  role: "OWNER",
+  isPersonal: true,
+  ownerPlan: "BUSINESS",
+} as never);
 });
 
 // Builds a fake tx client and wires db.$transaction to run the callback

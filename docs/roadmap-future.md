@@ -17,8 +17,7 @@ Future epics only. Features already shipped in the app are listed in [AGENTS.md]
 
 ## Epic 3: Multi-tenant / organizations
 
-- [ ] Organization management
-- [ ] Team member roles and permissions
+- [x] Organization / team workspaces, roles, invites, and seat limits (Phase 2)
 - [ ] White-labeling (branding per org)
 - [ ] Custom domain support
 

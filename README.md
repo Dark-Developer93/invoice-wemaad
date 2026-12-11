@@ -144,7 +144,7 @@ Preview deployments are also disabled by this setting. CI (typecheck, unit tests
 
 - [ ] Stripe integration for payment processing and subscription management
 - [ ] White label / custom branding for clients
-- [ ] Multi-user organizations and team management
+- [x] Multi-user organizations and team management
 - [ ] Client-facing portal to view and pay invoices
 
 ## Contributing

@@ -4,6 +4,8 @@ import prisma from "@/lib/db";
 import { parseInvoiceItems } from "@/lib/invoiceItems";
 import { getPlanConfig } from "@/lib/planConfig";
 import { getUserUsage } from "@/lib/usage";
+import { getWorkspaceForUser } from "@/lib/team/access";
+import { hasTeamPermission } from "@/lib/team/permissions";
 
 export async function GET() {
   const session = await auth();
@@ -11,7 +13,12 @@ export async function GET() {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const usage = await getUserUsage(session.user.id);
+  const workspace = await getWorkspaceForUser(session.user.id);
+  if (!hasTeamPermission(workspace.role, "invoice:read")) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const usage = await getUserUsage(workspace.ownerId);
   const planConfig = await getPlanConfig(usage.plan);
   if (!planConfig.analytics) {
     return NextResponse.json(
@@ -22,7 +29,7 @@ export async function GET() {
 
   try {
     const invoices = await prisma.invoice.findMany({
-      where: { userId: session.user.id },
+      where: { userId: workspace.ownerId },
       include: { client: { select: { name: true } } },
       orderBy: { createdAt: "desc" },
     });

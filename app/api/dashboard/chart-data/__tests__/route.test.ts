@@ -18,6 +18,10 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
+vi.mock("@/lib/team/access", () => ({
+  getWorkspaceForUser: vi.fn(),
+}));
+
 vi.mock("next/cache", () => ({
   unstable_cache: (fn: () => unknown) => fn,
 }));
@@ -25,16 +29,27 @@ vi.mock("next/cache", () => ({
 import { auth } from "@/lib/auth";
 import { getUserUsage } from "@/lib/usage";
 import { getPlanConfig } from "@/lib/planConfig";
+import { getWorkspaceForUser } from "@/lib/team/access";
 import prisma from "@/lib/db";
 import { GET } from "../route";
 
 const mockAuth = auth as unknown as ReturnType<typeof vi.fn>;
 const mockGetUserUsage = vi.mocked(getUserUsage);
 const mockGetPlanConfig = vi.mocked(getPlanConfig);
+const mockGetWorkspaceForUser = vi.mocked(getWorkspaceForUser);
 const mockFindMany = vi.mocked(prisma.invoice.findMany);
 
 beforeEach(() => {
   vi.clearAllMocks();
+  mockGetWorkspaceForUser.mockResolvedValue({
+    userId: "user-1",
+    teamId: "team-1",
+    teamName: "Personal",
+    ownerId: "user-1",
+    role: "OWNER",
+    isPersonal: true,
+    ownerPlan: "STARTER",
+  } as never);
 });
 
 describe("GET /api/dashboard/chart-data", () => {

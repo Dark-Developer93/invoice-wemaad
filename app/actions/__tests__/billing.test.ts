@@ -6,6 +6,10 @@ vi.mock("@/lib/session", () => ({
   requireUser: vi.fn(),
 }));
 
+vi.mock("@/lib/team/workspace", () => ({
+  requireWorkspace: vi.fn(),
+}));
+
 vi.mock("@/lib/db", () => ({
   default: {
     user: { findUnique: vi.fn() },
@@ -23,6 +27,7 @@ vi.mock("next/cache", () => ({
 
 import prisma from "@/lib/db";
 import { requireUser } from "@/lib/session";
+import { requireWorkspace } from "@/lib/team/workspace";
 import { requestPlanUpgrade } from "../billing";
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -33,6 +38,7 @@ const db = prisma as unknown as {
 };
 
 const mockRequireUser = vi.mocked(requireUser);
+const mockRequireWorkspace = vi.mocked(requireWorkspace);
 
 // Mirrors the per-user locked transaction requestPlanUpgrade opens (advisory
 // lock + supersede-old-pending + create-new-pending, all inside one tx).
@@ -53,6 +59,15 @@ beforeEach(() => {
   mockRequireUser.mockResolvedValue({
     user: { id: "user-1", isActive: true, isAdmin: false },
   } as unknown as Awaited<ReturnType<typeof requireUser>>);
+  mockRequireWorkspace.mockResolvedValue({
+    userId: "user-1",
+    teamId: "team-1",
+    teamName: "Personal",
+    ownerId: "user-1",
+    role: "OWNER",
+    isPersonal: true,
+    ownerPlan: "FREE",
+  } as never);
 });
 
 describe("requestPlanUpgrade", () => {

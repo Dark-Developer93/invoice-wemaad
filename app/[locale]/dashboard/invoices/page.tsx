@@ -1,10 +1,9 @@
 import { Suspense } from "react";
 import { PlusIcon } from "lucide-react";
 import { unstable_cache } from "next/cache";
-import { auth } from "@/lib/auth";
 import prisma from "@/lib/db";
 import { getTranslations } from "next-intl/server";
-import { redirectLocalized } from "@/lib/i18nRedirect";
+import { requireWorkspace, workspaceCan } from "@/lib/team/workspace";
 
 import {
   InvoiceList,
@@ -66,14 +65,11 @@ export const metadata = {
 };
 
 export default async function InvoicesRoute() {
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    return redirectLocalized("/login");
-  }
+  const workspace = await requireWorkspace("invoice:read");
+  const canWrite = workspaceCan(workspace, "invoice:write");
 
   const [clients, t] = await Promise.all([
-    getClientsForPicker(session.user.id),
+    getClientsForPicker(workspace.ownerId),
     getTranslations("Invoices"),
   ]);
 
@@ -85,28 +81,32 @@ export default async function InvoicesRoute() {
             <CardTitle className="font-display text-2xl tracking-tight">{t("title")}</CardTitle>
             <CardDescription>{t("description")}</CardDescription>
           </div>
-          <InvoiceDialog
-            trigger={
-              <Button className="rounded-none uppercase tracking-wider text-xs">
-                <PlusIcon className="me-2 h-4 w-4" /> {t("create")}
-              </Button>
-            }
-            clients={clients}
-          />
+          {canWrite ? (
+            <InvoiceDialog
+              trigger={
+                <Button className="rounded-none uppercase tracking-wider text-xs">
+                  <PlusIcon className="me-2 h-4 w-4" /> {t("create")}
+                </Button>
+              }
+              clients={clients}
+            />
+          ) : null}
         </div>
       </CardHeader>
       <CardContent>
         <Suspense fallback={<InvoiceListSkeleton />}>
           <InvoiceList
             emptyButton={
-              <InvoiceDialog
-                trigger={
-                  <Button className="rounded-none uppercase tracking-wider text-xs">
-                    <PlusIcon className="me-2 h-4 w-4" /> {t("create")}
-                  </Button>
-                }
-                clients={clients}
-              />
+              canWrite ? (
+                <InvoiceDialog
+                  trigger={
+                    <Button className="rounded-none uppercase tracking-wider text-xs">
+                      <PlusIcon className="me-2 h-4 w-4" /> {t("create")}
+                    </Button>
+                  }
+                  clients={clients}
+                />
+              ) : undefined
             }
           />
         </Suspense>

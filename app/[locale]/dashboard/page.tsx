@@ -12,7 +12,7 @@ import RecentInvoices, {
 } from "@/components/recent-invoices/RecentInvoices";
 import { Card } from "@/components/ui/card";
 import prisma from "@/lib/db";
-import { requireUser } from "@/lib/session";
+import { requireWorkspace } from "@/lib/team/workspace";
 import { redirectLocalized } from "@/lib/i18nRedirect";
 import { PlanType } from "@/lib/plans";
 import { getPlanConfig } from "@/lib/planConfig";
@@ -43,18 +43,13 @@ export const metadata = {
 };
 
 export default async function DashboardRoute() {
-  const session = await requireUser();
-
-  if (!session?.user?.id) {
-    return null;
-  }
-
-  const userId = session.user.id;
+  const workspace = await requireWorkspace("dashboard:read");
+  const userId = workspace.ownerId;
 
   const [hasInvoices, recentInvoices, user, chartData] = await Promise.all([
     getHasInvoices(userId),
     getRecentInvoices(userId),
-    getCachedUserProfile(userId),
+    getCachedUserProfile(workspace.ownerId),
     getDashboardChartData(userId, 30, "PAID"),
   ]);
 

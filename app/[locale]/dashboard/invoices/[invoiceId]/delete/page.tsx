@@ -12,7 +12,8 @@ import {
 import { buttonVariants } from "@/components/ui/button";
 import SubmitButton from "@/components/submit-button/SubmitButton";
 import { deleteInvoice } from "@/app/actions/invoices";
-import { getRequiredUserId, requireInvoiceOwnership } from "@/lib/session";
+import { requireInvoiceOwnership } from "@/lib/session";
+import { requireWorkspace } from "@/lib/team/workspace";
 
 export const metadata = {
   title: "Delete Invoice",
@@ -27,8 +28,8 @@ export default async function DeleteInvoiceRoute({
 }: {
   params: Params;
 }) {
-  const [{ invoiceId }, userId] = await Promise.all([params, getRequiredUserId()]);
-  await requireInvoiceOwnership(invoiceId, userId);
+  const [{ invoiceId }, workspace] = await Promise.all([params, requireWorkspace("invoice:write")]);
+  await requireInvoiceOwnership(invoiceId, workspace.ownerId);
   return (
     <div className="flex flex-1 justify-center items-center">
       <Card className="max-w-[500px]">
