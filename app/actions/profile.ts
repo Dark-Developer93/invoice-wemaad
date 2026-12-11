@@ -40,14 +40,16 @@ export async function updateProfile(
         companyEmail: parsed.data.companyEmail,
         companyAddress: parsed.data.companyAddress,
         companyTaxId: parsed.data.companyTaxId,
-        companyLogoUrl: parsed.data.companyLogoUrl,
-        stampsUrl: parsed.data.stampsUrl,
+        // Logo + accent are owned by branding actions (upload/remove/color)
+        // so a profile save never clobbers a freshly uploaded logo.
+        stampsUrl: parsed.data.stampsUrl || null,
         bankName: parsed.data.bankName,
         bankAccountName: parsed.data.bankAccountName,
         bankAccountNumber: parsed.data.bankAccountNumber,
         bankSwiftCode: parsed.data.bankSwiftCode,
         bankIBAN: parsed.data.bankIBAN,
         bankAddress: parsed.data.bankAddress,
+        defaultInvoiceTemplate: parsed.data.defaultInvoiceTemplate,
       },
     });
 

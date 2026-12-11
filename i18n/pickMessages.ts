@@ -55,8 +55,12 @@ export const DASHBOARD_CLIENT_NAMESPACES = [
   "Reminders",
   "Status",
   "Profile",
+  "Branding",
   "Admin",
   "Team",
+  "InvoiceAmounts",
+  "InvoiceTemplates",
+  "ShareInvoice",
 ] as const;
 
 export const INVITE_CLIENT_NAMESPACES = [
@@ -70,6 +74,8 @@ export const SHARE_CLIENT_NAMESPACES = [
   "Common",
   "ShareInvoice",
   "Status",
+  "InvoiceAmounts",
+  "InvoiceTemplates",
 ] as const;
 
 /** Unprefixed `/share/error` status page shell. */

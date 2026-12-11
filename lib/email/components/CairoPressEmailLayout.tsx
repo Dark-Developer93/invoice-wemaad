@@ -33,6 +33,11 @@ type CairoPressEmailLayoutProps = {
   badgeBackground: string;
   badgeColor: string;
   children: ReactNode;
+  /** Custom branding accent (Pro+) — colors the top rule. */
+  brandAccentColor?: string;
+  /** Optional issuer logo (data URL or https). */
+  companyLogoUrl?: string;
+  companyName?: string;
 };
 
 const SITE_URL = "https://wemaad.net";
@@ -50,12 +55,17 @@ export function CairoPressEmailLayout({
   badgeBackground,
   badgeColor,
   children,
+  brandAccentColor,
+  companyLogoUrl,
+  companyName,
 }: CairoPressEmailLayoutProps) {
   const t = getEmailMessages(locale);
   const rtl = localeDirection(locale) === "rtl";
   const dir = localeDirection(locale);
   const align = rtl ? ("right" as const) : ("left" as const);
   const brandFont = rtl ? FONT_RTL : FONT_LTR;
+  const ruleColor = brandAccentColor ?? emailTokens.cyan;
+  const displayBrand = companyName?.trim() || "WeMaAd";
 
   const badgeStyle = {
     display: "inline-block",
@@ -115,13 +125,13 @@ export function CairoPressEmailLayout({
             <tr>
               <td align="center" style={{ padding: "24px 12px" }}>
                 <Container className="cp-card" style={container}>
-                  {/* Cyan press rule — mirrors InvoicePDF topRule */}
+                  {/* Press rule — mirrors InvoicePDF topRule (brand accent when gated on) */}
                   <div
                     className="cp-rule"
                     style={{
                       height: "3px",
                       width: "100%",
-                      backgroundColor: emailTokens.cyan,
+                      backgroundColor: ruleColor,
                       lineHeight: "3px",
                       fontSize: "3px",
                     }}
@@ -164,11 +174,26 @@ export function CairoPressEmailLayout({
                                       paddingLeft: rtl ? "12px" : undefined,
                                     }}
                                   >
-                                    <EmailMark size={40} />
+                                    {companyLogoUrl ? (
+                                      // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- email img
+                                      <img
+                                        src={companyLogoUrl}
+                                        width={40}
+                                        height={40}
+                                        style={{
+                                          display: "block",
+                                          maxWidth: "40px",
+                                          maxHeight: "40px",
+                                          objectFit: "contain",
+                                        }}
+                                      />
+                                    ) : (
+                                      <EmailMark size={40} />
+                                    )}
                                   </td>
                                   <td valign="middle" style={{ textAlign: align }}>
                                     <p className="cp-text" style={brandNameStyle}>
-                                      WeMaAd
+                                      {displayBrand}
                                     </p>
                                     <p className="cp-muted" style={brandSubStyle}>
                                       {t.brandSub}

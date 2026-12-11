@@ -26,6 +26,8 @@ model User {
   companyAddress    String?
   companyTaxId      String?
   companyLogoUrl    String?
+  /// Hex accent for invoices/PDFs/emails when customBranding is enabled (e.g. #0F766E).
+  brandAccentColor  String?
   stampsUrl         String?
   bankName          String?
   bankAccountName   String?
@@ -49,6 +51,9 @@ model User {
 
   // UI locale preference: "en" | "ar" (cookie is source for guests)
   locale   String  @default("en")
+
+  // Default PDF / share layout for new invoices (per-invoice override on Invoice.template).
+  defaultInvoiceTemplate InvoiceTemplate @default(CLASSIC)
 
   // Automatic payment reminders — OFF by default (no surprise client emails).
   autoRemindersEnabled Boolean @default(false)
@@ -254,6 +259,9 @@ model Invoice {
 
   // PDF / email language for this invoice: "en" | "ar"
   language String @default("en")
+
+  // Visual layout for PDF + public share / detail views.
+  template InvoiceTemplate @default(CLASSIC)
 
   items Json
 
@@ -508,6 +516,9 @@ model RecurringInvoice {
   discountType  DiscountType @default(NONE)
   discountValue Decimal      @default(0) @db.Decimal(12, 2)
 
+  // Copied onto generated Invoice.template when the cron creates invoices.
+  template InvoiceTemplate @default(CLASSIC)
+
   client   Client? @relation(fields: [clientId], references: [id])
   clientId String?
   User     User?   @relation(fields: [userId], references: [id])
@@ -521,4 +532,10 @@ model RecurringInvoice {
   @@index([isActive, nextRunAt])
   @@index([userId])
   @@index([clientId])
+}
+
+enum InvoiceTemplate {
+  CLASSIC
+  MODERN
+  MINIMAL
 }

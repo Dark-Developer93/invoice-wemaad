@@ -94,6 +94,7 @@ export async function processRecurringInvoices(): Promise<ProcessRecurringInvoic
             taxLabel: recurring.taxLabel,
             discountType: recurring.discountType,
             discountValue: recurring.discountValue,
+            template: recurring.template,
             clientId: recurring.clientId,
             userId,
             recurringInvoiceId: recurring.id,

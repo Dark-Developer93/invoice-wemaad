@@ -25,6 +25,8 @@ const PLAN_DEFAULTS = [
       "PDF generation & secure sharing",
       "Invoice email delivery",
       "English & Arabic invoices",
+      "Tax/VAT & discounts",
+      "3 invoice templates (Classic, Modern, Minimal)",
     ],
     popular: false,
   },
@@ -62,7 +64,7 @@ const PLAN_DEFAULTS = [
     description: "For established freelancers & studios",
     extraFeatures: [
       "Everything in Starter",
-      "Company logo on PDF",
+      "Company logo & brand accent color",
       "Higher invoice & email limits",
       "Priority support",
     ],

@@ -27,6 +27,7 @@ const invoicePdfInclude = {
       companyAddress: true,
       companyTaxId: true,
       companyLogoUrl: true,
+      brandAccentColor: true,
       stampsUrl: true,
       bankName: true,
       bankAccountName: true,

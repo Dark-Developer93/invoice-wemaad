@@ -15,3 +15,8 @@ export {
   updateTeamSettingsSchema,
   teamInviteRoleSchema,
 } from "@/lib/schemas/team";
+export {
+  brandAccentColorSchema,
+  companyLogoSchema,
+  companyLogoUrlFieldSchema,
+} from "@/lib/schemas/branding";

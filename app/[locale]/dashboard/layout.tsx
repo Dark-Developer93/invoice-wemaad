@@ -23,6 +23,8 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LocaleSwitcher } from "@/components/locale-switcher/LocaleSwitcher";
 import { UserProvider } from "@/components/providers/UserProvider";
 import { getCachedUserProfile } from "@/lib/user";
+import { getPlanConfig } from "@/lib/planConfig";
+import type { PlanType } from "@/lib/plans";
 import {
   DASHBOARD_CLIENT_NAMESPACES,
   pickMessages,
@@ -32,7 +34,7 @@ import { Link } from "@/i18n/navigation";
 import { redirectLocalized } from "@/lib/i18nRedirect";
 import { getMyTeams } from "@/app/actions/team";
 import { TeamSwitcher } from "@/components/team-switcher/TeamSwitcher";
-import { ensurePersonalTeam } from "@/lib/team/access";
+import { ensurePersonalTeam, loadWorkspace } from "@/lib/team/access";
 
 export const dynamic = "force-dynamic";
 
@@ -45,19 +47,30 @@ export default async function DashboardLayout({
   const userId = await getRequiredUserId();
   // Ensure legacy accounts have a personal team before any dashboard query.
   await ensurePersonalTeam(userId);
-  const [userData, localeRaw, allMessages, t, teamsData] = await Promise.all([
-    getCachedUserProfile(userId),
-    getLocale(),
-    getMessages(),
-    getTranslations("Dashboard"),
-    getMyTeams(),
-  ]);
+  const workspace = await loadWorkspace(userId);
+  const [userData, ownerData, localeRaw, allMessages, t, teamsData] =
+    await Promise.all([
+      getCachedUserProfile(userId),
+      // Company branding + default template follow the workspace owner so
+      // members creating invoices inherit the team's logo/accent/template.
+      workspace.ownerId === userId
+        ? Promise.resolve(null)
+        : getCachedUserProfile(workspace.ownerId),
+      getLocale(),
+      getMessages(),
+      getTranslations("Dashboard"),
+      getMyTeams(),
+    ]);
   const locale = localeRaw as Locale;
 
   if (!userData?.firstName || !userData.lastName || !userData.address) {
     return redirectLocalized("/onboarding");
   }
 
+  const brandingSource = ownerData ?? userData;
+  const planConfig = await getPlanConfig(
+    (brandingSource.plan ?? "FREE") as PlanType,
+  );
   const messages = pickMessages(allMessages, [...DASHBOARD_CLIENT_NAMESPACES]);
 
   return (
@@ -128,9 +141,14 @@ export default async function DashboardLayout({
                 lastName: userData?.lastName ?? "",
                 address: userData?.address ?? "",
                 email: userData?.email ?? "",
-                companyName: userData?.companyName ?? "",
-                companyEmail: userData?.companyEmail ?? "",
-                companyAddress: userData?.companyAddress ?? "",
+                companyName: brandingSource?.companyName ?? "",
+                companyEmail: brandingSource?.companyEmail ?? "",
+                companyAddress: brandingSource?.companyAddress ?? "",
+                defaultInvoiceTemplate:
+                  brandingSource?.defaultInvoiceTemplate ?? "CLASSIC",
+                companyLogoUrl: brandingSource?.companyLogoUrl ?? "",
+                brandAccentColor: brandingSource?.brandAccentColor ?? null,
+                customBranding: planConfig.customBranding,
               }}
             >
               {children}

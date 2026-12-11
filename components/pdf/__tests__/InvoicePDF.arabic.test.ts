@@ -43,6 +43,7 @@ const arabicInvoice = {
     companyAddress: "القاهرة، مصر",
     companyTaxId: "123-456",
     companyLogoUrl: null,
+    brandAccentColor: null,
     stampsUrl: null,
     bankName: "البنك التجاري الدولي",
     bankAccountName: "استوديو وي ماد",

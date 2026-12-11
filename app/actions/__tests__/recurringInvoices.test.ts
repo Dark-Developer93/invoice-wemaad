@@ -6,9 +6,14 @@ vi.mock("@/lib/db", () => ({
   default: {
     recurringInvoice: { findMany: vi.fn(), update: vi.fn(), delete: vi.fn() },
     invoice: { findFirst: vi.fn() },
+    user: { findUnique: vi.fn() },
     notification: { create: vi.fn() },
     $transaction: vi.fn(),
   },
+}));
+
+vi.mock("@/lib/planConfig", () => ({
+  getPlanConfig: vi.fn(async () => ({ customBranding: false })),
 }));
 
 vi.mock("@/lib/usage", () => ({

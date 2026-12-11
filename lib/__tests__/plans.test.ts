@@ -97,7 +97,6 @@ describe("DEFAULT_PLAN_CONFIG features", () => {
 
   it("marks remaining unbuilt marketing extras as coming soon and ships team copy", () => {
     const comingSoon = [
-      "Basic invoice templates (coming soon)",
       "Advanced analytics (coming soon)",
       "Basic API access (coming soon)",
       "Advanced API access (coming soon)",
@@ -116,10 +115,18 @@ describe("DEFAULT_PLAN_CONFIG features", () => {
     expect(DEFAULT_PLAN_CONFIG.BUSINESS.extraFeatures).not.toContain(
       "Multi-user access (coming soon)",
     );
+    expect(DEFAULT_PLAN_CONFIG.FREE.extraFeatures).toContain(
+      "3 invoice templates (Classic, Modern, Minimal)"
+    );
+    expect(DEFAULT_PLAN_CONFIG.FREE.extraFeatures).not.toContain(
+      "Basic invoice templates (coming soon)"
+    );
     expect(DEFAULT_PLAN_CONFIG.FREE.extraFeatures).toContain("Tax/VAT & discounts");
     expect(DEFAULT_PLAN_CONFIG.STARTER.extraFeatures).toContain("Priority email support");
     expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Priority support");
-    expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Company logo on PDF");
+    expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain(
+      "Company logo & brand accent color"
+    );
     expect(DEFAULT_PLAN_CONFIG.BUSINESS.extraFeatures).toContain("Full custom branding");
     expect(DEFAULT_PLAN_CONFIG.BUSINESS.extraFeatures).toContain("Dedicated support");
   });
