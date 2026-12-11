@@ -332,6 +332,22 @@
     "resumeSuccess": "تم استئناف التذكيرات",
     "actionFailed": "حدث خطأ ما"
   },
+  "InvoiceAmounts": {
+    "subtotal": "المجموع الفرعي",
+    "discount": "الخصم",
+    "tax": "الضريبة",
+    "taxVat": "الضريبة / ضريبة القيمة المضافة",
+    "taxRate": "نسبة الضريبة / ض.ق.م (%)",
+    "taxLabel": "تسمية الضريبة",
+    "taxLabelPlaceholder": "ض.ق.م، ضريبة، …",
+    "discountType": "نوع الخصم",
+    "discountValue": "قيمة الخصم",
+    "discountNone": "بدون",
+    "discountPercentage": "نسبة مئوية (%)",
+    "discountFixed": "مبلغ ثابت",
+    "total": "الإجمالي",
+    "totalWithCurrency": "الإجمالي ({currency})"
+  },
   "ShareInvoice": {
     "title": "فاتورة",
     "from": "من",
@@ -403,6 +419,9 @@
     "invoiceNumber": "رقم الفاتورة",
     "dueDate": "تاريخ الاستحقاق",
     "totalAmount": "المبلغ الإجمالي",
+    "subtotal": "المجموع الفرعي",
+    "discount": "الخصم",
+    "tax": "الضريبة",
     "viewInvoice": "عرض الفاتورة",
     "footerTagline": "فواتير أوضح وأكثر موثوقية.",
     "footerSite": "wemaad.net",

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/form";
 import { useInvoiceForm, InvoiceFormValues } from "./InvoiceFormContext";
 import { InvoiceItemsFieldArray } from "./InvoiceItemsFieldArray";
+import { InvoiceTotalsSection } from "./InvoiceTotalsSection";
 
 export function InvoiceItemsSection() {
   const { form, currency } = useInvoiceForm();
@@ -17,6 +18,8 @@ export function InvoiceItemsSection() {
   return (
     <>
       <InvoiceItemsFieldArray<InvoiceFormValues> control={form.control} currency={currency} />
+
+      <InvoiceTotalsSection<InvoiceFormValues> control={form.control} currency={currency} />
 
       {/* Note */}
       <div className="mb-6">

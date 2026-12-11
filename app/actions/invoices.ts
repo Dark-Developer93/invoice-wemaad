@@ -8,7 +8,11 @@ import { addDays } from "date-fns";
 
 import { getRequiredUserId } from "@/lib/session";
 import { invoiceSchema } from "@/lib/zodSchemas";
-import { calculateInvoiceTotal } from "@/lib/invoiceItems";
+import {
+  calculateInvoiceTotals,
+  parseInvoiceItems,
+  taxDiscountFromRecord,
+} from "@/lib/invoiceItems";
 import prisma from "@/lib/db";
 import { getUserUsage, isEmailLimitOk, type UserUsage } from "@/lib/usage";
 import { dispatchInvoiceEmail } from "@/lib/email/invoice";
@@ -45,12 +49,19 @@ export async function createInvoice(
         throw new InvoiceLimitReachedError(usage);
       }
 
-      const { note, ...invoiceFields } = submission.value;
+      const { note, taxLabel, ...invoiceFields } = submission.value;
+      const totals = calculateInvoiceTotals({
+        items: submission.value.items,
+        taxRate: submission.value.taxRate,
+        discountType: submission.value.discountType,
+        discountValue: submission.value.discountValue,
+      });
       return tx.invoice.create({
         data: {
           ...invoiceFields,
           invoiceNote: note,
-          total: calculateInvoiceTotal(submission.value.items),
+          taxLabel: taxLabel?.trim() || null,
+          total: totals.total,
           userId,
         },
       });
@@ -89,6 +100,11 @@ export async function createInvoice(
           currency: submission.value.currency,
           invoiceId: data.id,
           language: data.language,
+          items: submission.value.items,
+          taxRate: submission.value.taxRate,
+          taxLabel: submission.value.taxLabel,
+          discountType: submission.value.discountType,
+          discountValue: submission.value.discountValue,
         }).catch(() => { /* email is best-effort; failure creates an in-app notification */ });
       }
     }
@@ -119,13 +135,20 @@ export async function editInvoice(
   }
 
   try {
-    const { note, ...invoiceFields } = submission.value;
+    const { note, taxLabel, ...invoiceFields } = submission.value;
+    const totals = calculateInvoiceTotals({
+      items: submission.value.items,
+      taxRate: submission.value.taxRate,
+      discountType: submission.value.discountType,
+      discountValue: submission.value.discountValue,
+    });
     const data = await prisma.invoice.update({
       where: { id: invoiceId, userId },
       data: {
         ...invoiceFields,
         invoiceNote: note,
-        total: calculateInvoiceTotal(submission.value.items),
+        taxLabel: taxLabel?.trim() || null,
+        total: totals.total,
         userId,
       },
     });
@@ -153,6 +176,11 @@ export async function editInvoice(
           currency: submission.value.currency,
           invoiceId: data.id,
           language: data.language,
+          items: submission.value.items,
+          taxRate: submission.value.taxRate,
+          taxLabel: submission.value.taxLabel,
+          discountType: submission.value.discountType,
+          discountValue: submission.value.discountValue,
         }).catch(() => { /* email is best-effort; failure creates an in-app notification */ });
       }
     }
@@ -209,6 +237,9 @@ export async function sendReminderEmail(invoiceId: string) {
 
   const dueDate = addDays(new Date(invoiceData.date), invoiceData.dueDate);
 
+  const items = parseInvoiceItems(invoiceData.items);
+  const taxDiscount = taxDiscountFromRecord(invoiceData);
+
   await dispatchInvoiceEmail({
     userId,
     clientName: invoiceData.client.name,
@@ -220,6 +251,11 @@ export async function sendReminderEmail(invoiceId: string) {
     currency: invoiceData.currency,
     invoiceId: invoiceData.id,
     language: invoiceData.language,
+    items,
+    taxRate: taxDiscount.taxRate,
+    taxLabel: invoiceData.taxLabel,
+    discountType: taxDiscount.discountType,
+    discountValue: taxDiscount.discountValue,
   });
 }
 

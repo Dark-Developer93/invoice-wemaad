@@ -35,6 +35,7 @@ export default function UpdatedInvoiceEmail(
       invoiceDueDate={props.invoiceDueDate}
       invoiceAmount={props.invoiceAmount}
       invoiceLink={props.invoiceLink}
+      amountBreakdown={props.amountBreakdown}
     />
   );
 }

@@ -45,8 +45,12 @@ import { useUser } from "@/components/providers/UserProvider";
 import { toFormData } from "@/lib/toFormData";
 import { useRouter } from "next/navigation";
 import { Currency } from "@/types";
-import { calculateInvoiceTotal } from "@/lib/invoiceItems";
+import {
+  calculateInvoiceTotals,
+  taxDiscountFromRecord,
+} from "@/lib/invoiceItems";
 import { InvoiceItemsFieldArray } from "@/components/invoice-form/InvoiceItemsFieldArray";
+import { InvoiceTotalsSection } from "@/components/invoice-form/InvoiceTotalsSection";
 
 type FormValues = z.infer<typeof recurringInvoiceSchema>;
 
@@ -82,6 +86,10 @@ export function RecurringInvoiceForm({
       total: 0,
       startDate: new Date().toISOString().split("T")[0],
       note: "",
+      taxRate: 0,
+      taxLabel: "",
+      discountType: "NONE",
+      discountValue: 0,
     },
   });
 
@@ -90,7 +98,21 @@ export function RecurringInvoiceForm({
 
   const currency = form.watch("currency") as Currency;
   const watchedItems = form.watch("items");
-  const total = useMemo(() => calculateInvoiceTotal(watchedItems ?? []), [watchedItems]);
+  const watchedTaxRate = form.watch("taxRate");
+  const watchedDiscountType = form.watch("discountType");
+  const watchedDiscountValue = form.watch("discountValue");
+  const total = useMemo(
+    () =>
+      calculateInvoiceTotals({
+        items: watchedItems ?? [],
+        ...taxDiscountFromRecord({
+          taxRate: watchedTaxRate,
+          discountType: watchedDiscountType,
+          discountValue: watchedDiscountValue,
+        }),
+      }).total,
+    [watchedItems, watchedTaxRate, watchedDiscountType, watchedDiscountValue]
+  );
 
   useEffect(() => {
     form.setValue("total", total, { shouldValidate: false });
@@ -394,6 +416,8 @@ export function RecurringInvoiceForm({
             </div>
 
             <InvoiceItemsFieldArray<FormValues> control={form.control} currency={currency} />
+
+            <InvoiceTotalsSection<FormValues> control={form.control} currency={currency} />
 
             {/* Note */}
             <div className="mb-6">

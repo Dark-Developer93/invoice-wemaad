@@ -10,7 +10,6 @@ import { InvoiceActions } from "@/components/invoice-actions/InvoiceActions";
 import prisma from "@/lib/db";
 import { requireUser } from "@/lib/session";
 import { formatCurrency } from "@/lib/formatCurrency";
-import { calculateInvoiceTotal, parseInvoiceItems } from "@/lib/invoiceItems";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/empty-state/EmptyState";
 import { Currency } from "@/types";
@@ -162,9 +161,7 @@ export async function InvoiceList({ emptyButton }: { emptyButton?: ReactNode }) 
                   <div className="flex items-center justify-between text-sm">
                     <span className="tabular-nums">
                       {formatCurrency({
-                        amount: calculateInvoiceTotal(
-                          parseInvoiceItems(invoice.items)
-                        ),
+                        amount: Number(invoice.total),
                         currency: invoice.currency as Currency,
                         locale,
                       })}
@@ -204,9 +201,7 @@ export async function InvoiceList({ emptyButton }: { emptyButton?: ReactNode }) 
                       <TableCell>{invoice.client?.name || "—"}</TableCell>
                       <TableCell className="tabular-nums">
                         {formatCurrency({
-                          amount: calculateInvoiceTotal(
-                            parseInvoiceItems(invoice.items)
-                          ),
+                          amount: Number(invoice.total),
                           currency: invoice.currency as Currency,
                           locale,
                         })}

@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-import { invoiceItemsSchema } from "@/lib/invoiceItems";
+import {
+  invoiceItemsSchema,
+  invoiceTaxDiscountFields,
+  refineTaxDiscount,
+} from "@/lib/invoiceItems";
 
 export const recurringInvoiceSchema = z
   .object({
@@ -22,9 +26,11 @@ export const recurringInvoiceSchema = z
     }),
     dueDate: z.number().min(0, "Due date is required"),
     items: invoiceItemsSchema,
-    total: z.number().min(0.01, "$0.01 is minimum"),
+    total: z.number().min(0, "Total cannot be negative"),
     note: z.string().max(1000, "Note is too long").optional(),
   })
+  .merge(invoiceTaxDiscountFields)
+  .superRefine(refineTaxDiscount)
   .refine(
     (data) => {
       if (!data.endDate) return true;
