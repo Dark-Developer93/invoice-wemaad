@@ -1,8 +1,12 @@
+import { Suspense } from "react";
 import { unstable_cache } from "next/cache";
 
-import { DashboardBlocks } from "@/components/dashboard-blocks/DashboardBlocks";
+import { DashboardBlocks, DashboardBlocksSkeleton } from "@/components/dashboard-blocks/DashboardBlocks";
 import { EmptyState } from "@/components/empty-state/EmptyState";
-import { InvoiceGraph } from "@/components/invoice-graph/InvoiceGraph";
+import {
+  InvoiceGraph,
+  InvoiceGraphSkeleton,
+} from "@/components/invoice-graph/InvoiceGraph";
 import RecentInvoices, {
   getRecentInvoices,
 } from "@/components/recent-invoices/RecentInvoices";
@@ -58,6 +62,8 @@ export default async function DashboardRoute() {
     return redirectLocalized("/login");
   }
 
+  // getPlanConfig is a thin wrapper over the globally cached PlanConfig map —
+  // safe to await after user is known (depends on user.plan).
   const planFeatures = await getPlanConfig(user.plan as PlanType);
 
   return (
@@ -71,10 +77,14 @@ export default async function DashboardRoute() {
         />
       ) : (
         <>
-          <DashboardBlocks />
+          <Suspense fallback={<DashboardBlocksSkeleton />}>
+            <DashboardBlocks />
+          </Suspense>
           {planFeatures.analytics ? (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 md:gap-8">
-              <InvoiceGraph initialData={chartData} />
+              <Suspense fallback={<InvoiceGraphSkeleton />}>
+                <InvoiceGraph initialData={chartData} />
+              </Suspense>
               <RecentInvoices data={recentInvoices} />
             </div>
           ) : (

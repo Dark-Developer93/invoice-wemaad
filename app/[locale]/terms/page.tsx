@@ -10,6 +10,9 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+export const dynamic = "force-static";
+export const revalidate = 3600;
+
 export async function generateMetadata({
   params,
 }: {
@@ -50,7 +53,7 @@ export default async function TermsOfServicePage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const t = await getTranslations("Legal");
+  const t = await getTranslations({ locale, namespace: "Legal" });
   const baseUrl = getBaseUrl();
 
   return (

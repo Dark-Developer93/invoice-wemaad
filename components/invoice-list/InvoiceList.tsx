@@ -38,8 +38,29 @@ async function getData(userId: string) {
             select: {
               name: true,
               email: true,
-              addresses: true,
-              contactPersons: true,
+              addresses: {
+                select: {
+                  id: true,
+                  type: true,
+                  street: true,
+                  city: true,
+                  state: true,
+                  country: true,
+                  zipCode: true,
+                  isDefault: true,
+                },
+              },
+              contactPersons: {
+                select: {
+                  id: true,
+                  firstName: true,
+                  lastName: true,
+                  email: true,
+                  phone: true,
+                  position: true,
+                  isPrimary: true,
+                },
+              },
             },
           },
         },
@@ -56,6 +77,9 @@ async function getData(userId: string) {
     date: new Date(invoice.date),
     createdAt: new Date(invoice.createdAt),
     updatedAt: new Date(invoice.updatedAt),
+    clientPaymentClaimedAt: invoice.clientPaymentClaimedAt
+      ? new Date(invoice.clientPaymentClaimedAt)
+      : null,
   }));
 }
 
@@ -110,11 +134,14 @@ export { InvoiceListSkeleton };
 
 export async function InvoiceList({ emptyButton }: { emptyButton?: ReactNode }) {
   const session = await requireUser();
-  const data = await getData(session.user?.id as string);
-  const locale = (await getLocale()) as Locale;
-  const t = await getTranslations("Invoices");
-  const ts = await getTranslations("Status");
-  const tClaim = await getTranslations("Reminders");
+  const [data, localeRaw, t, ts, tClaim] = await Promise.all([
+    getData(session.user?.id as string),
+    getLocale(),
+    getTranslations("Invoices"),
+    getTranslations("Status"),
+    getTranslations("Reminders"),
+  ]);
+  const locale = localeRaw as Locale;
 
   return (
     <>

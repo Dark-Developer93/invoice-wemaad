@@ -36,8 +36,29 @@ interface iAppProps {
         select: {
           name: true;
           email: true;
-          addresses: true;
-          contactPersons: true;
+          addresses: {
+            select: {
+              id: true;
+              type: true;
+              street: true;
+              city: true;
+              state: true;
+              country: true;
+              zipCode: true;
+              isDefault: true;
+            };
+          };
+          contactPersons: {
+            select: {
+              id: true;
+              firstName: true;
+              lastName: true;
+              email: true;
+              phone: true;
+              position: true;
+              isPrimary: true;
+            };
+          };
         };
       };
     };

@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState, useCallback } from "react";
 import {
   Card,
@@ -11,7 +12,12 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Graph, ChartType } from "@/components/graph/Graph";
+import type { ChartType } from "@/components/graph/Graph";
+
+const Graph = dynamic(
+  () => import("@/components/graph/Graph").then((m) => m.Graph),
+  { loading: () => <Skeleton className="h-[300px] w-full" />, ssr: false },
+);
 
 interface DataPoint {
   date: number;

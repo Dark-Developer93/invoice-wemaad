@@ -116,7 +116,7 @@ export default async function LocaleLayout({
   const locale = rawLocale as Locale;
   setRequestLocale(locale);
 
-  const allMessages = await getMessages();
+  const allMessages = await getMessages({ locale });
   const messages = pickMessages(allMessages, [...ROOT_CLIENT_NAMESPACES]);
   const dir = localeDirection(locale);
   const fontClassName =

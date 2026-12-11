@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useTransition } from "react";
-import { RecurringInvoice, Client } from "@prisma/client";
+import { RecurringInvoice } from "@prisma/client";
 import { format } from "date-fns";
 import { MoreHorizontal, Pause, Play, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -24,7 +24,9 @@ import {
 } from "@/components/ui/table";
 import { toggleRecurringInvoice, deleteRecurringInvoice } from "@/app/actions/recurringInvoices";
 
-type RecurringInvoiceWithClient = RecurringInvoice & { client: Client | null };
+type RecurringInvoiceWithClient = RecurringInvoice & {
+  client: { id: string; name: string; email: string | null } | null;
+};
 
 interface RecurringInvoiceListProps {
   items: RecurringInvoiceWithClient[];

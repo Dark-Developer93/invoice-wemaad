@@ -24,6 +24,9 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+export const dynamic = "force-static";
+export const revalidate = 3600;
+
 export async function generateMetadata({
   params,
 }: {
@@ -106,10 +109,12 @@ const Home = async ({
   const locale = rawLocale as Locale;
   setRequestLocale(locale);
 
-  const allMessages = await getMessages();
+  const [allMessages, planConfigs] = await Promise.all([
+    getMessages({ locale }),
+    getPlanConfigs(),
+  ]);
   const messages = pickMessages(allMessages, [...MARKETING_CLIENT_NAMESPACES]);
 
-  const planConfigs = await getPlanConfigs();
   const plans = PLAN_ORDER.map((plan) => ({
     plan,
     title: PLAN_NAMES[plan],
