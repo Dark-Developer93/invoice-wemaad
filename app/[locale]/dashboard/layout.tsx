@@ -23,6 +23,8 @@ import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { LocaleSwitcher } from "@/components/locale-switcher/LocaleSwitcher";
 import { UserProvider } from "@/components/providers/UserProvider";
 import { getCachedUserProfile } from "@/lib/user";
+import { getPlanConfig } from "@/lib/planConfig";
+import type { PlanType } from "@/lib/plans";
 import {
   DASHBOARD_CLIENT_NAMESPACES,
   pickMessages,
@@ -52,6 +54,7 @@ export default async function DashboardLayout({
     return redirectLocalized("/onboarding");
   }
 
+  const planConfig = await getPlanConfig((userData.plan ?? "FREE") as PlanType);
   const messages = pickMessages(allMessages, [...DASHBOARD_CLIENT_NAMESPACES]);
 
   return (
@@ -122,6 +125,9 @@ export default async function DashboardLayout({
                 companyAddress: userData?.companyAddress ?? "",
                 defaultInvoiceTemplate:
                   userData?.defaultInvoiceTemplate ?? "CLASSIC",
+                companyLogoUrl: userData?.companyLogoUrl ?? "",
+                brandAccentColor: userData?.brandAccentColor ?? null,
+                customBranding: planConfig.customBranding,
               }}
             >
               {children}

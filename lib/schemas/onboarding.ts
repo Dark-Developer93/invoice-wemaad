@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { companyLogoUrlFieldSchema } from "@/lib/schemas/branding";
+import { isValidHexColor, normalizeHexColor } from "@/lib/branding";
 import { INVOICE_TEMPLATES } from "@/lib/invoiceTemplates";
 
 export const onboardingSchema = z.object({
@@ -12,8 +14,15 @@ export const onboardingSchema = z.object({
     .optional(),
   companyAddress: z.string().max(500, "Company address is too long").optional(),
   companyTaxId: z.string().max(50, "Tax ID is too long").optional(),
-  companyLogoUrl: z
-    .union([z.literal(""), z.string().url("Invalid URL")])
+  companyLogoUrl: companyLogoUrlFieldSchema.optional(),
+  brandAccentColor: z
+    .union([
+      z.literal(""),
+      z
+        .string()
+        .refine(isValidHexColor, "Accent color must be a hex value like #0F766E")
+        .transform((v) => normalizeHexColor(v) ?? v),
+    ])
     .optional(),
   stampsUrl: z
     .union([z.literal(""), z.string().url("Invalid URL")])

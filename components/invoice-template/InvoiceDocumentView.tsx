@@ -21,6 +21,13 @@ import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
 import { Currency } from "@/types";
 import { Badge } from "@/components/ui/badge";
+import { WEMAAD_ACCENT } from "@/lib/branding";
+
+export type InvoiceDocumentBranding = {
+  accentColor: string;
+  logoUrl?: string | null;
+  showLogo?: boolean;
+};
 
 export type InvoiceDocumentLabels = {
   invoice: string;
@@ -242,6 +249,7 @@ function ClassicLayout({
   discountValue,
   taxLabel,
   displayStatus,
+  branding,
 }: {
   invoice: InvoiceDocumentData;
   labels: InvoiceDocumentLabels;
@@ -252,17 +260,30 @@ function ClassicLayout({
   discountValue: number;
   taxLabel: string;
   displayStatus: ReturnType<typeof getDisplayInvoiceStatus>;
+  branding: InvoiceDocumentBranding;
 }) {
   const due = getInvoiceDueDate(invoice);
 
   return (
     <article className="rounded-sm border border-[#C9C2B4] bg-[#FBF8F2] p-5 text-[#0C0F16] sm:p-8">
-      <div className="mb-5 h-0.5 w-full bg-[#1BD8EB]" />
+      <div
+        className="mb-5 h-0.5 w-full"
+        style={{ backgroundColor: branding.accentColor }}
+      />
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="inline-block border border-[#0C0F16] px-2 py-1 text-xs uppercase tracking-[0.2em]">
-            {invoice.fromName || labels.invoice}
-          </div>
+          {branding.showLogo && branding.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- issuer logo data URL / URL
+            <img
+              src={branding.logoUrl}
+              alt=""
+              className="mb-3 max-h-12 max-w-[10rem] object-contain"
+            />
+          ) : (
+            <div className="inline-block border border-[#0C0F16] px-2 py-1 text-xs uppercase tracking-[0.2em]">
+              {invoice.fromName || labels.invoice}
+            </div>
+          )}
           <h2 className="mt-3 font-display text-2xl tracking-tight">
             {invoice.invoiceName}
           </h2>
@@ -355,6 +376,7 @@ function ModernLayout({
   discountValue,
   taxLabel,
   displayStatus,
+  branding,
 }: {
   invoice: InvoiceDocumentData;
   labels: InvoiceDocumentLabels;
@@ -365,14 +387,30 @@ function ModernLayout({
   discountValue: number;
   taxLabel: string;
   displayStatus: ReturnType<typeof getDisplayInvoiceStatus>;
+  branding: InvoiceDocumentBranding;
 }) {
   const due = getInvoiceDueDate(invoice);
 
   return (
     <article className="overflow-hidden rounded-sm border border-slate-200 bg-white text-slate-900">
+      <div
+        className="h-[3px] w-full"
+        style={{ backgroundColor: branding.accentColor }}
+      />
       <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900 px-5 py-4 text-slate-50 sm:px-8">
         <div>
-          <div className="text-xs uppercase tracking-[0.2em] text-sky-400">
+          {branding.showLogo && branding.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- issuer logo data URL / URL
+            <img
+              src={branding.logoUrl}
+              alt=""
+              className="mb-2 max-h-10 max-w-[9rem] object-contain"
+            />
+          ) : null}
+          <div
+            className="text-xs uppercase tracking-[0.2em]"
+            style={{ color: branding.accentColor }}
+          >
             {labels.invoice}
           </div>
           <h2 className="mt-1 text-xl font-semibold tracking-tight">
@@ -468,6 +506,7 @@ function MinimalLayout({
   discountValue,
   taxLabel,
   displayStatus,
+  branding,
 }: {
   invoice: InvoiceDocumentData;
   labels: InvoiceDocumentLabels;
@@ -478,14 +517,28 @@ function MinimalLayout({
   discountValue: number;
   taxLabel: string;
   displayStatus: ReturnType<typeof getDisplayInvoiceStatus>;
+  branding: InvoiceDocumentBranding;
 }) {
   const due = getInvoiceDueDate(invoice);
 
   return (
     <article className="border border-neutral-200 bg-white p-6 text-neutral-900 sm:p-10">
+      <div
+        className="-mx-6 mb-6 h-0.5 sm:-mx-10"
+        style={{ backgroundColor: branding.accentColor }}
+      />
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="text-2xl tracking-tight">{invoice.fromName}</div>
+          {branding.showLogo && branding.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element -- issuer logo data URL / URL
+            <img
+              src={branding.logoUrl}
+              alt=""
+              className="mb-3 max-h-12 max-w-[10rem] object-contain"
+            />
+          ) : (
+            <div className="text-2xl tracking-tight">{invoice.fromName}</div>
+          )}
           <p className="mt-2 text-sm text-neutral-500">{invoice.fromEmail}</p>
         </div>
         <div className="text-end">
@@ -501,7 +554,10 @@ function MinimalLayout({
         </div>
       </div>
 
-      <div className="mb-8 h-px bg-neutral-900" />
+      <div
+        className="mb-8 h-px"
+        style={{ backgroundColor: branding.accentColor }}
+      />
 
       <div className="mb-10 grid gap-8 sm:grid-cols-3">
         <div className="text-sm">
@@ -579,12 +635,14 @@ export function InvoiceDocumentView({
   labels,
   locale,
   template: templateProp,
+  branding,
   className,
 }: {
   invoice: InvoiceDocumentData;
   labels: InvoiceDocumentLabels;
   locale: Locale;
   template?: InvoiceTemplateId | unknown;
+  branding?: InvoiceDocumentBranding;
   className?: string;
 }) {
   const template = parseInvoiceTemplate(templateProp ?? invoice.template);
@@ -597,6 +655,11 @@ export function InvoiceDocumentView({
   const discountValue = Number(invoice.discountValue ?? 0);
   const taxLabel = invoice.taxLabel?.trim() || labels.tax;
   const displayStatus = getDisplayInvoiceStatus(invoice);
+  const resolvedBranding: InvoiceDocumentBranding = {
+    accentColor: branding?.accentColor ?? WEMAAD_ACCENT,
+    logoUrl: branding?.logoUrl ?? null,
+    showLogo: Boolean(branding?.showLogo && branding.logoUrl),
+  };
 
   const shared = {
     invoice,
@@ -608,6 +671,7 @@ export function InvoiceDocumentView({
     discountValue,
     taxLabel,
     displayStatus,
+    branding: resolvedBranding,
   };
 
   let body: ReactNode;

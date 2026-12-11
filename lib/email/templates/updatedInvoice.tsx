@@ -36,6 +36,9 @@ export default function UpdatedInvoiceEmail(
       invoiceAmount={props.invoiceAmount}
       invoiceLink={props.invoiceLink}
       amountBreakdown={props.amountBreakdown}
+      brandAccentColor={props.brandAccentColor}
+      companyLogoUrl={props.companyLogoUrl}
+      companyName={props.companyName}
     />
   );
 }

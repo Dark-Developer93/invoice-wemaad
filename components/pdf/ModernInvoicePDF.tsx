@@ -3,7 +3,7 @@ import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/render
 
 import type { InvoicePdfModel } from "@/components/pdf/buildInvoicePdfModel";
 
-function createStyles(isAr: boolean) {
+function createStyles(isAr: boolean, accentColor: string) {
   const row = isAr ? ("row-reverse" as const) : ("row" as const);
   const alignStart = isAr ? ("flex-end" as const) : ("flex-start" as const);
   const alignEnd = isAr ? ("flex-start" as const) : ("flex-end" as const);
@@ -18,12 +18,18 @@ function createStyles(isAr: boolean) {
       color: "#111827",
       backgroundColor: "#FFFFFF",
     },
+    topRule: {
+      height: 3,
+      backgroundColor: accentColor,
+      marginHorizontal: -40,
+      marginTop: -40,
+      marginBottom: 0,
+    },
     headerBar: {
       backgroundColor: "#0F172A",
       paddingVertical: 18,
       paddingHorizontal: 20,
       marginHorizontal: -40,
-      marginTop: -40,
       marginBottom: 28,
       flexDirection: row,
       justifyContent: "space-between",
@@ -37,7 +43,7 @@ function createStyles(isAr: boolean) {
       textAlign,
     },
     headerTitle: {
-      color: "#38BDF8",
+      color: accentColor,
       fontSize: 11,
       letterSpacing: isAr ? 0 : 2,
       textTransform: isAr ? "none" : "uppercase",
@@ -212,9 +218,10 @@ export function ModernInvoicePDF({ model }: { model: InvoicePdfModel }) {
     brandName,
     showLogo,
     showStamp,
+    accentColor,
     money,
   } = model;
-  const styles = createStyles(isAr);
+  const styles = createStyles(isAr, accentColor);
   const statusStyle =
     displayStatus === "PAID"
       ? styles.statusPaid
@@ -225,6 +232,7 @@ export function ModernInvoicePDF({ model }: { model: InvoicePdfModel }) {
   return (
     <Document>
       <Page size="A4" style={styles.page}>
+        <View style={styles.topRule} />
         <View style={styles.headerBar}>
           <View>
             {showLogo ? (

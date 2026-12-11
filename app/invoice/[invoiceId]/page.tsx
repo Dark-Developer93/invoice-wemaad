@@ -9,6 +9,9 @@ import { getInvoicePdfUrl, verifyInvoiceToken } from "@/lib/urls";
 import { createActionToken } from "@/lib/actionTokens";
 import { cn } from "@/lib/utils";
 import { isLocale, localeDirection, type Locale } from "@/i18n/config";
+import { getPlanConfig } from "@/lib/planConfig";
+import type { PlanType } from "@/lib/plans";
+import { accentForBranding } from "@/lib/branding";
 
 export const metadata = {
   title: "Invoice | WeMaAd Invoice",
@@ -57,6 +60,17 @@ export default async function PublicInvoiceSharePage({
   const claimToken =
     sp.claimToken || createActionToken(invoiceId, "payment_claim");
 
+  const planConfig = await getPlanConfig(
+    (invoice.User?.plan ?? "FREE") as PlanType
+  );
+  const showCustomBranding = planConfig.customBranding;
+  const accent = accentForBranding(
+    showCustomBranding,
+    invoice.User?.brandAccentColor
+  );
+  const showLogo =
+    showCustomBranding && Boolean(invoice.User?.companyLogoUrl);
+
   return (
     <main
       className="mx-auto min-h-[70vh] max-w-3xl px-4 py-12"
@@ -70,6 +84,11 @@ export default async function PublicInvoiceSharePage({
           items: invoice.items,
         }}
         locale={locale}
+        branding={{
+          accentColor: accent,
+          logoUrl: invoice.User?.companyLogoUrl,
+          showLogo,
+        }}
         labels={{
           invoice: t("title"),
           from: t("from"),
@@ -96,6 +115,11 @@ export default async function PublicInvoiceSharePage({
         <Link
           href={pdfUrl}
           className={cn(buttonVariants({ variant: "default" }), "rounded-none")}
+          style={
+            showCustomBranding
+              ? { backgroundColor: accent, borderColor: accent }
+              : undefined
+          }
           target="_blank"
           rel="noreferrer"
         >

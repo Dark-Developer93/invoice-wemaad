@@ -26,6 +26,8 @@ model User {
   companyAddress    String?
   companyTaxId      String?
   companyLogoUrl    String?
+  /// Hex accent for invoices/PDFs/emails when customBranding is enabled (e.g. #0F766E).
+  brandAccentColor  String?
   stampsUrl         String?
   bankName          String?
   bankAccountName   String?

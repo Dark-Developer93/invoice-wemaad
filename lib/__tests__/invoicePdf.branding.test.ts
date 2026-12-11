@@ -38,6 +38,7 @@ const invoice = {
     companyAddress: "Cairo",
     companyTaxId: null,
     companyLogoUrl: "https://cdn.example/logo.png",
+    brandAccentColor: "#0F766E",
     stampsUrl: "https://cdn.example/stamp.png",
     bankName: null,
     bankAccountName: null,

@@ -11,9 +11,14 @@ vi.mock("@/lib/db", () => ({
   default: {
     invoice: { create: vi.fn(), update: vi.fn(), delete: vi.fn() },
     client: { findUnique: vi.fn() },
+    user: { findUnique: vi.fn() },
     notification: { create: vi.fn() },
     $transaction: vi.fn(),
   },
+}));
+
+vi.mock("@/lib/planConfig", () => ({
+  getPlanConfig: vi.fn(async () => ({ customBranding: false })),
 }));
 
 vi.mock("@/lib/usage", () => ({

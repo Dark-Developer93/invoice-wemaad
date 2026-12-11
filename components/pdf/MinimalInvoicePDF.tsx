@@ -3,7 +3,7 @@ import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/render
 
 import type { InvoicePdfModel } from "@/components/pdf/buildInvoicePdfModel";
 
-function createStyles(isAr: boolean) {
+function createStyles(isAr: boolean, accentColor: string) {
   const row = isAr ? ("row-reverse" as const) : ("row" as const);
   const alignStart = isAr ? ("flex-end" as const) : ("flex-start" as const);
   const alignEnd = isAr ? ("flex-start" as const) : ("flex-end" as const);
@@ -19,6 +19,13 @@ function createStyles(isAr: boolean) {
       fontSize: 10,
       color: "#171717",
       backgroundColor: "#FFFFFF",
+    },
+    topRule: {
+      height: 2,
+      backgroundColor: accentColor,
+      marginHorizontal: -48,
+      marginTop: -48,
+      marginBottom: 28,
     },
     top: {
       flexDirection: row,
@@ -46,7 +53,7 @@ function createStyles(isAr: boolean) {
     },
     hairline: {
       height: 1,
-      backgroundColor: "#171717",
+      backgroundColor: accentColor,
       marginBottom: 28,
     },
     twoCol: {
@@ -195,13 +202,15 @@ export function MinimalInvoicePDF({ model }: { model: InvoicePdfModel }) {
     brandName,
     showLogo,
     showStamp,
+    accentColor,
     money,
   } = model;
-  const styles = createStyles(isAr);
+  const styles = createStyles(isAr, accentColor);
 
   return (
     <Document>
       <Page size="A4" style={styles.page}>
+        <View style={styles.topRule} />
         <View style={styles.top}>
           <View>
             {showLogo ? (

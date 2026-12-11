@@ -13,6 +13,9 @@ export interface UserContextValue {
   companyEmail: string;
   companyAddress: string;
   defaultInvoiceTemplate: InvoiceTemplateId;
+  companyLogoUrl: string;
+  brandAccentColor: string | null;
+  customBranding: boolean;
 }
 
 const UserContext = createContext<UserContextValue | null>(null);

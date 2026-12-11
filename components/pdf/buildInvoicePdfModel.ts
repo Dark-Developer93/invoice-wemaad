@@ -13,6 +13,10 @@ import { pdfText } from "@/lib/pdfArabic";
 import type { Locale } from "@/i18n/config";
 import { Currency } from "@/types";
 import {
+  accentForBranding,
+  isPdfSafeLogoSrc,
+} from "@/lib/branding";
+import {
   INVOICE_PDF_LABELS,
   type InvoicePdfLabels,
 } from "@/components/pdf/invoicePdfLabels";
@@ -36,6 +40,7 @@ export type InvoicePdfModel = {
   brandName: string;
   showLogo: boolean;
   showStamp: boolean;
+  accentColor: string;
   money: (amount: number) => string;
 };
 
@@ -72,8 +77,13 @@ export function buildInvoicePdfModel(
 
   const brandName =
     invoice.User?.companyName || (isAr ? "وي ماد" : "WeMaAd");
-  const showLogo = showCustomBranding && Boolean(invoice.User?.companyLogoUrl);
+  const logoSrc = invoice.User?.companyLogoUrl ?? null;
+  const showLogo = showCustomBranding && isPdfSafeLogoSrc(logoSrc);
   const showStamp = showCustomBranding && Boolean(invoice.User?.stampsUrl);
+  const accentColor = accentForBranding(
+    showCustomBranding,
+    invoice.User?.brandAccentColor
+  );
 
   const money = (amount: number) =>
     formatCurrency({
@@ -101,6 +111,7 @@ export function buildInvoicePdfModel(
     brandName,
     showLogo,
     showStamp,
+    accentColor,
     money,
   };
 }

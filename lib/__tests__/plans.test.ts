@@ -104,7 +104,9 @@ describe("DEFAULT_PLAN_CONFIG features", () => {
     expect(DEFAULT_PLAN_CONFIG.FREE.extraFeatures).toContain("Tax/VAT & discounts");
     expect(DEFAULT_PLAN_CONFIG.STARTER.extraFeatures).toContain("Priority email support");
     expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Priority support");
-    expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Company logo on PDF");
+    expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain(
+      "Company logo & brand accent color"
+    );
     expect(DEFAULT_PLAN_CONFIG.BUSINESS.extraFeatures).toContain("Full custom branding");
     expect(DEFAULT_PLAN_CONFIG.BUSINESS.extraFeatures).toContain("Dedicated support");
   });

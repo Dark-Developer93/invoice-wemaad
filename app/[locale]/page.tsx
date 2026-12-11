@@ -33,10 +33,21 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const isAr = locale === "ar";
+  const ogImage = isAr ? "/og-ar.png" : "/og-en.png";
+  const imageAlt = isAr
+    ? "وي ماد إنفويس – معاينة برنامج الفوترة الاحترافي"
+    : "WeMaAd Invoice – Professional invoicing software preview";
+  const title = isAr
+    ? "وي ماد إنفويس – برنامج فوترة واحتساب احترافي"
+    : "WeMaAd Invoice – Professional Invoicing & Billing Software";
+  const description = isAr
+    ? "أنشئ وأرسل وتابع فواتير احترافية بالعربية أو الإنجليزية. وي ماد إنفويس يساعد المستقلين والشركات الصغيرة على إدارة العملاء وأتمتة الفوترة المتكررة والحصول على المستحقات أسرع."
+    : "Create, send, and track professional invoices in English or Arabic. WeMaAd Invoice helps freelancers and small businesses manage clients, automate recurring billing, and get paid faster.";
+
   return {
-    title: "WeMaAd Invoice – Professional Invoicing & Billing Software",
-    description:
-      "Create, send, and track professional invoices in English or Arabic. WeMaAd Invoice helps freelancers and small businesses manage clients, automate recurring billing, and get paid faster.",
+    title,
+    description,
     alternates: {
       canonical: `/${locale}`,
       languages: {
@@ -45,60 +56,71 @@ export async function generateMetadata({
         "x-default": "/en",
       },
     },
+    openGraph: {
+      images: [{ url: ogImage, width: 1200, height: 630, alt: imageAlt }],
+    },
+    twitter: {
+      images: [{ url: ogImage, width: 1200, height: 630, alt: imageAlt }],
+    },
   };
 }
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
-      url: SITE_URL,
-      name: "WeMaAd Invoice",
-      description:
-        "Professional invoicing and billing software for freelancers and small businesses — English and Arabic.",
-      inLanguage: ["en-US", "ar-EG"],
-    },
-    {
-      "@type": "SoftwareApplication",
-      "@id": `${SITE_URL}/#software`,
-      name: "WeMaAd Invoice",
-      url: SITE_URL,
-      applicationCategory: "BusinessApplication",
-      operatingSystem: "Web",
-      description:
-        "Create, send, and track professional invoices in English or Arabic.",
-      featureList: [
-        "Invoice creation and management",
-        "Client management",
-        "Recurring invoices",
-        "Financial reports and analytics",
-        "Email invoice delivery",
-        "PDF export (English & Arabic)",
-      ],
-      offers: {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-        description: "Free plan available",
+function buildJsonLd(locale: Locale) {
+  const screenshot =
+    locale === "ar" ? `${SITE_URL}/og-ar.png` : `${SITE_URL}/og-en.png`;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: "WeMaAd Invoice",
+        description:
+          "Professional invoicing and billing software for freelancers and small businesses — English and Arabic.",
+        inLanguage: ["en-US", "ar-EG"],
       },
-      screenshot: `${SITE_URL}/hero.png`,
-    },
-    {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: "WeMaAd",
-      url: SITE_URL,
-      logo: {
-        "@type": "ImageObject",
-        url: `${SITE_URL}/logo.png`,
-        width: 512,
-        height: 512,
+      {
+        "@type": "SoftwareApplication",
+        "@id": `${SITE_URL}/#software`,
+        name: "WeMaAd Invoice",
+        url: SITE_URL,
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web",
+        description:
+          "Create, send, and track professional invoices in English or Arabic.",
+        featureList: [
+          "Invoice creation and management",
+          "Client management",
+          "Recurring invoices",
+          "Financial reports and analytics",
+          "Email invoice delivery",
+          "PDF export (English & Arabic)",
+        ],
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+          description: "Free plan available",
+        },
+        screenshot,
       },
-    },
-  ],
-};
+      {
+        "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
+        name: "WeMaAd",
+        url: SITE_URL,
+        logo: {
+          "@type": "ImageObject",
+          url: `${SITE_URL}/logo.png`,
+          width: 512,
+          height: 512,
+        },
+      },
+    ],
+  };
+}
 
 const Home = async ({
   params,
@@ -120,6 +142,8 @@ const Home = async ({
     title: PLAN_NAMES[plan],
     ...planConfigs[plan],
   }));
+
+  const jsonLd = buildJsonLd(locale);
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>

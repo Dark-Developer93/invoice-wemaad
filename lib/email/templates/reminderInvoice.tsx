@@ -39,6 +39,9 @@ export default function ReminderInvoiceEmail(
       claimPaidLink={props.claimPaidLink}
       claimPaidButtonText={t.alreadyPaidButton}
       alreadyPaidHint={t.alreadyPaidHint}
+      brandAccentColor={props.brandAccentColor}
+      companyLogoUrl={props.companyLogoUrl}
+      companyName={props.companyName}
     />
   );
 }
