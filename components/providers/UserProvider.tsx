@@ -10,6 +10,9 @@ export interface UserContextValue {
   companyName: string;
   companyEmail: string;
   companyAddress: string;
+  companyLogoUrl: string;
+  brandAccentColor: string | null;
+  customBranding: boolean;
 }
 
 const UserContext = createContext<UserContextValue | null>(null);

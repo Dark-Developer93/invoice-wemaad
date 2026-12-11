@@ -55,6 +55,8 @@ export const DASHBOARD_CLIENT_NAMESPACES = [
   "Reminders",
   "Status",
   "Profile",
+  "Branding",
+  "InvoiceAmounts",
   "Admin",
 ] as const;
 

@@ -1,6 +1,8 @@
 import { ProfileForm } from "@/components/profile-form/ProfileForm";
 import { ReminderSettingsForm } from "@/components/reminder-settings/ReminderSettingsForm";
 import prisma from "@/lib/db";
+import { getPlanConfig } from "@/lib/planConfig";
+import type { PlanType } from "@/lib/plans";
 import { requireUser } from "@/lib/session";
 import { redirectLocalized } from "@/lib/i18nRedirect";
 import { DEFAULT_REMINDER_STEPS } from "@/lib/reminders";
@@ -26,6 +28,7 @@ async function getUserData(userId: string) {
       companyAddress: true,
       companyTaxId: true,
       companyLogoUrl: true,
+      brandAccentColor: true,
       stampsUrl: true,
       bankName: true,
       bankAccountName: true,
@@ -33,6 +36,7 @@ async function getUserData(userId: string) {
       bankSwiftCode: true,
       bankIBAN: true,
       bankAddress: true,
+      plan: true,
       autoRemindersEnabled: true,
       autoReminderSteps: true,
     },
@@ -48,6 +52,7 @@ async function getUserData(userId: string) {
 export default async function Profile() {
   const session = await requireUser();
   const data = await getUserData(session.user?.id as string);
+  const planConfig = await getPlanConfig(data.plan as PlanType);
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-8 py-6">
@@ -61,6 +66,8 @@ export default async function Profile() {
         companyAddress={data.companyAddress || ""}
         companyTaxId={data.companyTaxId || ""}
         companyLogoUrl={data.companyLogoUrl || ""}
+        brandAccentColor={data.brandAccentColor}
+        customBranding={planConfig.customBranding}
         stampsUrl={data.stampsUrl || ""}
         bankName={data.bankName || ""}
         bankAccountName={data.bankAccountName || ""}

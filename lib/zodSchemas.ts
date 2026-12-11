@@ -6,3 +6,8 @@ export {
   reminderSettingsSchema,
   invoiceAutoRemindSchema,
 } from "@/lib/schemas/reminders";
+export {
+  brandAccentColorSchema,
+  companyLogoSchema,
+  companyLogoUrlFieldSchema,
+} from "@/lib/schemas/branding";

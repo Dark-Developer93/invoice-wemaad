@@ -19,6 +19,9 @@ import { createActionToken } from "@/lib/actionTokens";
 import { cn } from "@/lib/utils";
 import { isLocale, localeDirection, type Locale } from "@/i18n/config";
 import { Currency } from "@/types";
+import { getPlanConfig } from "@/lib/planConfig";
+import type { PlanType } from "@/lib/plans";
+import { accentForBranding } from "@/lib/branding";
 
 export const metadata = {
   title: "Invoice | WeMaAd Invoice",
@@ -68,14 +71,39 @@ export default async function PublicInvoiceSharePage({
   const claimToken =
     sp.claimToken || createActionToken(invoiceId, "payment_claim");
 
+  const planConfig = await getPlanConfig(
+    (invoice.User?.plan ?? "FREE") as PlanType
+  );
+  const showCustomBranding = planConfig.customBranding;
+  const accent = accentForBranding(
+    showCustomBranding,
+    invoice.User?.brandAccentColor
+  );
+  const showLogo =
+    showCustomBranding && Boolean(invoice.User?.companyLogoUrl);
+
   return (
     <main
       className="mx-auto min-h-[70vh] max-w-2xl px-4 py-12"
       lang={locale}
       dir={localeDirection(locale)}
     >
+      <div
+        className="-mx-4 mb-8 h-[3px] sm:mx-0"
+        style={{ backgroundColor: accent }}
+        aria-hidden
+      />
+
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
         <div>
+          {showLogo ? (
+            // eslint-disable-next-line @next/next/no-img-element -- issuer logo
+            <img
+              src={invoice.User!.companyLogoUrl!}
+              alt={invoice.User?.companyName ?? ""}
+              className="mb-4 max-h-14 max-w-[11rem] object-contain"
+            />
+          ) : null}
           <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
             {t("title")}
           </p>
@@ -162,6 +190,11 @@ export default async function PublicInvoiceSharePage({
         <Link
           href={pdfUrl}
           className={cn(buttonVariants({ variant: "default" }), "rounded-none")}
+          style={
+            showCustomBranding
+              ? { backgroundColor: accent, borderColor: accent }
+              : undefined
+          }
           target="_blank"
           rel="noreferrer"
         >
