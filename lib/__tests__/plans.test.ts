@@ -83,7 +83,6 @@ describe("DEFAULT_PLAN_CONFIG features", () => {
 
   it("marks unbuilt marketing extras as coming soon and keeps support/branding copy", () => {
     const comingSoon = [
-      "Basic invoice templates (coming soon)",
       "Advanced analytics (coming soon)",
       "Team collaboration (coming soon)",
       "Basic API access (coming soon)",
@@ -96,6 +95,12 @@ describe("DEFAULT_PLAN_CONFIG features", () => {
     for (const phrase of comingSoon) {
       expect(allExtras).toContain(phrase);
     }
+    expect(DEFAULT_PLAN_CONFIG.FREE.extraFeatures).toContain(
+      "3 invoice templates (Classic, Modern, Minimal)"
+    );
+    expect(DEFAULT_PLAN_CONFIG.FREE.extraFeatures).not.toContain(
+      "Basic invoice templates (coming soon)"
+    );
     expect(DEFAULT_PLAN_CONFIG.FREE.extraFeatures).toContain("Tax/VAT & discounts");
     expect(DEFAULT_PLAN_CONFIG.STARTER.extraFeatures).toContain("Priority email support");
     expect(DEFAULT_PLAN_CONFIG.PRO.extraFeatures).toContain("Priority support");

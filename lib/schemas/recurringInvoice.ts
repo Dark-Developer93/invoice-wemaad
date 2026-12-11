@@ -5,6 +5,7 @@ import {
   invoiceTaxDiscountFields,
   refineTaxDiscount,
 } from "@/lib/invoiceItems";
+import { INVOICE_TEMPLATES } from "@/lib/invoiceTemplates";
 
 export const recurringInvoiceSchema = z
   .object({
@@ -28,6 +29,7 @@ export const recurringInvoiceSchema = z
     items: invoiceItemsSchema,
     total: z.number().min(0, "Total cannot be negative"),
     note: z.string().max(1000, "Note is too long").optional(),
+    template: z.enum(INVOICE_TEMPLATES).default("CLASSIC"),
   })
   .merge(invoiceTaxDiscountFields)
   .superRefine(refineTaxDiscount)

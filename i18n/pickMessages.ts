@@ -56,6 +56,9 @@ export const DASHBOARD_CLIENT_NAMESPACES = [
   "Status",
   "Profile",
   "Admin",
+  "InvoiceAmounts",
+  "InvoiceTemplates",
+  "ShareInvoice",
 ] as const;
 
 /** Public signed invoice share page (`/invoice/[id]`). */
@@ -63,6 +66,8 @@ export const SHARE_CLIENT_NAMESPACES = [
   "Common",
   "ShareInvoice",
   "Status",
+  "InvoiceAmounts",
+  "InvoiceTemplates",
 ] as const;
 
 /** Unprefixed `/share/error` status page shell. */

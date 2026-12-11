@@ -226,6 +226,7 @@
     "language": "لغة الفاتورة",
     "languageEn": "الإنجليزية",
     "languageAr": "العربية",
+    "template": "قالب الفاتورة",
     "view": "عرض الفاتورة",
     "edit": "تعديل الفاتورة",
     "download": "تنزيل الفاتورة",
@@ -305,7 +306,8 @@
   "Profile": {
     "title": "الملف الشخصي",
     "description": "بياناتك الشخصية وبيانات الشركة والبنك على الفواتير.",
-    "logoProNote": "يظهر شعارك على فواتير PDF من خطة برو فأعلى."
+    "logoProNote": "يظهر شعارك على فواتير PDF من خطة برو فأعلى.",
+    "templatesTab": "القوالب"
   },
   "Reminders": {
     "title": "تذكيرات الدفع التلقائية",
@@ -347,6 +349,25 @@
     "discountFixed": "مبلغ ثابت",
     "total": "الإجمالي",
     "totalWithCurrency": "الإجمالي ({currency})"
+  },
+  "InvoiceTemplates": {
+    "pickerLabel": "قالب الفاتورة",
+    "pickerHint": "اختر شكل الفاتورة في صفحة المشاركة وملف PDF.",
+    "defaultLabel": "قالب الفاتورة الافتراضي",
+    "defaultHint": "يُستخدم للفواتير الجديدة ما لم تختر قالباً آخر في النموذج.",
+    "classicName": "كلاسيكي",
+    "classicDescription": "Cairo Press — ورق دافئ، أقسام مؤطرة، وشريط سماوي.",
+    "modernName": "عصري",
+    "modernDescription": "ترويسة منظمة، بطاقات بيانات، وصفوف متناوبة واضحة.",
+    "minimalName": "بسيط",
+    "minimalDescription": "طباعة سويسرية بخطوط رفيعة ومساحات مفتوحة.",
+    "invoiceNumber": "رقم الفاتورة",
+    "date": "التاريخ",
+    "description": "الوصف",
+    "qty": "الكمية",
+    "rate": "السعر",
+    "amount": "المبلغ",
+    "note": "ملاحظات"
   },
   "ShareInvoice": {
     "title": "فاتورة",

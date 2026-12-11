@@ -50,6 +50,9 @@ model User {
   // UI locale preference: "en" | "ar" (cookie is source for guests)
   locale   String  @default("en")
 
+  // Default PDF / share layout for new invoices (per-invoice override on Invoice.template).
+  defaultInvoiceTemplate InvoiceTemplate @default(CLASSIC)
+
   // Automatic payment reminders — OFF by default (no surprise client emails).
   autoRemindersEnabled Boolean @default(false)
   // Days relative to due date, e.g. [-3, 0, 3, 7] = 3 days before, due day, 3 & 7 after.
@@ -244,6 +247,9 @@ model Invoice {
   // PDF / email language for this invoice: "en" | "ar"
   language String @default("en")
 
+  // Visual layout for PDF + public share / detail views.
+  template InvoiceTemplate @default(CLASSIC)
+
   items Json
 
   // Per-invoice opt-out of automatic reminders (manual Send Reminder still works).
@@ -422,6 +428,9 @@ model RecurringInvoice {
   discountType  DiscountType @default(NONE)
   discountValue Decimal      @default(0) @db.Decimal(12, 2)
 
+  // Copied onto generated Invoice.template when the cron creates invoices.
+  template InvoiceTemplate @default(CLASSIC)
+
   client   Client? @relation(fields: [clientId], references: [id])
   clientId String?
   User     User?   @relation(fields: [userId], references: [id])
@@ -435,4 +444,10 @@ model RecurringInvoice {
   @@index([isActive, nextRunAt])
   @@index([userId])
   @@index([clientId])
+}
+
+enum InvoiceTemplate {
+  CLASSIC
+  MODERN
+  MINIMAL
 }

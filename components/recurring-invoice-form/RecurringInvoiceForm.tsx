@@ -51,6 +51,8 @@ import {
 } from "@/lib/invoiceItems";
 import { InvoiceItemsFieldArray } from "@/components/invoice-form/InvoiceItemsFieldArray";
 import { InvoiceTotalsSection } from "@/components/invoice-form/InvoiceTotalsSection";
+import { TemplatePicker } from "@/components/invoice-template/TemplatePicker";
+import type { InvoiceTemplateId } from "@/lib/invoiceTemplates";
 
 type FormValues = z.infer<typeof recurringInvoiceSchema>;
 
@@ -65,8 +67,16 @@ export function RecurringInvoiceForm({
   onSuccess,
   onClose,
 }: RecurringInvoiceFormProps) {
-  const { firstName, lastName, email, companyName, companyEmail, companyAddress, address } =
-    useUser();
+  const {
+    firstName,
+    lastName,
+    email,
+    companyName,
+    companyEmail,
+    companyAddress,
+    address,
+    defaultInvoiceTemplate,
+  } = useUser();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
@@ -90,6 +100,7 @@ export function RecurringInvoiceForm({
       taxLabel: "",
       discountType: "NONE",
       discountValue: 0,
+      template: defaultInvoiceTemplate || "CLASSIC",
     },
   });
 
@@ -418,6 +429,22 @@ export function RecurringInvoiceForm({
             <InvoiceItemsFieldArray<FormValues> control={form.control} currency={currency} />
 
             <InvoiceTotalsSection<FormValues> control={form.control} currency={currency} />
+
+            <FormField
+              control={form.control}
+              name="template"
+              render={({ field }) => (
+                <FormItem className="mb-6">
+                  <FormControl>
+                    <TemplatePicker
+                      value={(field.value as InvoiceTemplateId) || "CLASSIC"}
+                      onChange={field.onChange}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             {/* Note */}
             <div className="mb-6">

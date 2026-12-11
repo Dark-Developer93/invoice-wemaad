@@ -12,23 +12,13 @@ import {
   DialogTrigger,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { formatCurrency } from "@/lib/formatCurrency";
-import { formatDate } from "@/lib/formatDate";
-import { Currency } from "@/types";
-import { InvoiceItem } from "@/lib/invoiceItems";
 import { useControllableOpenState } from "@/lib/hooks/useControllableOpenState";
-import {
-  getDisplayInvoiceStatus,
-  getInvoiceDueDate,
-  statusBadgeClass,
-} from "@/lib/invoiceStatus";
 import { ClientSaysPaidBadge } from "@/components/payment-claim/ClientSaysPaidBadge";
-import { InvoiceAmountBreakdown } from "@/components/invoice-totals/InvoiceAmountBreakdown";
+import { InvoiceDocumentView } from "@/components/invoice-template/InvoiceDocumentView";
 import { updateInvoiceAutoRemind } from "@/app/actions/reminders";
 import { toFormData } from "@/lib/toFormData";
-import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/formatDate";
+import type { InvoiceItem } from "@/lib/invoiceItems";
 import type { Locale } from "@/i18n/config";
 
 interface ViewInvoiceDialogProps {
@@ -50,6 +40,7 @@ interface ViewInvoiceDialogProps {
     taxLabel?: string | null;
     discountType?: unknown;
     discountValue?: unknown;
+    template?: unknown;
     autoRemindDisabled?: boolean;
     lastReminderAt?: Date | string | null;
     clientPaymentClaimedAt?: Date | string | null;
@@ -90,11 +81,11 @@ export function ViewInvoiceDialog({
   onOpenChange,
 }: ViewInvoiceDialogProps) {
   const [open, setOpen] = useControllableOpenState(openProp, onOpenChange);
-  const dueDate = getInvoiceDueDate(invoice);
-  const displayStatus = getDisplayInvoiceStatus(invoice);
   const t = useTranslations("Reminders");
   const ti = useTranslations("InvoiceAmounts");
   const ts = useTranslations("Status");
+  const tt = useTranslations("InvoiceTemplates");
+  const tShare = useTranslations("ShareInvoice");
   const locale = useLocale() as Locale;
   const router = useRouter();
   const [optOut, setOptOut] = useState(!!invoice.autoRemindDisabled);
@@ -115,34 +106,16 @@ export function ViewInvoiceDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="mt-4">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-2xl font-bold">{invoice.invoiceName}</h2>
-              <div className="text-sm text-muted-foreground mt-1">
-                #{invoice.invoiceNumber}
-              </div>
-            </div>
-            <Badge className={cn("rounded-none", statusBadgeClass(displayStatus))}>
-              {displayStatus === "PAID"
-                ? ts("paid")
-                : displayStatus === "OVERDUE"
-                  ? ts("overdue")
-                  : ts("pending")}
-            </Badge>
-          </div>
-
+        <div className="mt-4 space-y-6">
           {invoice.clientPaymentClaimedAt && invoice.status === "PENDING" ? (
-            <div className="mb-6">
-              <ClientSaysPaidBadge
-                invoiceId={invoice.id}
-                claimedAt={invoice.clientPaymentClaimedAt}
-                note={invoice.clientPaymentClaimNote}
-              />
-            </div>
+            <ClientSaysPaidBadge
+              invoiceId={invoice.id}
+              claimedAt={invoice.clientPaymentClaimedAt}
+              note={invoice.clientPaymentClaimNote}
+            />
           ) : null}
 
-          <div className="mb-6 space-y-2 text-sm">
+          <div className="space-y-2 text-sm">
             <p className="text-muted-foreground">
               {invoice.lastReminderAt
                 ? `${t("lastSent")}: ${formatDate.long(invoice.lastReminderAt, locale)}`
@@ -185,156 +158,30 @@ export function ViewInvoiceDialog({
             ) : null}
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8">
-            <Card>
-              <CardContent className="pt-6">
-                <h3 className="font-medium mb-4">From</h3>
-                <div className="space-y-1 text-sm">
-                  <div>{invoice.fromName}</div>
-                  <div>{invoice.fromEmail}</div>
-                  <div className="whitespace-pre-line">
-                    {invoice.fromAddress}
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="pt-6">
-                <h3 className="font-medium mb-4">To</h3>
-                {invoice.client ? (
-                  <div className="space-y-1 text-sm">
-                    <div>{invoice.client.name}</div>
-                    <div>{invoice.client.email}</div>
-                    {invoice.client.addresses[0] && (
-                      <div className="whitespace-pre-line">
-                        {[
-                          invoice.client.addresses[0].street,
-                          invoice.client.addresses[0].city,
-                          invoice.client.addresses[0].state,
-                          invoice.client.addresses[0].country,
-                          invoice.client.addresses[0].zipCode,
-                        ]
-                          .filter(Boolean)
-                          .join("\n")}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="text-sm text-muted-foreground">
-                    No client information
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card className="mt-8">
-            <CardContent className="pt-6">
-              {/* Mobile: stacked item layout */}
-              <div className="sm:hidden flex flex-col gap-4 mb-4 text-sm">
-                {invoice.items.map((item, index) => (
-                  <div key={index} className="flex flex-col gap-1">
-                    <div className="whitespace-pre-line">{item.description}</div>
-                    <div className="flex flex-wrap gap-x-6 gap-y-1 text-muted-foreground">
-                      <span>Qty: {item.quantity}</span>
-                      <span>
-                        Rate:{" "}
-                        {formatCurrency({
-                          amount: item.rate,
-                          currency: invoice.currency as Currency,
-                        })}
-                      </span>
-                      <span>
-                        Amount:{" "}
-                        {formatCurrency({
-                          amount: item.quantity * item.rate,
-                          currency: invoice.currency as Currency,
-                        })}
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Desktop: 12-col grid */}
-              <div className="hidden sm:grid grid-cols-12 gap-4 mb-2 font-medium">
-                <p className="col-span-6">Description</p>
-                <p className="col-span-2">Quantity</p>
-                <p className="col-span-2">Rate</p>
-                <p className="col-span-2">Amount</p>
-              </div>
-
-              {invoice.items.map((item, index) => (
-                <div key={index} className="hidden sm:grid grid-cols-12 gap-4 mb-4">
-                  <div className="col-span-6">
-                    <div className="whitespace-pre-line">{item.description}</div>
-                  </div>
-                  <div className="col-span-2">{item.quantity}</div>
-                  <div className="col-span-2">
-                    {formatCurrency({
-                      amount: item.rate,
-                      currency: invoice.currency as Currency,
-                    })}
-                  </div>
-                  <div className="col-span-2">
-                    {formatCurrency({
-                      amount: item.quantity * item.rate,
-                      currency: invoice.currency as Currency,
-                    })}
-                  </div>
-                </div>
-              ))}
-
-              <div className="flex justify-end">
-                <InvoiceAmountBreakdown
-                  className="sm:w-1/2 md:w-1/3"
-                  items={invoice.items}
-                  currency={invoice.currency as Currency}
-                  taxRate={invoice.taxRate}
-                  taxLabel={invoice.taxLabel}
-                  discountType={invoice.discountType}
-                  discountValue={invoice.discountValue}
-                  locale={locale}
-                  labels={{
-                    subtotal: ti("subtotal"),
-                    discount: ti("discount"),
-                    tax: ti("tax"),
-                    total: ti("totalWithCurrency", { currency: invoice.currency }),
-                  }}
-                />
-              </div>
-            </CardContent>
-          </Card>
-
-          <div className="mt-8 grid md:grid-cols-2 gap-4">
-            <div>
-              <h3 className="font-medium mb-2">Dates</h3>
-              <div className="space-y-1 text-sm">
-                <div>
-                  <span className="text-muted-foreground">Invoice Date: </span>
-                  {new Intl.DateTimeFormat("en-US", {
-                    dateStyle: "long",
-                  }).format(new Date(invoice.date))}
-                </div>
-                <div>
-                  <span className="text-muted-foreground">Due Date: </span>
-                  {new Intl.DateTimeFormat("en-US", {
-                    dateStyle: "long",
-                  }).format(dueDate)}
-                </div>
-              </div>
-            </div>
-
-            {invoice.invoiceNote && (
-              <div>
-                <h3 className="font-medium mb-2">Notes</h3>
-                <div className="text-sm whitespace-pre-line">
-                  {invoice.invoiceNote}
-                </div>
-              </div>
-            )}
-          </div>
+          <InvoiceDocumentView
+            invoice={invoice}
+            locale={locale}
+            labels={{
+              invoice: tShare("title"),
+              from: tShare("from"),
+              to: tShare("to"),
+              invoiceNumber: tt("invoiceNumber"),
+              date: tt("date"),
+              due: tShare("due"),
+              description: tt("description"),
+              qty: tt("qty"),
+              rate: tt("rate"),
+              amount: tt("amount"),
+              subtotal: ti("subtotal"),
+              discount: ti("discount"),
+              tax: ti("tax"),
+              total: ti("total"),
+              note: tt("note"),
+              paid: ts("paid"),
+              pending: ts("pending"),
+              overdue: ts("overdue"),
+            }}
+          />
         </div>
       </DialogContent>
     </Dialog>

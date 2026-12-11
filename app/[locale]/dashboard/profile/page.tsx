@@ -33,6 +33,7 @@ async function getUserData(userId: string) {
       bankSwiftCode: true,
       bankIBAN: true,
       bankAddress: true,
+      defaultInvoiceTemplate: true,
       autoRemindersEnabled: true,
       autoReminderSteps: true,
     },
@@ -68,6 +69,7 @@ export default async function Profile() {
         bankSwiftCode={data.bankSwiftCode || ""}
         bankIBAN={data.bankIBAN || ""}
         bankAddress={data.bankAddress || ""}
+        defaultInvoiceTemplate={data.defaultInvoiceTemplate}
       />
       <ReminderSettingsForm
         autoRemindersEnabled={data.autoRemindersEnabled}

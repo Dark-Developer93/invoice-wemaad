@@ -44,8 +44,16 @@ export function InvoiceForm({
   onSuccess,
   onClose,
 }: InvoiceFormProps) {
-  const { firstName, lastName, address, email, companyName, companyEmail, companyAddress } =
-    useUser();
+  const {
+    firstName,
+    lastName,
+    address,
+    email,
+    companyName,
+    companyEmail,
+    companyAddress,
+    defaultInvoiceTemplate,
+  } = useUser();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [sendEmail, setSendEmail] = useState(true);
@@ -89,6 +97,12 @@ export function InvoiceForm({
         mode === "edit"
           ? ((data?.language as "en" | "ar") || "en")
           : "en",
+      template:
+        mode === "edit"
+          ? ((data?.template as InvoiceFormValues["template"]) ||
+              defaultInvoiceTemplate ||
+              "CLASSIC")
+          : defaultInvoiceTemplate || "CLASSIC",
       status:
         mode === "edit"
           ? (data?.status as "PAID" | "PENDING") || "PENDING"

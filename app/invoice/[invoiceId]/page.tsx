@@ -2,23 +2,13 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { ClaimPaidForm } from "@/components/payment-claim/ClaimPaidForm";
-import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
+import { InvoiceDocumentView } from "@/components/invoice-template/InvoiceDocumentView";
 import { loadInvoiceForSignedLink } from "@/lib/invoicePdf";
-import {
-  getDisplayInvoiceStatus,
-  getInvoiceDueDate,
-  statusBadgeClass,
-} from "@/lib/invoiceStatus";
-import { InvoiceAmountBreakdown } from "@/components/invoice-totals/InvoiceAmountBreakdown";
-import { formatCurrency } from "@/lib/formatCurrency";
-import { formatDate } from "@/lib/formatDate";
-import { parseInvoiceItems } from "@/lib/invoiceItems";
 import { getInvoicePdfUrl, verifyInvoiceToken } from "@/lib/urls";
 import { createActionToken } from "@/lib/actionTokens";
 import { cn } from "@/lib/utils";
 import { isLocale, localeDirection, type Locale } from "@/i18n/config";
-import { Currency } from "@/types";
 
 export const metadata = {
   title: "Invoice | WeMaAd Invoice",
@@ -39,6 +29,7 @@ export default async function PublicInvoiceSharePage({
   const t = await getTranslations("ShareInvoice");
   const ti = await getTranslations("InvoiceAmounts");
   const ts = await getTranslations("Status");
+  const tt = await getTranslations("InvoiceTemplates");
 
   if (!verification.valid) {
     return (
@@ -62,101 +53,44 @@ export default async function PublicInvoiceSharePage({
   }
 
   const locale: Locale = isLocale(invoice.language) ? invoice.language : "en";
-  const displayStatus = getDisplayInvoiceStatus(invoice);
-  const due = getInvoiceDueDate(invoice);
   const pdfUrl = getInvoicePdfUrl(invoiceId);
   const claimToken =
     sp.claimToken || createActionToken(invoiceId, "payment_claim");
 
   return (
     <main
-      className="mx-auto min-h-[70vh] max-w-2xl px-4 py-12"
+      className="mx-auto min-h-[70vh] max-w-3xl px-4 py-12"
       lang={locale}
       dir={localeDirection(locale)}
     >
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-6">
-        <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-            {t("title")}
-          </p>
-          <h1 className="mt-2 font-display text-3xl tracking-tight">
-            {invoice.invoiceName}
-          </h1>
-          <p className="mt-1 tabular-nums text-muted-foreground">
-            #{invoice.invoiceNumber}
-          </p>
-        </div>
-        <Badge className={cn("rounded-none", statusBadgeClass(displayStatus))}>
-          {displayStatus === "PAID"
-            ? ts("paid")
-            : displayStatus === "OVERDUE"
-              ? ts("overdue")
-              : ts("pending")}
-        </Badge>
-      </div>
-
-      <div className="mt-8 grid gap-8 sm:grid-cols-2">
-        <div>
-          <h2 className="text-sm font-medium text-muted-foreground">{t("from")}</h2>
-          <p className="mt-2 text-sm whitespace-pre-line">
-            {[invoice.fromName, invoice.fromEmail, invoice.fromAddress]
-              .filter(Boolean)
-              .join("\n")}
-          </p>
-        </div>
-        <div>
-          <h2 className="text-sm font-medium text-muted-foreground">{t("to")}</h2>
-          <p className="mt-2 text-sm">
-            {invoice.client?.name ?? "—"}
-          </p>
-        </div>
-      </div>
-
-      <dl className="mt-8 grid gap-4 sm:grid-cols-3">
-        <div>
-          <dt className="text-sm text-muted-foreground">{t("due")}</dt>
-          <dd className="mt-1 tabular-nums">{formatDate.long(due, locale)}</dd>
-        </div>
-        <div>
-          <dt className="text-sm text-muted-foreground">{t("total")}</dt>
-          <dd className="mt-1 font-medium tabular-nums">
-            {formatCurrency({
-              amount: Number(invoice.total),
-              currency: invoice.currency as Currency,
-              locale,
-            })}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-sm text-muted-foreground">{t("status")}</dt>
-          <dd className="mt-1">
-            {displayStatus === "PAID"
-              ? ts("paid")
-              : displayStatus === "OVERDUE"
-                ? ts("overdue")
-                : ts("pending")}
-          </dd>
-        </div>
-      </dl>
-
-      <div className="mt-8 flex justify-end border-t border-border pt-6">
-        <InvoiceAmountBreakdown
-          className="sm:w-1/2"
-          items={parseInvoiceItems(invoice.items)}
-          currency={invoice.currency as Currency}
-          taxRate={invoice.taxRate}
-          taxLabel={invoice.taxLabel}
-          discountType={invoice.discountType}
-          discountValue={invoice.discountValue}
-          locale={locale}
-          labels={{
-            subtotal: ti("subtotal"),
-            discount: ti("discount"),
-            tax: ti("tax"),
-            total: ti("totalWithCurrency", { currency: invoice.currency }),
-          }}
-        />
-      </div>
+      <InvoiceDocumentView
+        invoice={{
+          ...invoice,
+          total: Number(invoice.total),
+          items: invoice.items,
+        }}
+        locale={locale}
+        labels={{
+          invoice: t("title"),
+          from: t("from"),
+          to: t("to"),
+          invoiceNumber: tt("invoiceNumber"),
+          date: tt("date"),
+          due: t("due"),
+          description: tt("description"),
+          qty: tt("qty"),
+          rate: tt("rate"),
+          amount: tt("amount"),
+          subtotal: ti("subtotal"),
+          discount: ti("discount"),
+          tax: ti("tax"),
+          total: ti("total"),
+          note: tt("note"),
+          paid: ts("paid"),
+          pending: ts("pending"),
+          overdue: ts("overdue"),
+        }}
+      />
 
       <div className="mt-8">
         <Link

@@ -120,6 +120,8 @@ export default async function DashboardLayout({
                 companyName: userData?.companyName ?? "",
                 companyEmail: userData?.companyEmail ?? "",
                 companyAddress: userData?.companyAddress ?? "",
+                defaultInvoiceTemplate:
+                  userData?.defaultInvoiceTemplate ?? "CLASSIC",
               }}
             >
               {children}
