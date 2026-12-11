@@ -44,7 +44,7 @@ test("create, edit, mark as paid, and delete an invoice", { tag: "@smoke" }, asy
   await expect(createDialog).toBeVisible();
 
   await createDialog.getByPlaceholder("Enter invoice name").fill(invoiceName);
-  await createDialog.getByRole("combobox").last().click();
+  await createDialog.getByRole("combobox", { name: "Select a client" }).click();
   await page.getByRole("option", { name: clientName }).click();
   await createDialog.getByPlaceholder("Your Address").fill("456 Sender Ave, Testland");
 

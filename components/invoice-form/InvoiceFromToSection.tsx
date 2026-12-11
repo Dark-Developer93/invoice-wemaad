@@ -79,7 +79,7 @@ export function InvoiceFromToSection() {
                       defaultValue={field.value}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger aria-label="Select a client">
                           <SelectValue placeholder="Select a client" />
                         </SelectTrigger>
                       </FormControl>

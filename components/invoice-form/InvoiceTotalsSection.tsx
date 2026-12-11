@@ -109,7 +109,7 @@ export function InvoiceTotalsSection<TFieldValues extends FieldValues & TotalsFo
                 onValueChange={field.onChange}
               >
                 <FormControl>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label={L.discountType}>
                     <SelectValue placeholder={L.discountNone} />
                   </SelectTrigger>
                 </FormControl>
