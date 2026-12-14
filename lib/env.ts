@@ -18,6 +18,9 @@ const envSchema = z.object({
   // lib/rateLimit.ts falls back to in-memory buckets.
   UPSTASH_REDIS_REST_URL: z.string().url().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+  // Vercel Blob — required to upload/re-host company logos & stamps.
+  // Optional at build time; upload actions fail clearly when unset.
+  BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
 

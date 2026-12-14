@@ -21,16 +21,18 @@ vi.mock("@/lib/planConfig", () => ({
   getPlanConfig: vi.fn(),
 }));
 
-vi.mock("@/lib/normalizeLogo", () => ({
-  normalizeLogoForStorage: vi.fn(async (dataUrl: string) => ({
-    ok: true as const,
-    dataUrl,
-  })),
+vi.mock("@/lib/brandingAssets", () => ({
+  rehostBrandingSource: vi.fn(),
+  deleteOwnedBlobUrl: vi.fn(),
 }));
 
 import { requireWorkspace } from "@/lib/team/workspace";
 import prisma from "@/lib/db";
 import { getPlanConfig } from "@/lib/planConfig";
+import {
+  deleteOwnedBlobUrl,
+  rehostBrandingSource,
+} from "@/lib/brandingAssets";
 import {
   removeCompanyLogo,
   updateBrandAccentColor,
@@ -41,9 +43,13 @@ const mockRequireWorkspace = vi.mocked(requireWorkspace);
 const mockFindUnique = vi.mocked(prisma.user.findUnique);
 const mockUpdate = vi.mocked(prisma.user.update);
 const mockGetPlanConfig = vi.mocked(getPlanConfig);
+const mockRehost = vi.mocked(rehostBrandingSource);
+const mockDelete = vi.mocked(deleteOwnedBlobUrl);
 
 const tinyPng =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+const blobUrl =
+  "https://abc.public.blob.vercel-storage.com/branding/user-1/logo.png";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -56,26 +62,42 @@ beforeEach(() => {
     isPersonal: true,
     ownerPlan: "PRO",
   } as never);
-  mockFindUnique.mockResolvedValue({ plan: "PRO" } as never);
+  mockFindUnique.mockResolvedValue({
+    plan: "PRO",
+    companyLogoUrl: null,
+  } as never);
   mockGetPlanConfig.mockResolvedValue({ customBranding: true } as never);
   mockUpdate.mockResolvedValue({} as never);
+  mockRehost.mockResolvedValue({ ok: true, url: blobUrl, skipped: false });
+  mockDelete.mockResolvedValue(undefined);
 });
 
 describe("uploadCompanyLogo", () => {
-  it("stores a normalized logo for the workspace owner", async () => {
+  it("rehosts a data URL to Vercel Blob for the workspace owner", async () => {
     const fd = new FormData();
     fd.set("companyLogoUrl", tinyPng);
 
     const result = await uploadCompanyLogo(null, fd);
 
     expect(result).toEqual({ status: "success" });
+    expect(mockRehost).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: "user-1",
+        kind: "logo",
+        source: tinyPng,
+      })
+    );
     expect(mockUpdate).toHaveBeenCalledWith({
       where: { id: "user-1" },
-      data: { companyLogoUrl: tinyPng },
+      data: { companyLogoUrl: blobUrl },
     });
   });
 
   it("clears the logo when an empty string is submitted", async () => {
+    mockFindUnique.mockResolvedValue({
+      plan: "PRO",
+      companyLogoUrl: blobUrl,
+    } as never);
     const fd = new FormData();
     fd.set("companyLogoUrl", "");
 
@@ -86,17 +108,23 @@ describe("uploadCompanyLogo", () => {
       where: { id: "user-1" },
       data: { companyLogoUrl: null },
     });
+    expect(mockDelete).toHaveBeenCalledWith(blobUrl);
   });
 });
 
 describe("removeCompanyLogo", () => {
-  it("nulls companyLogoUrl for the workspace owner", async () => {
+  it("nulls companyLogoUrl and deletes owned Blob", async () => {
+    mockFindUnique.mockResolvedValue({
+      plan: "PRO",
+      companyLogoUrl: blobUrl,
+    } as never);
     const result = await removeCompanyLogo();
     expect(result).toEqual({ status: "success" });
     expect(mockUpdate).toHaveBeenCalledWith({
       where: { id: "user-1" },
       data: { companyLogoUrl: null },
     });
+    expect(mockDelete).toHaveBeenCalledWith(blobUrl);
   });
 });
 

@@ -1,19 +1,20 @@
 import { Img } from "@react-email/components";
 
-import { getBaseUrl } from "@/lib/urls";
+import { getEmailBrandLogoUrl } from "@/lib/urls";
 
 type EmailMarkProps = {
   size?: number;
 };
 
 /**
- * WeMaAd Invoice mark (app/icon.svg → public/email-mark.png).
- * Hosted URL — Gmail/Outlook strip data URIs.
+ * WeMaAd Invoice mark (public/email-mark.png).
+ * Absolute https PNG from NEXT_PUBLIC_APP_URL — Gmail/Outlook strip data URIs
+ * and block SVG; *.vercel.app hosts 308-redirect and break email proxies.
  */
 export function EmailMark({ size = 40 }: EmailMarkProps) {
   return (
     <Img
-      src={`${getBaseUrl()}/email-mark.png`}
+      src={getEmailBrandLogoUrl()}
       width={size}
       height={size}
       alt="WeMaAd Invoice"

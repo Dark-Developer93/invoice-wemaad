@@ -15,8 +15,11 @@ process.env.NEXT_PUBLIC_APP_URL = "https://example.com";
 
 import {
   getBaseUrl,
+  getEmailAssetBaseUrl,
+  getEmailBrandLogoUrl,
   getInvoiceUrl,
   verifyInvoiceToken,
+  EMAIL_BRAND_LOGO_PATH,
   INVOICE_SHARE_TTL_SECONDS,
 } from "../urls";
 
@@ -64,6 +67,43 @@ describe("getBaseUrl", () => {
     delete process.env.VERCEL_ENV;
     process.env.AUTH_URL = "https://auth.example.com";
     expect(getBaseUrl()).toBe("https://auth.example.com");
+  });
+});
+
+describe("getEmailAssetBaseUrl / getEmailBrandLogoUrl", () => {
+  afterEach(() => {
+    process.env.NEXT_PUBLIC_APP_URL = "https://example.com";
+    delete process.env.AUTH_URL;
+    delete process.env.NEXTAUTH_URL;
+    delete process.env.VERCEL_URL;
+    delete process.env.VERCEL_ENV;
+    delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  });
+
+  it("prefers NEXT_PUBLIC_APP_URL even on preview (avoids vercel.app 308)", () => {
+    process.env.VERCEL_ENV = "preview";
+    process.env.VERCEL_URL = "invoice-wemaad-git-feat.vercel.app";
+    process.env.NEXT_PUBLIC_APP_URL = "https://invoice.wemaad.net";
+    expect(getEmailAssetBaseUrl()).toBe("https://invoice.wemaad.net");
+    expect(getBaseUrl()).toBe("https://invoice-wemaad-git-feat.vercel.app");
+  });
+
+  it("builds an absolute PNG brand mark URL", () => {
+    process.env.NEXT_PUBLIC_APP_URL = "https://invoice.wemaad.net";
+    expect(EMAIL_BRAND_LOGO_PATH).toBe("/email-mark.png");
+    expect(getEmailBrandLogoUrl()).toBe(
+      "https://invoice.wemaad.net/email-mark.png"
+    );
+  });
+
+  it("falls back to getBaseUrl when NEXT_PUBLIC_APP_URL is unset", () => {
+    delete process.env.NEXT_PUBLIC_APP_URL;
+    delete process.env.VERCEL_ENV;
+    process.env.AUTH_URL = "https://auth.example.com";
+    expect(getEmailAssetBaseUrl()).toBe("https://auth.example.com");
+    expect(getEmailBrandLogoUrl()).toBe(
+      "https://auth.example.com/email-mark.png"
+    );
   });
 });
 

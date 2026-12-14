@@ -198,7 +198,7 @@ export function BrandingPanel({
             ref={fileRef}
             id="brand-logo"
             type="file"
-            accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg"
+            accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
             className="sr-only"
             disabled={pending}
             onChange={(e) => {

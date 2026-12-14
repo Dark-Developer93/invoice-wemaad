@@ -4,14 +4,20 @@ import {
   DEFAULT_BRAND_ACCENT,
   WEMAAD_ACCENT,
   accentForBranding,
+  isEmailSafeLogoSrc,
   isPdfSafeLogoSrc,
   isValidHexColor,
+  isVercelBlobPublicUrl,
   normalizeHexColor,
   parseLogoDataUrl,
   resolveBrandAccentColor,
+  resolveEmailCompanyLogoUrl,
   MAX_LOGO_BYTES,
 } from "../branding";
 import { DEFAULT_PLAN_CONFIG } from "../plans";
+
+const BLOB_LOGO =
+  "https://abc.public.blob.vercel-storage.com/branding/u1/logo.png";
 
 function tinyPngDataUrl(): string {
   // 1×1 transparent PNG
@@ -80,17 +86,45 @@ describe("logo validation", () => {
     if (!result.ok) expect(result.error).toBe("too_large");
   });
 
-  it("marks PNG/JPEG data URLs and raster http URLs as PDF-safe", () => {
+  it("marks PNG/JPEG data URLs and Blob URLs as PDF-safe", () => {
     expect(isPdfSafeLogoSrc(tinyPngDataUrl())).toBe(true);
-    expect(isPdfSafeLogoSrc("https://cdn.example/logo.png")).toBe(true);
-    expect(isPdfSafeLogoSrc("https://cdn.example/logo.JPG")).toBe(true);
-    expect(isPdfSafeLogoSrc("https://cdn.example/logo.webp")).toBe(false);
+    expect(isPdfSafeLogoSrc(BLOB_LOGO)).toBe(true);
+    expect(isVercelBlobPublicUrl(BLOB_LOGO)).toBe(true);
+    expect(isPdfSafeLogoSrc("https://cdn.example/logo.png")).toBe(false);
+    expect(isPdfSafeLogoSrc("https://i.ibb.co/x/logo.png")).toBe(false);
     expect(
       isPdfSafeLogoSrc(
         "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4="
       )
     ).toBe(false);
     expect(isPdfSafeLogoSrc(null)).toBe(false);
+  });
+
+  it("rejects data URIs and third-party hotlinks for email logos", () => {
+    process.env.NEXT_PUBLIC_APP_URL = "https://invoice.wemaad.net";
+    expect(isEmailSafeLogoSrc(tinyPngDataUrl())).toBe(false);
+    expect(isEmailSafeLogoSrc("/logo.png")).toBe(false);
+    expect(isEmailSafeLogoSrc("https://i.ibb.co/foo.png")).toBe(false);
+    expect(isEmailSafeLogoSrc("https://cdn.example/logo.png")).toBe(false);
+    expect(
+      isEmailSafeLogoSrc("https://invoice-wemaad.vercel.app/logo.png")
+    ).toBe(false);
+    expect(isEmailSafeLogoSrc(null)).toBe(false);
+  });
+
+  it("accepts Blob URLs and app-origin PNG assets for email logos", () => {
+    process.env.NEXT_PUBLIC_APP_URL = "https://invoice.wemaad.net";
+    expect(isEmailSafeLogoSrc(BLOB_LOGO)).toBe(true);
+    expect(isEmailSafeLogoSrc("https://invoice.wemaad.net/email-mark.png")).toBe(
+      true
+    );
+  });
+
+  it("resolveEmailCompanyLogoUrl falls back when unsafe", () => {
+    process.env.NEXT_PUBLIC_APP_URL = "https://invoice.wemaad.net";
+    expect(resolveEmailCompanyLogoUrl(tinyPngDataUrl())).toBeUndefined();
+    expect(resolveEmailCompanyLogoUrl("https://i.ibb.co/x.png")).toBeUndefined();
+    expect(resolveEmailCompanyLogoUrl(BLOB_LOGO)).toBe(BLOB_LOGO);
   });
 });
 

@@ -47,6 +47,27 @@ export function getBaseUrl(): string {
   return raw.replace(/\/$/, "");
 }
 
+/**
+ * Stable origin for assets embedded in outbound email HTML.
+ *
+ * Always prefers NEXT_PUBLIC_APP_URL (custom domain) over per-deployment
+ * VERCEL_URL / preview hosts — those 308-redirect to the custom domain, and
+ * many email image proxies do not follow redirects.
+ */
+export function getEmailAssetBaseUrl(): string {
+  const fromEnv = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  if (fromEnv) return fromEnv;
+  return getBaseUrl();
+}
+
+/** Public PNG mark used in Cairo Press email headers (not SVG — clients block SVG). */
+export const EMAIL_BRAND_LOGO_PATH = "/email-mark.png";
+
+/** Absolute https URL for the WeMaAd brand mark in transactional emails. */
+export function getEmailBrandLogoUrl(): string {
+  return `${getEmailAssetBaseUrl()}${EMAIL_BRAND_LOGO_PATH}`;
+}
+
 /** Signed public HTML share page (summary + PDF + payment claim). */
 export function getInvoiceShareUrl(
   invoiceId: string,

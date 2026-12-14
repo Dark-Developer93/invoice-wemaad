@@ -20,24 +20,33 @@ export const brandAccentColorSchema = z.object({
 
 /**
  * Logo upload payload — client sends a data URL after reading the file.
- * Empty string means remove.
+ * Server rasterizes and re-hosts to Vercel Blob. Empty string means remove.
+ * SVG is rejected (parse may succeed but normalize/rehost fails).
  */
 export const companyLogoSchema = z.object({
   companyLogoUrl: z
     .string()
     .refine((v) => {
       if (v === "") return true;
-      return parseLogoDataUrl(v).ok;
-    }, "Invalid logo image"),
+      const parsed = parseLogoDataUrl(v);
+      if (!parsed.ok) return false;
+      return parsed.value.mime !== "image/svg+xml";
+    }, "Invalid logo image (PNG, JPG, or WebP)"),
 });
 
-/** Accept data URLs or legacy http(s) URLs (or empty) on the profile form. */
+/**
+ * Legacy field schema (onboarding/profile). Prefer BrandingPanel uploads.
+ * External http(s) URLs are accepted here then re-hosted server-side.
+ */
 export const companyLogoUrlFieldSchema = z.union([
   z.literal(""),
   z
     .string()
     .refine((v) => {
-      if (v.startsWith("data:")) return parseLogoDataUrl(v).ok;
+      if (v.startsWith("data:")) {
+        const parsed = parseLogoDataUrl(v);
+        return parsed.ok && parsed.value.mime !== "image/svg+xml";
+      }
       try {
         const url = new URL(v);
         return url.protocol === "http:" || url.protocol === "https:";

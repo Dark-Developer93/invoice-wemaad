@@ -16,7 +16,10 @@ import prisma from "@/lib/db";
 import { cacheTags } from "@/lib/cache";
 import { resolveEmailLocale } from "@/lib/email/getEmailMessages";
 import { isLocale, type Locale } from "@/i18n/config";
-import { accentForBranding } from "@/lib/branding";
+import {
+  accentForBranding,
+  resolveEmailCompanyLogoUrl,
+} from "@/lib/branding";
 import { getPlanConfig } from "@/lib/planConfig";
 import type { PlanType } from "@/lib/plans";
 
@@ -127,11 +130,12 @@ export async function dispatchInvoiceEmail({
         (issuer?.plan ?? "FREE") as PlanType
       );
       if (planConfig.customBranding) {
+        // Only Vercel Blob (or app-origin) https logos — never data: URIs or
+        // third-party hotlinks. Missing/unsafe → WeMaAd mark + company name.
+        const emailLogoUrl = resolveEmailCompanyLogoUrl(issuer?.companyLogoUrl);
         brandingVars = {
           brandAccentColor: accentForBranding(true, issuer?.brandAccentColor),
-          ...(issuer?.companyLogoUrl
-            ? { companyLogoUrl: issuer.companyLogoUrl }
-            : {}),
+          ...(emailLogoUrl ? { companyLogoUrl: emailLogoUrl } : {}),
           ...(issuer?.companyName ? { companyName: issuer.companyName } : {}),
         };
       }

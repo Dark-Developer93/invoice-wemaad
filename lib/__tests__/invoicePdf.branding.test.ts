@@ -37,9 +37,11 @@ const invoice = {
     companyEmail: "a@b.c",
     companyAddress: "Cairo",
     companyTaxId: null,
-    companyLogoUrl: "https://cdn.example/logo.png",
+    companyLogoUrl:
+      "https://abc.public.blob.vercel-storage.com/branding/u/logo.png",
     brandAccentColor: "#0F766E",
-    stampsUrl: "https://cdn.example/stamp.png",
+    stampsUrl:
+      "https://abc.public.blob.vercel-storage.com/branding/u/stamp.png",
     bankName: null,
     bankAccountName: null,
     bankAccountNumber: null,

@@ -3,6 +3,7 @@ import {
   Container,
   Head,
   Html,
+  Img,
   Link,
   Preview,
   Section,
@@ -11,6 +12,7 @@ import {
 import type { ReactNode } from "react";
 
 import { localeDirection, type Locale } from "@/i18n/config";
+import { resolveEmailCompanyLogoUrl } from "@/lib/branding";
 
 import { formatEmailMessage, getEmailMessages } from "../getEmailMessages";
 import { EmailMark } from "./EmailMark";
@@ -35,7 +37,10 @@ type CairoPressEmailLayoutProps = {
   children: ReactNode;
   /** Custom branding accent (Pro+) — colors the top rule. */
   brandAccentColor?: string;
-  /** Optional issuer logo (data URL or https). */
+  /**
+   * Optional issuer logo. Only absolute https raster URLs are rendered;
+   * data URIs / SVG / unsafe hosts fall back to the WeMaAd mark.
+   */
   companyLogoUrl?: string;
   companyName?: string;
 };
@@ -66,6 +71,10 @@ export function CairoPressEmailLayout({
   const brandFont = rtl ? FONT_RTL : FONT_LTR;
   const ruleColor = brandAccentColor ?? emailTokens.cyan;
   const displayBrand = companyName?.trim() || "WeMaAd";
+  const safeCompanyLogoUrl = resolveEmailCompanyLogoUrl(companyLogoUrl);
+  const companyLogoAlt = companyName?.trim()
+    ? `${companyName.trim()} logo`
+    : "Company logo";
 
   const badgeStyle = {
     display: "inline-block",
@@ -174,14 +183,17 @@ export function CairoPressEmailLayout({
                                       paddingLeft: rtl ? "12px" : undefined,
                                     }}
                                   >
-                                    {companyLogoUrl ? (
-                                      // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- email img
-                                      <img
-                                        src={companyLogoUrl}
+                                    {safeCompanyLogoUrl ? (
+                                      <Img
+                                        src={safeCompanyLogoUrl}
                                         width={40}
                                         height={40}
+                                        alt={companyLogoAlt}
                                         style={{
                                           display: "block",
+                                          border: "0",
+                                          outline: "none",
+                                          textDecoration: "none",
                                           maxWidth: "40px",
                                           maxHeight: "40px",
                                           objectFit: "contain",
