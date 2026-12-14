@@ -157,6 +157,49 @@ export function isPdfSafeLogoSrc(src: string | null | undefined): boolean {
   }
 }
 
+/**
+ * True when a logo src is safe to embed in email HTML.
+ *
+ * Gmail/Outlook strip `data:` image URIs and block SVG. Relative paths and
+ * localhost / *.vercel.app hosts also break (redirects / unreachable).
+ * Prefer absolute https raster URLs only; callers should fall back to the
+ * brand mark + company name text when this returns false.
+ */
+export function isEmailSafeLogoSrc(src: string | null | undefined): boolean {
+  if (!src) return false;
+  const trimmed = src.trim();
+  if (!trimmed || trimmed.startsWith("data:")) return false;
+
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== "https:") return false;
+    const host = url.hostname.toLowerCase();
+    if (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host.endsWith(".vercel.app")
+    ) {
+      return false;
+    }
+    const path = url.pathname.toLowerCase();
+    return (
+      path.endsWith(".png") ||
+      path.endsWith(".jpg") ||
+      path.endsWith(".jpeg")
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Email-safe company logo URL, or undefined to fall back to the brand mark. */
+export function resolveEmailCompanyLogoUrl(
+  src: string | null | undefined
+): string | undefined {
+  if (!isEmailSafeLogoSrc(src)) return undefined;
+  return src!.trim();
+}
+
 export function logoValidationMessage(error: LogoValidationError | "conversion_failed"): string {
   switch (error) {
     case "empty":

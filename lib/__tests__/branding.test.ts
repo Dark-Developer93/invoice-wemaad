@@ -4,11 +4,13 @@ import {
   DEFAULT_BRAND_ACCENT,
   WEMAAD_ACCENT,
   accentForBranding,
+  isEmailSafeLogoSrc,
   isPdfSafeLogoSrc,
   isValidHexColor,
   normalizeHexColor,
   parseLogoDataUrl,
   resolveBrandAccentColor,
+  resolveEmailCompanyLogoUrl,
   MAX_LOGO_BYTES,
 } from "../branding";
 import { DEFAULT_PLAN_CONFIG } from "../plans";
@@ -91,6 +93,40 @@ describe("logo validation", () => {
       )
     ).toBe(false);
     expect(isPdfSafeLogoSrc(null)).toBe(false);
+  });
+
+  it("rejects data URIs and unsafe hosts for email logos", () => {
+    expect(isEmailSafeLogoSrc(tinyPngDataUrl())).toBe(false);
+    expect(
+      isEmailSafeLogoSrc(
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4="
+      )
+    ).toBe(false);
+    expect(isEmailSafeLogoSrc("/logo.png")).toBe(false);
+    expect(isEmailSafeLogoSrc("http://cdn.example/logo.png")).toBe(false);
+    expect(isEmailSafeLogoSrc("https://localhost/logo.png")).toBe(false);
+    expect(
+      isEmailSafeLogoSrc("https://invoice-wemaad.vercel.app/logo.png")
+    ).toBe(false);
+    expect(isEmailSafeLogoSrc("https://cdn.example/logo.svg")).toBe(false);
+    expect(isEmailSafeLogoSrc("https://cdn.example/logo.webp")).toBe(false);
+    expect(isEmailSafeLogoSrc(null)).toBe(false);
+  });
+
+  it("accepts absolute https PNG/JPEG for email logos", () => {
+    expect(isEmailSafeLogoSrc("https://cdn.example/logo.png")).toBe(true);
+    expect(isEmailSafeLogoSrc("https://cdn.example/logo.JPG")).toBe(true);
+    expect(isEmailSafeLogoSrc("https://invoice.wemaad.net/email-mark.png")).toBe(
+      true
+    );
+  });
+
+  it("resolveEmailCompanyLogoUrl falls back when unsafe", () => {
+    expect(resolveEmailCompanyLogoUrl(tinyPngDataUrl())).toBeUndefined();
+    expect(resolveEmailCompanyLogoUrl("/relative.png")).toBeUndefined();
+    expect(resolveEmailCompanyLogoUrl("https://cdn.example/logo.png")).toBe(
+      "https://cdn.example/logo.png"
+    );
   });
 });
 

@@ -16,7 +16,7 @@ import prisma from "@/lib/db";
 import { cacheTags } from "@/lib/cache";
 import { resolveEmailLocale } from "@/lib/email/getEmailMessages";
 import { isLocale, type Locale } from "@/i18n/config";
-import { accentForBranding } from "@/lib/branding";
+import { accentForBranding, resolveEmailCompanyLogoUrl } from "@/lib/branding";
 import { getPlanConfig } from "@/lib/planConfig";
 import type { PlanType } from "@/lib/plans";
 
@@ -127,11 +127,13 @@ export async function dispatchInvoiceEmail({
         (issuer?.plan ?? "FREE") as PlanType
       );
       if (planConfig.customBranding) {
+        // Data-URI logos (stored for PDF) are stripped by Gmail/Outlook —
+        // only pass email-safe absolute https raster URLs; otherwise the
+        // layout falls back to the WeMaAd PNG mark + company name text.
+        const emailLogoUrl = resolveEmailCompanyLogoUrl(issuer?.companyLogoUrl);
         brandingVars = {
           brandAccentColor: accentForBranding(true, issuer?.brandAccentColor),
-          ...(issuer?.companyLogoUrl
-            ? { companyLogoUrl: issuer.companyLogoUrl }
-            : {}),
+          ...(emailLogoUrl ? { companyLogoUrl: emailLogoUrl } : {}),
           ...(issuer?.companyName ? { companyName: issuer.companyName } : {}),
         };
       }
