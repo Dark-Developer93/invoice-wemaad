@@ -1,4 +1,8 @@
 import crypto from "crypto";
+import {
+  isEmailSafeLogoSrc,
+  isStoredLogoEmailServable,
+} from "@/lib/branding";
 import { env } from "@/lib/env";
 
 /** Default signed PDF share-link lifetime (~30 days). */
@@ -8,6 +12,14 @@ function hmacPayload(invoiceId: string, expiresAtUnix: number): string {
   return crypto
     .createHmac("sha256", env.AUTH_SECRET)
     .update(`${invoiceId}:${expiresAtUnix}`)
+    .digest("hex");
+}
+
+/** Non-expiring HMAC for public company-logo image URLs (email embeds). */
+function companyLogoHmac(userId: string): string {
+  return crypto
+    .createHmac("sha256", env.AUTH_SECRET)
+    .update(`company-logo:${userId}`)
     .digest("hex");
 }
 
@@ -66,6 +78,76 @@ export const EMAIL_BRAND_LOGO_PATH = "/email-mark.png";
 /** Absolute https URL for the WeMaAd brand mark in transactional emails. */
 export function getEmailBrandLogoUrl(): string {
   return `${getEmailAssetBaseUrl()}${EMAIL_BRAND_LOGO_PATH}`;
+}
+
+/** Unguessable token for GET /api/logo/[userId] (no expiry — emails are long-lived). */
+export function createCompanyLogoToken(userId: string): string {
+  return companyLogoHmac(userId);
+}
+
+export function verifyCompanyLogoToken(
+  userId: string,
+  token: string
+): boolean {
+  try {
+    if (!userId || !token) return false;
+    const expected = companyLogoHmac(userId);
+    if (token.length !== expected.length) return false;
+    if (!/^[0-9a-f]+$/i.test(token)) return false;
+    return crypto.timingSafeEqual(
+      Buffer.from(token, "hex"),
+      Buffer.from(expected, "hex")
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Absolute signed URL for a user's stored business logo in email HTML.
+ * Serves via `/api/logo/[userId]` so Gmail/Outlook never see data: URIs.
+ * Optional `storedLogoUrl` adds a content fingerprint (`v=`) for cache busting.
+ */
+export function getCompanyLogoEmailUrl(
+  userId: string,
+  storedLogoUrl?: string | null
+): string {
+  const token = createCompanyLogoToken(userId);
+  const url = new URL(
+    `${getEmailAssetBaseUrl()}/api/logo/${encodeURIComponent(userId)}`
+  );
+  url.searchParams.set("token", token);
+  if (storedLogoUrl) {
+    const v = crypto
+      .createHash("sha256")
+      .update(storedLogoUrl)
+      .digest("hex")
+      .slice(0, 12);
+    url.searchParams.set("v", v);
+  }
+  return url.toString();
+}
+
+/**
+ * Resolve the company logo URL for invoice emails:
+ * - legacy email-safe https raster → use as-is
+ * - stored PNG/JPEG/WebP data URL → signed `/api/logo/[userId]` URL
+ * - missing / SVG / unsafe → undefined (layout falls back to WeMaAd mark)
+ */
+export function resolveInvoiceEmailCompanyLogoUrl(
+  userId: string,
+  storedLogoUrl: string | null | undefined
+): string | undefined {
+  if (!storedLogoUrl?.trim()) return undefined;
+  const trimmed = storedLogoUrl.trim();
+
+  if (isEmailSafeLogoSrc(trimmed)) {
+    // Already a public https (or local logo API) URL — do not wrap again.
+    return trimmed;
+  }
+
+  if (!isStoredLogoEmailServable(trimmed)) return undefined;
+  return getCompanyLogoEmailUrl(userId, trimmed);
 }
 
 /** Signed public HTML share page (summary + PDF + payment claim). */

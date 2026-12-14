@@ -6,6 +6,7 @@ import {
   accentForBranding,
   isEmailSafeLogoSrc,
   isPdfSafeLogoSrc,
+  isStoredLogoEmailServable,
   isValidHexColor,
   normalizeHexColor,
   parseLogoDataUrl,
@@ -119,6 +120,32 @@ describe("logo validation", () => {
     expect(isEmailSafeLogoSrc("https://invoice.wemaad.net/email-mark.png")).toBe(
       true
     );
+  });
+
+  it("accepts signed /api/logo/[userId] URLs for email logos", () => {
+    expect(
+      isEmailSafeLogoSrc(
+        "https://invoice.wemaad.net/api/logo/user-1?token=abc"
+      )
+    ).toBe(true);
+    expect(
+      isEmailSafeLogoSrc("http://127.0.0.1:3000/api/logo/user-1?token=abc")
+    ).toBe(true);
+    expect(
+      isEmailSafeLogoSrc(
+        "https://invoice-wemaad.vercel.app/api/logo/user-1?token=abc"
+      )
+    ).toBe(false);
+  });
+
+  it("marks raster data URLs as email-servable via the logo API", () => {
+    expect(isStoredLogoEmailServable(tinyPngDataUrl())).toBe(true);
+    expect(
+      isStoredLogoEmailServable(
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4="
+      )
+    ).toBe(false);
+    expect(isStoredLogoEmailServable(null)).toBe(false);
   });
 
   it("resolveEmailCompanyLogoUrl falls back when unsafe", () => {

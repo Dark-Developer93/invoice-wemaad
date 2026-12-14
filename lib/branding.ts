@@ -161,9 +161,9 @@ export function isPdfSafeLogoSrc(src: string | null | undefined): boolean {
  * True when a logo src is safe to embed in email HTML.
  *
  * Gmail/Outlook strip `data:` image URIs and block SVG. Relative paths and
- * localhost / *.vercel.app hosts also break (redirects / unreachable).
- * Prefer absolute https raster URLs only; callers should fall back to the
- * brand mark + company name text when this returns false.
+ * *.vercel.app hosts also break (redirects / unreachable). Accepts:
+ * - absolute https PNG/JPEG URLs
+ * - signed `/api/logo/[userId]` URLs (https, or http on localhost for tests)
  */
 export function isEmailSafeLogoSrc(src: string | null | undefined): boolean {
   if (!src) return false;
@@ -172,16 +172,22 @@ export function isEmailSafeLogoSrc(src: string | null | undefined): boolean {
 
   try {
     const url = new URL(trimmed);
-    if (url.protocol !== "https:") return false;
     const host = url.hostname.toLowerCase();
-    if (
-      host === "localhost" ||
-      host === "127.0.0.1" ||
-      host.endsWith(".vercel.app")
-    ) {
+    const path = url.pathname.toLowerCase();
+    const isLogoApi = /^\/api\/logo\/[^/]+$/.test(path);
+
+    if (host.endsWith(".vercel.app")) return false;
+
+    if (isLogoApi) {
+      if (url.protocol === "https:") return true;
+      if (url.protocol === "http:") {
+        return host === "localhost" || host === "127.0.0.1";
+      }
       return false;
     }
-    const path = url.pathname.toLowerCase();
+
+    if (url.protocol !== "https:") return false;
+    if (host === "localhost" || host === "127.0.0.1") return false;
     return (
       path.endsWith(".png") ||
       path.endsWith(".jpg") ||
@@ -190,6 +196,26 @@ export function isEmailSafeLogoSrc(src: string | null | undefined): boolean {
   } catch {
     return false;
   }
+}
+
+/**
+ * True when a DB-stored logo can be served via `/api/logo/[userId]`
+ * (PNG/JPEG/WebP data URLs) or is already an email-safe https URL.
+ */
+export function isStoredLogoEmailServable(
+  src: string | null | undefined
+): boolean {
+  if (!src) return false;
+  const trimmed = src.trim();
+  if (isEmailSafeLogoSrc(trimmed)) return true;
+  if (!trimmed.startsWith("data:")) return false;
+  const parsed = parseLogoDataUrl(trimmed);
+  if (!parsed.ok) return false;
+  return (
+    parsed.value.mime === "image/png" ||
+    parsed.value.mime === "image/jpeg" ||
+    parsed.value.mime === "image/webp"
+  );
 }
 
 /** Email-safe company logo URL, or undefined to fall back to the brand mark. */
