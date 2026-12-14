@@ -15,7 +15,7 @@ export interface InvoiceEmailProps {
   claimPaidLink?: string;
   /** Optional subtotal / discount / tax lines above the grand total. */
   amountBreakdown?: InvoiceEmailAmountLine[];
-  /** Custom branding (Pro+) — accent hex and optional logo data/http URL. */
+  /** Custom branding (Pro+) — accent hex and optional Vercel Blob logo URL. */
   brandAccentColor?: string;
   companyLogoUrl?: string;
   companyName?: string;

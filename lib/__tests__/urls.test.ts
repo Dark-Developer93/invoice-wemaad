@@ -14,14 +14,10 @@ delete process.env.NEXTAUTH_URL;
 process.env.NEXT_PUBLIC_APP_URL = "https://example.com";
 
 import {
-  createCompanyLogoToken,
   getBaseUrl,
-  getCompanyLogoEmailUrl,
   getEmailAssetBaseUrl,
   getEmailBrandLogoUrl,
   getInvoiceUrl,
-  resolveInvoiceEmailCompanyLogoUrl,
-  verifyCompanyLogoToken,
   verifyInvoiceToken,
   EMAIL_BRAND_LOGO_PATH,
   INVOICE_SHARE_TTL_SECONDS,
@@ -108,57 +104,6 @@ describe("getEmailAssetBaseUrl / getEmailBrandLogoUrl", () => {
     expect(getEmailBrandLogoUrl()).toBe(
       "https://auth.example.com/email-mark.png"
     );
-  });
-});
-
-describe("company logo email URLs", () => {
-  afterEach(() => {
-    process.env.NEXT_PUBLIC_APP_URL = "https://example.com";
-  });
-
-  it("mints and verifies a non-expiring logo token", () => {
-    const token = createCompanyLogoToken("user-42");
-    expect(verifyCompanyLogoToken("user-42", token)).toBe(true);
-    expect(verifyCompanyLogoToken("user-OTHER", token)).toBe(false);
-    expect(verifyCompanyLogoToken("user-42", "")).toBe(false);
-    expect(verifyCompanyLogoToken("user-42", "not-hex!!!")).toBe(false);
-  });
-
-  it("builds an absolute signed /api/logo URL on NEXT_PUBLIC_APP_URL", () => {
-    process.env.NEXT_PUBLIC_APP_URL = "https://invoice.wemaad.net";
-    const url = getCompanyLogoEmailUrl("user-42", "data:image/png;base64,AAA");
-    const parsed = new URL(url);
-    expect(parsed.origin).toBe("https://invoice.wemaad.net");
-    expect(parsed.pathname).toBe("/api/logo/user-42");
-    expect(parsed.searchParams.get("token")).toBe(
-      createCompanyLogoToken("user-42")
-    );
-    expect(parsed.searchParams.get("v")).toHaveLength(12);
-  });
-
-  it("resolveInvoiceEmailCompanyLogoUrl wraps data URIs and keeps legacy https", () => {
-    process.env.NEXT_PUBLIC_APP_URL = "https://invoice.wemaad.net";
-    const tiny =
-      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
-    const wrapped = resolveInvoiceEmailCompanyLogoUrl("user-7", tiny);
-    expect(wrapped).toContain("https://invoice.wemaad.net/api/logo/user-7");
-    expect(wrapped).toContain(`token=${createCompanyLogoToken("user-7")}`);
-
-    expect(
-      resolveInvoiceEmailCompanyLogoUrl(
-        "user-7",
-        "https://cdn.example/brand/logo.png"
-      )
-    ).toBe("https://cdn.example/brand/logo.png");
-
-    expect(
-      resolveInvoiceEmailCompanyLogoUrl(
-        "user-7",
-        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4="
-      )
-    ).toBeUndefined();
-
-    expect(resolveInvoiceEmailCompanyLogoUrl("user-7", null)).toBeUndefined();
   });
 });
 

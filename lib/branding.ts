@@ -129,7 +129,26 @@ export function parseLogoDataUrl(
   };
 }
 
-/** True when the stored logo can be passed to @react-pdf Image without crashing. */
+/** True when the URL points at a public Vercel Blob object. */
+export function isVercelBlobPublicUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host.endsWith(".public.blob.vercel-storage.com") ||
+      host.endsWith(".blob.vercel-storage.com")
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * True when the stored logo/stamp can be passed to @react-pdf Image safely.
+ * Accepts PNG/JPEG data URLs (legacy) and our Vercel Blob https URLs.
+ * Rejects third-party hotlinks (timeouts / AVIF / hotlink protection).
+ */
 export function isPdfSafeLogoSrc(src: string | null | undefined): boolean {
   if (!src) return false;
   const trimmed = src.trim();
@@ -142,16 +161,14 @@ export function isPdfSafeLogoSrc(src: string | null | undefined): boolean {
     );
   }
 
-  // Legacy http(s) URLs — only allow common raster extensions.
+  return isVercelBlobPublicUrl(trimmed);
+}
+
+function isAppOriginAssetUrl(url: URL): boolean {
+  const app = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  if (!app) return false;
   try {
-    const url = new URL(trimmed);
-    if (url.protocol !== "http:" && url.protocol !== "https:") return false;
-    const path = url.pathname.toLowerCase();
-    return (
-      path.endsWith(".png") ||
-      path.endsWith(".jpg") ||
-      path.endsWith(".jpeg")
-    );
+    return url.origin === new URL(app).origin;
   } catch {
     return false;
   }
@@ -160,10 +177,9 @@ export function isPdfSafeLogoSrc(src: string | null | undefined): boolean {
 /**
  * True when a logo src is safe to embed in email HTML.
  *
- * Gmail/Outlook strip `data:` image URIs and block SVG. Relative paths and
- * *.vercel.app hosts also break (redirects / unreachable). Accepts:
- * - absolute https PNG/JPEG URLs
- * - signed `/api/logo/[userId]` URLs (https, or http on localhost for tests)
+ * Only our Vercel Blob URLs (or same-origin app assets like /email-mark.png)
+ * are accepted. Third-party hotlinks and data: URIs are rejected — Gmail
+ * strips data URIs; external hosts time out / serve AVIF / block proxies.
  */
 export function isEmailSafeLogoSrc(src: string | null | undefined): boolean {
   if (!src) return false;
@@ -172,50 +188,26 @@ export function isEmailSafeLogoSrc(src: string | null | undefined): boolean {
 
   try {
     const url = new URL(trimmed);
+    if (url.protocol !== "https:") return false;
     const host = url.hostname.toLowerCase();
-    const path = url.pathname.toLowerCase();
-    const isLogoApi = /^\/api\/logo\/[^/]+$/.test(path);
-
     if (host.endsWith(".vercel.app")) return false;
 
-    if (isLogoApi) {
-      if (url.protocol === "https:") return true;
-      if (url.protocol === "http:") {
-        return host === "localhost" || host === "127.0.0.1";
-      }
-      return false;
+    // Public Blob URLs are uploaded by us as PNG/JPEG with a stable Content-Type.
+    if (isVercelBlobPublicUrl(trimmed)) return true;
+
+    if (isAppOriginAssetUrl(url)) {
+      const path = url.pathname.toLowerCase();
+      return (
+        path.endsWith(".png") ||
+        path.endsWith(".jpg") ||
+        path.endsWith(".jpeg")
+      );
     }
 
-    if (url.protocol !== "https:") return false;
-    if (host === "localhost" || host === "127.0.0.1") return false;
-    return (
-      path.endsWith(".png") ||
-      path.endsWith(".jpg") ||
-      path.endsWith(".jpeg")
-    );
+    return false;
   } catch {
     return false;
   }
-}
-
-/**
- * True when a DB-stored logo can be served via `/api/logo/[userId]`
- * (PNG/JPEG/WebP data URLs) or is already an email-safe https URL.
- */
-export function isStoredLogoEmailServable(
-  src: string | null | undefined
-): boolean {
-  if (!src) return false;
-  const trimmed = src.trim();
-  if (isEmailSafeLogoSrc(trimmed)) return true;
-  if (!trimmed.startsWith("data:")) return false;
-  const parsed = parseLogoDataUrl(trimmed);
-  if (!parsed.ok) return false;
-  return (
-    parsed.value.mime === "image/png" ||
-    parsed.value.mime === "image/jpeg" ||
-    parsed.value.mime === "image/webp"
-  );
 }
 
 /** Email-safe company logo URL, or undefined to fall back to the brand mark. */
@@ -226,20 +218,30 @@ export function resolveEmailCompanyLogoUrl(
   return src!.trim();
 }
 
-export function logoValidationMessage(error: LogoValidationError | "conversion_failed"): string {
+export type BrandingAssetError =
+  | LogoValidationError
+  | "conversion_failed"
+  | "fetch_failed"
+  | "upload_failed";
+
+export function logoValidationMessage(error: BrandingAssetError): string {
   switch (error) {
     case "empty":
       return "Please choose a logo image.";
     case "invalid_format":
-      return "Logo must be a PNG, JPG, WebP, or SVG data URL.";
+      return "Logo must be a PNG, JPG, or WebP image.";
     case "unsupported_type":
-      return "Unsupported image type. Use PNG, JPG, WebP, or SVG.";
+      return "Unsupported image type. Use PNG, JPG, or WebP.";
     case "too_large":
       return `Logo must be ${Math.floor(MAX_LOGO_BYTES / 1024)}KB or smaller.`;
     case "invalid_base64":
       return "Logo data is corrupted. Try another file.";
     case "conversion_failed":
       return "Could not process that image. Try a PNG or JPG instead.";
+    case "fetch_failed":
+      return "Could not download that image URL. Try uploading a file instead.";
+    case "upload_failed":
+      return "Could not store the image. Please try again.";
     default: {
       const _exhaustive: never = error;
       return _exhaustive;

@@ -5,9 +5,12 @@ import { SubmissionResult } from "@conform-to/react";
 import prisma from "@/lib/db";
 import {
   logoValidationMessage,
-  type LogoValidationError,
+  type BrandingAssetError,
 } from "@/lib/branding";
-import { normalizeLogoForStorage } from "@/lib/normalizeLogo";
+import {
+  deleteOwnedBlobUrl,
+  rehostBrandingSource,
+} from "@/lib/brandingAssets";
 import { getPlanConfig } from "@/lib/planConfig";
 import type { PlanType } from "@/lib/plans";
 import { brandAccentColorSchema, companyLogoSchema } from "@/lib/zodSchemas";
@@ -92,22 +95,49 @@ export async function uploadCompanyLogo(
 
   const dataUrl = parsed.data.companyLogoUrl;
   if (dataUrl === "") {
+    const existing = await prisma.user.findUnique({
+      where: { id: ownerId },
+      select: { companyLogoUrl: true },
+    });
     await prisma.user.update({
       where: { id: ownerId },
       data: { companyLogoUrl: null },
     });
+    await deleteOwnedBlobUrl(existing?.companyLogoUrl);
     return { status: "success" };
   }
 
-  const normalized = await normalizeLogoForStorage(dataUrl);
-  if (!normalized.ok) {
+  const existing = await prisma.user.findUnique({
+    where: { id: ownerId },
+    select: { companyLogoUrl: true },
+  });
+
+  let rehosted: Awaited<ReturnType<typeof rehostBrandingSource>>;
+  try {
+    rehosted = await rehostBrandingSource({
+      userId: ownerId,
+      kind: "logo",
+      source: dataUrl,
+      previousUrl: existing?.companyLogoUrl,
+    });
+  } catch (error) {
+    console.error("[uploadCompanyLogo]", error);
     return {
       status: "error",
       error: {
         companyLogoUrl: [
-          logoValidationMessage(
-            normalized.error as LogoValidationError | "conversion_failed"
-          ),
+          "Image storage is not configured. Ask an admin to set BLOB_READ_WRITE_TOKEN.",
+        ],
+      },
+    };
+  }
+
+  if (!rehosted.ok) {
+    return {
+      status: "error",
+      error: {
+        companyLogoUrl: [
+          logoValidationMessage(rehosted.error as BrandingAssetError),
         ],
       },
     };
@@ -115,7 +145,7 @@ export async function uploadCompanyLogo(
 
   await prisma.user.update({
     where: { id: ownerId },
-    data: { companyLogoUrl: normalized.dataUrl },
+    data: { companyLogoUrl: rehosted.url },
   });
 
   return { status: "success" };
@@ -129,10 +159,16 @@ export async function removeCompanyLogo(): Promise<ActionResult> {
   const gate = await requireCustomBranding(ownerId);
   if (!gate.ok) return gate.result;
 
+  const existing = await prisma.user.findUnique({
+    where: { id: ownerId },
+    select: { companyLogoUrl: true },
+  });
+
   await prisma.user.update({
     where: { id: ownerId },
     data: { companyLogoUrl: null },
   });
+  await deleteOwnedBlobUrl(existing?.companyLogoUrl);
 
   return { status: "success" };
 }

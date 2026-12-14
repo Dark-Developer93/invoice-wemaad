@@ -78,8 +78,9 @@ export function buildInvoicePdfModel(
   const brandName =
     invoice.User?.companyName || (isAr ? "وي ماد" : "WeMaAd");
   const logoSrc = invoice.User?.companyLogoUrl ?? null;
+  const stampSrc = invoice.User?.stampsUrl ?? null;
   const showLogo = showCustomBranding && isPdfSafeLogoSrc(logoSrc);
-  const showStamp = showCustomBranding && Boolean(invoice.User?.stampsUrl);
+  const showStamp = showCustomBranding && isPdfSafeLogoSrc(stampSrc);
   const accentColor = accentForBranding(
     showCustomBranding,
     invoice.User?.brandAccentColor

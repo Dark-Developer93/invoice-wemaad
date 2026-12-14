@@ -9,17 +9,17 @@ import {
   type InvoiceItem,
 } from "@/lib/invoiceItems";
 import { logEmailSent } from "@/lib/usage";
-import {
-  getInvoiceShareUrl,
-  resolveInvoiceEmailCompanyLogoUrl,
-} from "@/lib/urls";
+import { getInvoiceShareUrl } from "@/lib/urls";
 import { createActionToken } from "@/lib/actionTokens";
 import { Currency } from "@/types";
 import prisma from "@/lib/db";
 import { cacheTags } from "@/lib/cache";
 import { resolveEmailLocale } from "@/lib/email/getEmailMessages";
 import { isLocale, type Locale } from "@/i18n/config";
-import { accentForBranding } from "@/lib/branding";
+import {
+  accentForBranding,
+  resolveEmailCompanyLogoUrl,
+} from "@/lib/branding";
 import { getPlanConfig } from "@/lib/planConfig";
 import type { PlanType } from "@/lib/plans";
 
@@ -130,13 +130,9 @@ export async function dispatchInvoiceEmail({
         (issuer?.plan ?? "FREE") as PlanType
       );
       if (planConfig.customBranding) {
-        // Data-URI logos (stored for PDF) become a signed /api/logo/[userId]
-        // URL so Gmail/Outlook can fetch real PNG/JPEG. SVG / missing logos
-        // fall back to the WeMaAd PNG mark + company name text.
-        const emailLogoUrl = resolveInvoiceEmailCompanyLogoUrl(
-          userId,
-          issuer?.companyLogoUrl
-        );
+        // Only Vercel Blob (or app-origin) https logos — never data: URIs or
+        // third-party hotlinks. Missing/unsafe → WeMaAd mark + company name.
+        const emailLogoUrl = resolveEmailCompanyLogoUrl(issuer?.companyLogoUrl);
         brandingVars = {
           brandAccentColor: accentForBranding(true, issuer?.brandAccentColor),
           ...(emailLogoUrl ? { companyLogoUrl: emailLogoUrl } : {}),
